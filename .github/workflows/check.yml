@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check PHP and metadata
@@ -27,6 +27,8 @@ jobs:
           done
           docker cp . nc:/var/www/html/custom_apps/onespace
           docker exec -u www-data nc php occ app:enable onespace
-          curl -fsS -u "admin:$NEXTCLOUD_ADMIN_PASSWORD" http://127.0.0.1:8080/index.php/apps/onespace/ > "$RUNNER_TEMP/page"
+          docker exec -u www-data nc php occ router:list | grep -i onespace
+          trap 'docker exec nc tail -n 5 data/nextcloud.log | cut -c1-700; grep -i -A6 "<h2" "$RUNNER_TEMP/page" | cut -c1-180' ERR
+          curl --fail-with-body -sS -u "admin:$NEXTCLOUD_ADMIN_PASSWORD" http://127.0.0.1:8080/index.php/apps/onespace > "$RUNNER_TEMP/page"
           grep -q 'id="onespace-home"' "$RUNNER_TEMP/page"
           grep -q '/apps/files' "$RUNNER_TEMP/page"
