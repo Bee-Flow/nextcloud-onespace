@@ -38,15 +38,18 @@ jobs:
           import html, os, re, requests
           base = 'http://127.0.0.1:8080'
           session = requests.Session()
-          page = session.get(base + '/index.php/login')
+          session.headers.update({'Accept': 'text/html', 'Origin': base})
+          page = session.get(base + '/login')
           token = html.unescape(re.search(r'data-requesttoken="([^"]+)"', page.text)[1])
-          response = session.post(base + '/index.php/login', data={
+          response = session.post(base + '/login', data={
               'user': 'admin', 'password': os.environ['NEXTCLOUD_ADMIN_PASSWORD'],
               'requesttoken': token,
           })
           print('After login:', response.status_code, response.url.split('?')[0])
-          home = session.get(base + '/index.php/apps/onespace/')
+          home = session.get(base + '/apps/onespace/')
           print('OneSpace:', home.status_code, home.url.split('?')[0])
+          if not home.ok:
+              print(re.findall('<h2>(.*?)</h2>', home.text))
           home.raise_for_status()
           assert 'id="onespace-home"' in home.text
           assert '/apps/files' in home.text.split('id="onespace-home"', 1)[1]
