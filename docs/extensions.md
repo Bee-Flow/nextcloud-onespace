@@ -6,6 +6,8 @@ OneSpace supplies navigation and a single optional panel slot. A separate Nextcl
 
 The repository contains the workspace and the panel interface. An assistant provider is responsible for its own UI, authentication, user consent, tools, data handling and service connections. The Bee Flow assistant and its connector are distributed separately. The identifiers `beeflow_mail` and `beeflow_agenda` in the navigation code support existing mail and calendar apps.
 
+See [Bee Flow inside OneSpace](bee-flow.md) for an example of a provider, its sharing controls and optional editor tools.
+
 ## Register a provider
 
 1. Register a Nextcloud event listener for [`OCA\OneSpace\Event\RegisterPanelEvent`](../onespace/lib/Event/RegisterPanelEvent.php). Check the event's `user` against the provider's access rules. Skip registration if the user cannot use the service.
