@@ -1,0 +1,265 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The desktop and phone share a single, persistent command bar. Keep
+   app-specific colours, icons and buttons contained within their panels. */
+body.wp-shell {
+  --wp-top-fg:#fff;
+  --wp-top-line:#ffffff3d;
+  --wp-top-hover:#ffffff24;
+  --wp-top-active:#ffffff35;
+  --wp-top-glass:#ffffff18;
+  --wp-top-blue:#153e9c;
+  --wp-find-width:min(42vw,650px);
+  --wp-floating:0 12px 40px -8px #11284c30,0 3px 8px #11284c0e;
+  --wp-bar:linear-gradient(112deg,transparent 0 70%,#7bc6ff10 70.1%,transparent 78%),
+    linear-gradient(117deg,transparent 0 23%,#6addff12 23.1%,transparent 32%),
+    linear-gradient(108deg,#113687 0%,#1351bb 28%,#1466ce 55%,#164cb0 75%,#24388f 100%);
+}
+body.wp-shell[data-theme-dark] {
+  --wp-bar:linear-gradient(112deg,transparent 0 70%,#86b7ff0d 70.1%,transparent 80%),linear-gradient(108deg,#112552,#153a7f 55%,#1e2b61);
+}
+@media (prefers-color-scheme:dark) {
+  body.wp-shell:not([data-theme-light]) {
+    --wp-bar:linear-gradient(112deg,transparent 0 70%,#86b7ff0d 70.1%,transparent 80%),linear-gradient(108deg,#112552,#153a7f 55%,#1e2b61);
+  }
+}
+#body-user.wp-shell > #header {
+  background:var(--wp-bar);border:0;box-shadow:0 1px 3px #142c541a,0 2px 8px #142c540b;
+  color:var(--wp-top-fg);text-shadow:none;backdrop-filter:none;
+  font-family:var(--wp-font);padding:0;box-sizing:border-box;
+}
+#body-user.wp-shell #header .header-start,
+#body-user.wp-shell #header .header-end {flex:1 1 0;min-width:0;max-width:none;align-items:center}
+#body-user.wp-shell #header .header-start {overflow:visible}
+#body-user.wp-shell #header .header-end {justify-content:flex-end;gap:3px;padding-inline-end:15px;box-sizing:border-box}
+#body-user.wp-shell #header .wp-top {padding-inline:13px 10px;gap:14px;min-width:0}
+#body-user.wp-shell #header .wp-waffle {color:var(--wp-top-fg);border-radius:9px;min-width:38px;min-height:38px;background:var(--wp-top-glass);flex:none}
+#body-user.wp-shell #header .wp-waffle svg {width:20px;height:20px}
+#body-user.wp-shell #header .wp-waffle:hover {background:var(--wp-top-hover)}
+#body-user.wp-shell #header .wp-waffle[aria-expanded=true] {background:var(--wp-top-active)}
+#body-user.wp-shell #header .wp-brand {color:var(--wp-top-fg);font-size:21px;letter-spacing:-.7px;gap:8px;font-weight:680;flex:none}
+/* The mark uses its own gradients. The white disc keeps the cut-out legible
+   above every OneSpace header color, including custom dark themes. */
+#body-user.wp-shell #header .wp-brand svg {
+  width:32px;height:32px;flex:none;filter:none;background:#fff;border-radius:50%;
+  box-shadow:0 0 0 1.5px #fff,0 1px 5px #0f246944
+}
+#body-user.wp-shell #header .wp-brand:hover {opacity:.94}
+#body-user.wp-shell #header .wp-current:not(:empty) {
+  color:var(--wp-top-fg);font-size:16px;font-weight:520;letter-spacing:-.1px;line-height:24px;
+  min-width:0;max-width:16vw;border-color:var(--wp-top-line);padding-inline-start:16px
+}
+#body-user.wp-shell #header :is(.wp-top,.header-end,.header-center) :is(.header-menu__trigger,.wp-waffle,.wp-brand):focus-visible {
+  outline:2px solid #fff!important;outline-offset:1px!important;box-shadow:none!important;
+}
+/* Real Nextcloud actions with OneSpace icons. No extra or inactive controls. */
+#body-user.wp-shell #header .header-end > :is(#notifications,#assistant,.header-menu),
+#body-user.wp-shell #header .header-end :is(#notifications,#assistant) > .header-menu {
+  display:flex;align-items:center;justify-content:center;flex:none;width:auto;height:100%;margin:0
+}
+#body-user.wp-shell #header .header-menu > button.header-menu__trigger {
+  --button-size:40px!important;
+  --color-background-plain-text:var(--wp-top-fg);--color-primary-text:var(--wp-top-fg);
+  color:var(--wp-top-fg)!important;opacity:1!important;filter:none;background:transparent;
+  margin:0;padding:0;box-sizing:border-box;border:none;border-radius:10px;
+  width:40px;min-width:40px;max-width:none;height:40px;min-height:40px;
+  display:flex;align-items:center;justify-content:center;gap:0;box-shadow:none;
+  transition:background .13s ease;
+}
+#body-user.wp-shell #header .header-menu > .header-menu__trigger :is(.button-vue__wrapper,.button-vue__icon) {
+  flex:0 0 auto;min-width:0;min-height:0;width:100%;height:100%;margin:0;padding:0;display:flex;align-items:center;justify-content:center;color:inherit
+}
+#body-user.wp-shell #header .header-menu > button.header-menu__trigger:hover {background:var(--wp-top-hover)}
+#body-user.wp-shell #header .header-menu--opened > button.header-menu__trigger,
+#body-user.wp-shell #header .header-menu > button.header-menu__trigger[aria-expanded=true] {background:var(--wp-top-active)}
+#body-user.wp-shell #header .wp-tool-symbol {display:block;width:22px;height:22px;position:absolute;inset:auto;pointer-events:none;color:inherit}
+#body-user.wp-shell #header button:has(> .wp-tool-symbol) :is(.notifications-button__icon,.contactsmenu__trigger-icon) {opacity:0}
+#body-user.wp-shell #header .notifications-button button:has(.notification__dot)::after {
+  content:"";width:8px;height:8px;background:#ffad35;box-shadow:0 0 0 2px #1e439b;border-radius:50%;
+  position:absolute;top:7px;right:9px;pointer-events:none
+}
+#body-user.wp-shell #header #assistant .assistant-icon {color:inherit;filter:none;opacity:1}
+#body-user.wp-shell #header #assistant .assistant-icon svg {width:23px;height:23px}
+#body-user.wp-shell #header .header-end #user-menu {margin-inline-start:8px;gap:13px}
+#body-user.wp-shell #header #user-menu:before {content:"";height:24px;width:1px;background:var(--wp-top-line)}
+#body-user.wp-shell #header #user-menu button.header-menu__trigger {flex:none;width:max-content!important;max-width:none!important;min-width:40px;padding:4px 8px 4px 5px;border-radius:24px;gap:9px;background:var(--wp-top-glass)}
+#body-user.wp-shell #header #user-menu button.header-menu__trigger:hover,
+#body-user.wp-shell #header #user-menu.header-menu--opened button.header-menu__trigger {background:var(--wp-top-hover)}
+#body-user.wp-shell #header #user-menu .header-menu__trigger :is(.button-vue__wrapper,.button-vue__icon) {width:auto;overflow:visible}
+#body-user.wp-shell #header #user-menu .header-menu__trigger .account-menu__avatar {
+  box-shadow:0 0 0 1px #ffffff90;border-radius:50%;filter:none;background:var(--wp-paper);color:var(--wp-ink)
+}
+#body-user.wp-shell #header #user-menu .wp-account {display:flex;flex:none;align-items:center;gap:6px;max-width:172px;overflow:hidden;font:580 15px/1.26 var(--wp-font);color:inherit}
+#body-user.wp-shell #header #user-menu .wp-account-name {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:138px}
+#body-user.wp-shell #header #user-menu .wp-account svg {width:15px;height:15px;flex-shrink:0;opacity:.85}
+#body-user.wp-shell #header #user-menu.header-menu--opened .wp-account svg {transform:rotate(180deg)}
+/* Unified search keeps its filters and all enabled providers. */
+#body-user.wp-shell #header .header-center {flex:0 1 auto;min-width:0;overflow:visible}
+#body-user.wp-shell #header .header-center:has(.unified-search-input) {width:var(--wp-find-width);max-width:var(--wp-find-width)}
+#body-user.wp-shell #header .header-center:has(.unified-search-input) :is(.unified-search-menu,.unified-search-input) {width:100%;min-width:0;max-width:none;overflow:visible}
+#body-user.wp-shell #header .unified-search-input__field {
+  --color-main-text:var(--wp-ink);--color-background-plain-text:var(--wp-ink);
+  height:38px;min-height:38px;width:100%;box-sizing:border-box;overflow:visible;
+  border-radius:10px;border:1px solid #ffffff85;background:color-mix(in srgb,var(--wp-paper) 94%,#88b8ff);
+  color:var(--wp-ink)!important;
+  box-shadow:0 1px 4px #071e572b;transition:background .15s,box-shadow .15s
+}
+#body-user.wp-shell #header .unified-search-input__field:hover {background:var(--wp-paper)}
+#body-user.wp-shell #header .unified-search-input__field:is(:focus-within,.unified-search-input__field--active) {
+  background:var(--wp-paper);outline:0!important;box-shadow:0 0 0 2px #ffffff63,0 3px 12px #0924522e
+}
+#body-user.wp-shell #header .unified-search-input__resting {
+  color:var(--wp-dim);left:14px!important;top:0!important;bottom:0;transform:none!important;padding:0;margin:0;
+  max-width:calc(100% - 96px);height:100%;gap:10px;align-items:center;white-space:nowrap;overflow:hidden;justify-content:flex-start
+}
+#body-user.wp-shell #header .unified-search-input__resting .magnify-icon {color:var(--wp-accent);flex:none;filter:none}
+#body-user.wp-shell #header .unified-search-input__resting .unified-search-input__label {font:460 15px/1.4 var(--wp-font);overflow:hidden;text-overflow:ellipsis}
+#body-user.wp-shell #header .unified-search-input input.unified-search-input__input {
+  font:500 16px/1.3 var(--wp-font);height:36px;min-height:0;outline:0!important;box-shadow:none!important;border:0!important;
+  background:transparent!important;border-radius:10px;padding-inline-start:44px!important;color:var(--wp-ink);caret-color:var(--wp-accent)
+}
+/* Treat the icon, input, filters and clear control as one search field.
+   Preserve a distinct keyboard outline for the two individual actions. */
+@media (forced-colors:active) {
+  #body-user.wp-shell #header .unified-search-input__field:focus-within {outline:2px solid Highlight!important;outline-offset:2px}
+}
+#body-user.wp-shell #header .unified-search-input__shortcut {
+  border-radius:5px;border:1px solid var(--wp-line);background:var(--wp-paper);gap:4px;right:9px;
+  padding:0 6px;align-items:center;height:22px;box-sizing:border-box;box-shadow:0 1px 1px #12234408
+}
+#body-user.wp-shell #header .unified-search-input__shortcut kbd {padding:0;border:0;background:none;margin:0;min-width:0;width:auto;height:auto;box-shadow:none;font:570 12px/1.2 var(--wp-font);color:var(--wp-dim)}
+#body-user.wp-shell #header .unified-search-input__field .button-vue {color:var(--wp-dim);border-radius:8px;min-height:32px}
+#body-user.wp-shell #header .unified-search-input__field .button-vue:hover {background:var(--wp-hover)}
+#body-user.wp-shell #header .header-center #unified-search-trigger .magnify-icon {color:var(--wp-top-fg)}
+#body-user.wp-shell #header .unified-search-modal__scrim {background:#0d214338;backdrop-filter:blur(2px)}
+/* Profile, contacts, notifications and result popovers. */
+#body-user.wp-shell #header :is(.header-menu__wrapper,.unified-search-modal__container,.wp-quick) {
+  color:var(--wp-ink);background:var(--wp-paper);border:1px solid var(--wp-line);border-radius:15px;
+  box-shadow:var(--wp-floating);font-family:var(--wp-font);text-shadow:none;
+  --color-primary-element:var(--wp-base);--color-primary-element-light:var(--wp-select);--color-primary-element-light-text:var(--wp-accent);
+  --color-background-hover:var(--wp-hover);--border-radius-element:9px;--border-radius-large:12px;
+}
+#body-user.wp-shell #header .header-menu__wrapper {margin-top:7px;overflow:hidden}
+#body-user.wp-shell #header .header-menu__content {background:var(--wp-paper);box-shadow:none;border:0;border-radius:inherit;color:var(--wp-ink);font:460 15px/1.35 var(--wp-font)}
+#body-user.wp-shell #header .header-menu__content :is(.list-item,.list-item__anchor) {border-radius:9px}
+#body-user.wp-shell #header #header-menu-user-menu .account-menu__list {padding:6px;min-width:min(290px,calc(100vw - 20px));box-sizing:border-box}
+#body-user.wp-shell #header #header-menu-user-menu .account-menu__list > li:first-child {
+  background:linear-gradient(112deg,var(--wp-select),var(--wp-soft));border-radius:10px;padding-block:6px;margin-block-end:6px
+}
+#body-user.wp-shell #header #header-menu-user-menu .list-item-content__name {font-weight:490;letter-spacing:-.08px}
+#body-user.wp-shell #header #header-menu-user-menu .account-menu__list > li:first-child .list-item-content__name {font-weight:655;font-size:17px}
+#body-user.wp-shell #header #header-menu-user-menu .account-menu-entry:has(#logout) {margin-top:6px;border-top:1px solid var(--wp-line);padding-top:5px}
+#body-user.wp-shell #header #header-menu-user-menu #logout {color:color-mix(in srgb,var(--color-error-text) 80%,var(--wp-ink))}
+#body-user.wp-shell #header .header-menu__content .empty-content__icon {
+  width:68px;height:68px;display:grid;place-items:center;opacity:1;color:var(--wp-accent);
+  background:var(--wp-select);border-radius:22px;flex-shrink:0;
+}
+#body-user.wp-shell #header .header-menu__content .empty-content__icon :is(svg,span) {width:34px!important;height:34px!important;opacity:1}
+#body-user.wp-shell #header .header-menu__content .empty-content__name {font:620 18px/1.25 var(--wp-font);color:var(--wp-ink)}
+#body-user.wp-shell #header .header-menu__content .input-field__input {border:1px solid var(--wp-line);background:var(--wp-soft);border-radius:9px}
+#body-user.wp-shell #header .unified-search-modal__container {overflow:hidden}
+#body-user.wp-shell #header .unified-search-modal__header {background:var(--wp-paper);border-color:var(--wp-line)}
+#body-user.wp-shell #header .unified-search-modal__filters {gap:8px}
+#body-user.wp-shell #header .unified-search-modal__filters .button-vue {
+  background:var(--wp-soft);border:1px solid var(--wp-line);border-radius:8px;box-shadow:none;color:var(--wp-ink);font:560 15px/1.3 var(--wp-font)
+}
+#body-user.wp-shell #header .unified-search-modal__filters .button-vue:is(:hover,[aria-pressed=true],[aria-expanded=true]) {background:var(--wp-select);color:var(--wp-accent)}
+#body-user.wp-shell #header .unified-search-modal__filters .button-vue__icon {color:var(--wp-accent)}
+#body-user.wp-shell #header .result .result-title,
+#body-user.wp-shell #header .wp-quick-title {color:var(--wp-dim);font:620 14px/1.4 var(--wp-font);margin:0 0 7px 4px;letter-spacing:.03em}
+#body-user.wp-shell #header .result-item .list-item,
+#body-user.wp-shell #header .result-item .list-item__anchor {border-radius:9px;box-shadow:none}
+#body-user.wp-shell #header .result-item.list-item__wrapper--active .list-item {background:var(--wp-select);color:var(--wp-accent)}
+#body-user.wp-shell #header .result-item .list-item-content__name {font:560 16px/1.35 var(--wp-font)}
+#body-user.wp-shell #header .result-item .list-item-content__subname {color:var(--wp-dim);font:440 14px/1.35 var(--wp-font)}
+#body-user.wp-shell #header .wp-quick {
+  position:absolute;top:calc(100% + 15px);left:0;right:0;z-index:10001;padding:17px;box-sizing:border-box;
+  overflow:auto;max-height:calc(100dvh - var(--header-height) - 25px)
+}
+#body-user.wp-shell #header .wp-quick-apps {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:15px}
+#body-user.wp-shell #header .wp-quick-commands {display:flex;gap:7px;flex-wrap:wrap}
+#body-user.wp-shell #header .wp-quick button {
+  display:flex;align-items:center;justify-content:center;min-height:40px;min-width:0;margin:0;padding:6px 9px;
+  border:1px solid var(--wp-line);border-radius:9px;box-shadow:none;background:var(--wp-paper);color:var(--wp-ink);
+  font:540 15px/1.2 var(--wp-font);cursor:pointer;gap:7px;flex:1;white-space:nowrap
+}
+#body-user.wp-shell #header .wp-quick .wp-quick-item {padding:12px 3px;flex-direction:column;background:var(--wp-shell-bg);font-size:14px;border:0}
+#body-user.wp-shell #header .wp-quick-item span {max-width:100%;text-overflow:ellipsis;overflow:hidden}
+#body-user.wp-shell #header .wp-quick-item :is(img,svg) {width:29px;height:29px;flex-shrink:0}
+#body-user.wp-shell #header .wp-quick-action svg {width:20px;height:20px;flex-shrink:0}
+#body-user.wp-shell #header .wp-quick button:hover {background:var(--wp-select);color:var(--wp-accent)}
+#body-user.wp-shell #header .wp-quick button:focus-visible {outline:2px solid var(--wp-accent);outline-offset:1px}
+#body-user.wp-shell #header .unified-search-modal__header > .wp-quick {position:static;box-shadow:none;padding:17px 0 3px;border:0;width:100%;max-height:none}
+#body-user.wp-shell #header .unified-search-modal__header--has-content-below > .wp-quick {display:none}
+@media(min-width:721px){
+  #body-user.wp-shell #header .unified-search-modal-root {margin-top:10px}
+  #body-user.wp-shell #header .unified-search-modal__container{min-width:min(560px,calc(100vw - 28px));width:max(100%,var(--wp-find-width));max-width:calc(100vw - 28px)}
+}
+@media(max-width:1279px) {
+  #body-user.wp-shell #header #user-menu .wp-account-name {max-width:96px}
+  #body-user.wp-shell #header .header-end {gap:1px;padding-inline-end:8px}
+  #body-user.wp-shell #header .header-end #user-menu {margin-inline-start:5px;gap:9px}
+}
+@media(max-width:1120px) {
+  #body-user.wp-shell #header #user-menu .wp-account {display:none}
+  #body-user.wp-shell #header #user-menu button.header-menu__trigger {padding:4px;background:none}
+  #body-user.wp-shell #header .wp-top {gap:10px;padding-inline:9px 5px}
+  #body-user.wp-shell #header .wp-brand {font-size:19px}
+  #body-user.wp-shell #header .wp-quick {padding:13px}
+  #body-user.wp-shell #header .wp-quick .wp-quick-item {font-size:13px}
+  #body-user.wp-shell #header .wp-quick button {font-size:14px}
+}
+@media(max-width:920px) {
+  #body-user.wp-shell #header .unified-search-input__resting {max-width:calc(100% - 23px)}
+  #body-user.wp-shell #header .unified-search-input__shortcut {display:none}
+  #body-user.wp-shell #header .wp-quick-apps {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #body-user.wp-shell #header .wp-quick-item:nth-child(n+5) {display:none}
+  #body-user.wp-shell #header .wp-quick-commands button {flex-basis:26%;padding:5px 3px;flex-direction:column;white-space:normal}
+}
+@media(max-width:800px){
+  #body-user.wp-shell #header .wp-brand span {display:none}
+}
+@media(max-width:720px) {
+  #body-user.wp-shell #header .wp-top {gap:7px;padding-inline:7px 0}
+  #body-user.wp-shell #header .wp-brand svg {width:27px;height:27px}
+  #body-user.wp-shell #header .wp-waffle {min-height:36px;width:36px;height:36px;min-width:36px;border-radius:8px}
+  #body-user.wp-shell #header .header-end {padding-inline-end:5px}
+  #body-user.wp-shell #header .header-end #user-menu {margin-inline-start:1px;gap:4px}
+  #body-user.wp-shell #header #user-menu:before {display:none}
+  #body-user.wp-shell #header .unified-search-modal__container {border-radius:0;border:0;box-shadow:none}
+  #body-user.wp-shell #header .header-menu__wrapper {margin-top:5px;max-width:calc(100vw - 12px)}
+  #body-user.wp-shell #header:has(#unified-search-trigger) .header-end {flex:0 0 auto}
+  #body-user.wp-shell #header:has(#unified-search-trigger) .header-center {margin-inline-end:1px}
+  #body-user.wp-shell #header #unified-search-trigger {display:flex;align-items:center;justify-content:center;width:40px;height:40px}
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {min-width:38px;min-height:38px;width:38px;height:38px}
+  #body-user.wp-shell #header .wp-tool-symbol {width:21px;height:21px}
+}
+@media(min-width:440px) and (max-width:720px){
+  #body-user.wp-shell #header:has(#unified-search-trigger) .wp-brand span {display:inline}
+}
+@media(max-width:380px) {
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {min-width:35px;min-height:36px;width:35px;height:36px}
+  #body-user.wp-shell #header #unified-search-trigger {width:35px;height:36px}
+}
+@media(forced-colors:active){
+  #body-user.wp-shell #header .wp-brand svg {filter:none}
+  #body-user.wp-shell #header .wp-tool-symbol {color:ButtonText}
+  #body-user.wp-shell #header .wp-waffle {border:1px solid ButtonText}
+}
+/* A compact native trigger replaces the field below Nextcloud's breakpoint.
+   Size both wrappers to the button so an invisible area cannot cover the logo. */
+@media(max-width:850px) {
+  #body-user.wp-shell #header .header-start {flex:0 0 auto}
+  #body-user.wp-shell #header .header-end {flex:0 0 auto}
+  #body-user.wp-shell #header .header-center:has(.unified-search-input) {
+    flex:1 1 auto;max-width:none;width:auto;margin-inline:8px;
+  }
+  #body-user.wp-shell #header:has(#unified-search-trigger) .header-start {flex:1 1 0%}
+  #body-user.wp-shell #header .header-center:has(#unified-search-trigger),
+  #body-user.wp-shell #header .unified-search-menu:has(#unified-search-trigger) {
+    flex:none!important;width:40px!important;min-width:0!important;max-width:40px!important
+  }
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {--button-size:38px!important}
+}
+@media(max-width:380px){
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {--button-size:35px!important}
+}

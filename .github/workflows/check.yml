@@ -1,56 +1,51 @@
 name: Check OneSpace
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
 permissions:
   contents: read
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Check PHP and metadata
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check PHP and app metadata
         run: |
-          find appinfo lib templates -name '*.php' -print0 | xargs -0 -n1 php -l
-          php -r '$x = simplexml_load_file("appinfo/info.xml"); exit((string)$x->id === "onespace" ? 0 : 1);'
-      - name: Install and open OneSpace on Nextcloud 35
+          find onespace -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -r '$x = simplexml_load_file("onespace/appinfo/info.xml"); exit((string)$x->id === "onespace" ? 0 : 1);'
+      - name: Rebuild the installable app
         run: |
-          set -eu
-          export NEXTCLOUD_ADMIN_USER=admin
-          export NEXTCLOUD_ADMIN_PASSWORD="$(openssl rand -hex 16)"
-          docker run -d --name nc -p 127.0.0.1:8080:80 -e NEXTCLOUD_ADMIN_USER -e NEXTCLOUD_ADMIN_PASSWORD -e SQLITE_DATABASE=nc nextcloud:35-apache
-          trap 'docker logs --tail 30 nc' ERR
-          for i in {1..90}; do
-            if curl -fsS http://127.0.0.1:8080/status.php 2>/dev/null | grep -q '"installed":true'; then break; fi
-            sleep 2
-          done
-          docker cp . nc:/var/www/html/custom_apps/onespace
-          docker exec -u www-data nc php occ app:enable onespace
-          docker exec -u www-data nc php occ router:list | grep -i onespace
-          docker restart nc
-          for i in {1..60}; do
-            if curl -fsS http://127.0.0.1:8080/status.php 2>/dev/null | grep -q '"installed":true'; then break; fi
-            sleep 2
-          done
-          trap 'docker exec nc tail -n 5 data/nextcloud.log | cut -c1-550' ERR
-          python3 - <<'PY'
-          import html, os, re, requests
-          base = 'http://127.0.0.1:8080'
-          session = requests.Session()
-          session.headers.update({'Accept': 'text/html', 'Origin': base})
-          page = session.get(base + '/login')
-          token = html.unescape(re.search(r'data-requesttoken="([^"]+)"', page.text)[1])
-          response = session.post(base + '/login', data={
-              'user': 'admin', 'password': os.environ['NEXTCLOUD_ADMIN_PASSWORD'],
-              'requesttoken': token,
-          })
-          print('After login:', response.status_code, response.url.split('?')[0])
-          home = session.get(base + '/apps/onespace/')
-          print('OneSpace:', home.status_code, home.url.split('?')[0])
-          if not home.ok:
-              print(re.findall('<h2>(.*?)</h2>', home.text))
-          home.raise_for_status()
-          assert 'id="onespace-home"' in home.text
-          assert '/apps/files' in home.text.split('id="onespace-home"', 1)[1]
-          PY
+          npm ci --no-audit --no-fund
+          npm run package
+          git diff --stat --exit-code -- onespace
+          test -z "$(git ls-files --others --exclude-standard -- onespace)"
+      - name: Check browser behaviour and accessibility
+        run: |
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Check the archive and group access on Nextcloud 35
+        run: |
+          docker pull nextcloud:35.0.3-apache
+          npm run test:packages
+          npm run test:groups
+      - name: Test Planner permissions, concurrent writes and upgrades
+        run: npm run test:planner
+      - name: Save the tested app and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: onespace-nextcloud-35
+          path: |
+            onespace.tar.gz
+            onespace.tar.gz.sha256
+          if-no-files-found: error

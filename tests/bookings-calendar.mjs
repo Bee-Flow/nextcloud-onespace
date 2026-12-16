@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Exercise native navigation without a running Nextcloud or network access.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import { engine, launch } from './launch.mjs'
+import {build} from 'vite'
+
+const root=fileURLToPath(new URL('../',import.meta.url))
+const [bundle]=await build({
+  configFile:false,root,logLevel:'error',build:{write:false,
+    lib:{entry:'src/native.js',name:'Native',formats:['iife']}},
+})
+const css=['layout','shell','apps'].map(name=>readFileSync(root+'onespace/css/'+name+'.css','utf8')).join('\n')
+const browser=await launch()
+const errors=[]
+async function fixture(current,markup) {
+  const page=await browser.newPage({viewport:{width:320,height:680},serviceWorkers:'block'})
+  page.setDefaultTimeout(4000)
+  page.on('pageerror',error=>errors.push(error.message))
+  const url='https://onespace.invalid/apps/'+current+'/'
+  const body='<!doctype html><html lang="nl" data-locale="nl-NL"><head><style>'+css+
+    'body{margin:0;--color-main-text:#242424;--color-main-background:white}.app-navigation--closed{display:none}'+
+    '</style></head><body class="wp-modern"><div id="content"></div></body></html>'
+  await page.route('**/*',route=>route.request().url()===url?route.fulfill({contentType:'text/html',body}):route.abort())
+  await page.goto(url)
+  await page.addScriptTag({content:bundle.output[0].code})
+  await page.evaluate(({current,markup})=>{
+    const panel={provider:'example',id:'example',alias:'example',name:'Assistant',
+      script:'/apps/example/js/assistant.js?v=1.0',icon:'/apps/example/icon.svg',actions:{calendar:'Calendar',mail:'Mail'}}
+    const links={onespace:'/apps/onespace/',calendar:'/apps/calendar/',example:'/apps/example/'}
+    window.visits=[]
+    window.addEventListener('wp:navigate',e=>visits.push([e.detail.app,e.detail.path]))
+    Native.connectNative({current,links,panel,apps:[{id:panel.id,app:panel.provider,href:links.example}]},true)
+    // The Vue applications mount their own toolbar after the shell is ready.
+    document.querySelector('#content').innerHTML=markup
+  },{current,markup})
+  await page.locator('.wp-calendar-switch').waitFor()
+  return page
+}
+
+try {
+  const page=await fixture('calendar','<div class="app-calendar"><div class="app-navigation">'+
+    '<header class="app-navigation-header"><div class="app-navigation-header__filter"><input type="search"></div>'+
+    '<div class="datepicker-button-section"><button aria-label="Vorige week"></button><input value="Week 51">'+
+    '<button aria-label="Volgende week"></button></div><div class="new-event-today-view-section"></div></header>'+
+    '<div class="appointment-config-list">Old schedules</div></div><main class="calendar-wrapper">'+
+    '<table class="fc-timeGridWeek-view"><tr><th class="fc-col-header-cell" data-date="2026-12-16">'+
+    '<a class="fc-col-header-cell-cushion">wo. 16-12-2026</a></th></tr></table></main></div>')
+  const header=page.locator('.app-navigation-header')
+  assert.equal(await header.locator('.wp-calendar-switch [aria-current=page]').innerText(),'Agenda')
+  assert.equal(await page.locator('.wp-assistant-action').count(),0)
+  assert.equal(await page.locator('.appointment-config-list').isVisible(),false)
+  assert.equal(await page.locator('.fc-col-header-cell-cushion').getAttribute('data-wp-day'),'16')
+  await header.getByRole('button',{name:'Afspraaklinks'}).press('Enter')
+  await page.evaluate(()=>{
+    document.querySelector('.datepicker-button-section button:last-child').onclick=()=>{
+      document.querySelector('.datepicker-button-section input').setAttribute('value','Week 52')
+    }
+    document.querySelector('.app-navigation').classList.add('app-navigation--closed')
+  })
+  const grid=page.locator('.calendar-wrapper')
+  await grid.getByRole('button',{name:'Volgende week'}).click()
+  assert.equal(await grid.locator('.wp-calendar-period span').innerText(),'Week 52')
+  await grid.getByRole('button',{name:'Afspraaklink maken'}).press('Enter')
+  assert.deepEqual(await page.evaluate(()=>visits),[['bookings',''],['bookings','nieuw']])
+  assert.ok(await grid.locator('.wp-calendar-switch').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await page.evaluate(()=>{
+    document.querySelector('.app-navigation').classList.remove('app-navigation--closed')
+    document.querySelector('.new-event-today-view-section').replaceWith(document.createElement('div'))
+    document.querySelector('.app-navigation-header').insertAdjacentHTML('beforeend','<div class="new-event-today-view-section"></div>')
+  })
+  await header.locator('.wp-calendar-switch').waitFor()
+  assert.equal(await page.locator('.wp-calendar-switch').count(),1)
+  await page.close()
+
+  for(const current of ['beeflow_mail','beeflow_agenda']) {
+    const combined=current==='beeflow_mail'
+    const custom=await fixture(current,(combined?'<div id="beeflow-mail"><div class="lees"><div class="lees__kop"></div></div>'+
+      '<div class="schil__weergave--agenda">':'<div id="beeflow-agenda">')+
+      '<div class="app-navigation"><div class="zij"><button class="zij__nieuw">Nieuw</button></div></div>'+
+      '<div class="hoofd"></div></div>'+(combined?'</div>':''))
+    assert.equal(await custom.locator('.zij .wp-assistant-action').count(),0)
+    if(combined)assert.equal(await custom.locator('.lees .wp-assistant-action').count(),1)
+    await custom.locator('.zij .wp-action-bookings').click()
+    await custom.locator('.app-navigation').evaluate(el=>el.classList.add('app-navigation--closed'))
+    await custom.locator('.hoofd .wp-calendar-bookings').click()
+    assert.deepEqual(await custom.evaluate(()=>visits),[['bookings','nieuw'],['bookings','']])
+    await custom.close()
+  }
+  assert.deepEqual(errors,[])
+  console.log('Geslaagd · Agenda en Afspraaklinks, smalle weergave, opnieuw opgebouwde navigatie en alternatieve agenda’s')
+} finally {await browser.close()}

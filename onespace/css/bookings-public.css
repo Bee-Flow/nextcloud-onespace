@@ -1,0 +1,195 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Requested explicitly via ?weergave=onespace on Calendar's booking template.
+   Keep the account-free flow, focus management and native labels intact. */
+body#body-public:has(#appointment-booking) {
+  --bk-paper:var(--color-main-background);
+  --bk-ink:var(--color-main-text);
+  --bk-dim:color-mix(in srgb,var(--bk-ink) 74%,var(--bk-paper));
+  --bk-line:color-mix(in srgb,var(--bk-ink) 14%,var(--bk-paper));
+  --bk-soft:color-mix(in srgb,var(--bk-paper) 94%,#548ad5);
+  --bk-select:color-mix(in srgb,var(--bk-paper) 88%,#3887ef);
+  --bk-blue:#125fc2;
+  --bk-accent:#105fc1;
+  --font-face:"Segoe UI Variable Text","Segoe UI","Source Sans 3",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --header-height:54px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:100dvh;
+  height:auto;
+  overflow:auto;
+  background:var(--bk-soft);
+  color:var(--bk-ink);
+  font:400 16px/1.45 var(--font-face);
+}
+body#body-public[data-theme-dark]:has(#appointment-booking) {--bk-accent:#8ebeff}
+@media (prefers-color-scheme:dark) {
+  body#body-public:not([data-theme-light]):has(#appointment-booking) {--bk-accent:#8ebeff}
+}
+#body-public:has(#appointment-booking) > #header {
+  position:relative;
+  inset:auto;
+  padding-inline:12px;
+  background:#125fc2;
+  box-shadow:0 1px 5px #163c7023;
+}
+#body-public:has(#appointment-booking) #header .header-title {color:white;text-shadow:none;font-size:18px;font-weight:600;letter-spacing:-.02em}
+#body-public #header #nextcloud .bk-public-brand {
+  display:inline-flex;align-items:center;flex:none;gap:8px;
+  padding-inline:6px 16px;margin-inline-end:15px;
+  color:white;border-inline-end:1px solid #ffffff73;
+  font:650 19px/1 var(--font-face);letter-spacing:-.035em;
+}
+#body-public #header #nextcloud .bk-public-brand::before {
+  content:"";width:30px;height:30px;flex:none;background:url(../img/app.svg) center/contain no-repeat;
+}
+#body-public #header #nextcloud.bk-standard > .logo {display:none}
+#body-public #header #nextcloud.bk-standard {padding-inline-start:0}
+#body-public #header #nextcloud.bk-standard .header-title {font-weight:500;font-size:16px}
+@media(max-width:520px) {
+  #body-public #header #nextcloud .bk-public-brand {font-size:17px;padding-inline:0 10px;margin-inline-end:10px}
+  #body-public #header #nextcloud:not(.bk-standard) .bk-public-brand {font-size:0;gap:0}
+}
+#body-public:has(#appointment-booking) > #content.app-calendar {
+  position:static;
+  flex:1 0 auto;
+  display:flex;
+  width:100%;
+  height:auto;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border-radius:0;
+  overflow:visible;
+  background:none;
+}
+#body-public:has(#appointment-booking) > footer.guest-box {
+  position:static;
+  align-self:center;
+  width:auto;
+  height:auto;
+  padding:6px 16px 18px;
+  margin:0;
+  font-size:14px;
+  background:none;
+  color:var(--bk-dim);
+  box-shadow:none;
+  text-shadow:none;
+}
+#body-public:has(#appointment-booking) > footer.guest-box :is(p,a) {color:inherit;text-shadow:none}
+#body-public:has(#appointment-booking) > footer.guest-box a:hover {color:var(--bk-accent);text-decoration:underline}
+#body-public #appointment-booking,#body-public #appointment-booking .booking__container {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:auto;
+  min-height:0;
+  min-width:0;
+  margin:auto;
+  padding:0;
+}
+#body-public #appointment-booking #guest-content-vue {
+  background:var(--bk-paper);
+  color:var(--bk-ink);
+  width:min(1020px,calc(100% - 48px));
+  min-width:0;
+  max-width:none;
+  padding:0;
+  margin:36px 0;
+  border:1px solid var(--bk-line);
+  border-radius:16px;
+  box-shadow:0 2px 6px #12376509,0 12px 44px #12376512;
+}
+#appointment-booking #guest-content-vue .booking {
+  display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(272px,1fr) minmax(180px,.85fr);
+  align-items:stretch;
+  gap:clamp(20px,3vw,34px);
+  padding:0;
+}
+#appointment-booking #guest-content-vue :is(.booking__config-user-info,.booking-details) {
+  min-width:0;
+  width:auto;
+  min-height:0;
+  margin:0;
+  padding:32px;
+  border-radius:15px 0 0 15px;
+  border-inline-end:1px solid var(--bk-line);
+  background:color-mix(in srgb,var(--bk-paper) 96%,#5388d4);
+  overflow-wrap:anywhere;
+}
+#appointment-booking #guest-content-vue .booking__display-name {font-size:16px;margin-top:8px;color:var(--bk-dim)}
+#appointment-booking #guest-content-vue .booking__name {margin:25px 0 12px;font:650 27px/1.22 var(--font-face);letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere}
+#appointment-booking #guest-content-vue .booking__description {display:block;white-space:pre-line;font-size:16px;color:var(--bk-dim);line-height:1.55;overflow-wrap:anywhere}
+#appointment-booking #guest-content-vue :is(.booking__date-selection,.booking__slot-selection) {min-width:0;width:auto;padding-block:32px;margin:0}
+#appointment-booking #guest-content-vue .booking__slot-selection {padding-inline-end:32px}
+#appointment-booking #guest-content-vue :is(.booking__date-header,.booking__slot-selection h5) {margin:0 0 19px;font:620 19px/1.32 var(--font-face);letter-spacing:-.02em}
+#appointment-booking #guest-content-vue .booking__slots {gap:8px;max-height:428px;scrollbar-width:thin;padding:2px}
+#appointment-booking #guest-content-vue .appointment-slot {
+  height:40px;
+  min-height:40px;
+  padding:0 10px;
+  margin:0;
+  color:var(--bk-accent);
+  background:var(--bk-paper);
+  border:1px solid color-mix(in srgb,var(--bk-accent) 40%,var(--bk-paper));
+  border-radius:7px;
+  box-shadow:none;
+  font:590 15px/1 var(--font-face);
+  font-variant-numeric:tabular-nums;
+}
+#appointment-booking #guest-content-vue .appointment-slot:hover {background:var(--bk-select);border-color:var(--bk-accent)}
+#appointment-booking #guest-content-vue .dp__menu {border:0;width:100%;font-size:15px}
+#appointment-booking #guest-content-vue .dp__calendar_header_item {color:var(--bk-dim);font-size:14px;font-weight:550}
+#appointment-booking #guest-content-vue .dp__cell_inner {border-radius:50%}
+#appointment-booking #guest-content-vue .dp__cell_inner.dp__active_date {background:var(--bk-blue);color:white;border-color:transparent}
+#appointment-booking #guest-content-vue .dp__cell_inner.dp__date_hover:hover {background:var(--bk-select);color:var(--bk-accent)}
+#appointment-booking #guest-content-vue .booking__date-selection .booking__date {align-self:center}
+#appointment-booking #guest-content-vue .booking__time-zone {margin-top:16px}
+#appointment-booking #guest-content-vue .vs__dropdown-toggle {border:1px solid var(--bk-line);border-radius:7px;min-height:38px}
+#appointment-booking #guest-content-vue .booking-appointment-details {padding:0;max-width:none;width:100%}
+#appointment-booking #guest-content-vue .booking-appointment-wrapper {display:grid;grid-template-columns:1fr 1.5fr;gap:0;max-width:none;width:100%;margin:0}
+#appointment-booking #guest-content-vue .booking-details {border-bottom-left-radius:0}
+#appointment-booking #guest-content-vue .appointment-details {box-sizing:border-box;min-width:0;width:auto;max-width:none;padding:32px}
+#appointment-booking #guest-content-vue .booking-appointment-details .buttons {display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--bk-line);margin:0;padding:16px 24px}
+#appointment-booking #guest-content-vue .buttons .button-vue--primary {background:var(--bk-blue);color:white}
+#appointment-booking #guest-content-vue .buttons .button-vue--primary:hover {background:#0b4a9d}
+#appointment-booking #guest-content-vue .button-vue:focus-visible {outline:2px solid var(--bk-accent);outline-offset:1px}
+@media (max-width:895px) {
+  #appointment-booking #guest-content-vue .booking {grid-template-columns:minmax(272px,1fr) minmax(175px,1fr);gap:22px}
+  #appointment-booking #guest-content-vue .booking__config-user-info {grid-column:1/-1;border-radius:15px 15px 0 0;border:0;border-bottom:1px solid var(--bk-line);padding:22px}
+  #appointment-booking #guest-content-vue .booking__name {margin-top:14px;font-size:24px}
+  #appointment-booking #guest-content-vue :is(.booking__date-selection,.booking__slot-selection) {padding:0 22px 22px}
+  #appointment-booking #guest-content-vue .booking__slot-selection {padding-inline-start:0}
+}
+@media (max-width:660px) {
+  #body-public #appointment-booking #guest-content-vue {width:min(100% - 20px,500px);margin-block:14px}
+  #appointment-booking #guest-content-vue :is(.booking,.booking-appointment-wrapper) {grid-template-columns:minmax(0,1fr);gap:15px}
+  #appointment-booking #guest-content-vue .booking-details {border-radius:15px 15px 0 0;border:0;border-bottom:1px solid var(--bk-line)}
+  #appointment-booking #guest-content-vue :is(.booking__config-user-info,.booking-details) {padding:18px}
+  #appointment-booking #guest-content-vue :is(.booking__date-selection,.booking__slot-selection,.appointment-details) {padding:0 14px 14px}
+  #appointment-booking #guest-content-vue .booking__slot-selection {border-top:1px solid var(--bk-line);padding-top:16px}
+  #appointment-booking #guest-content-vue .booking__slots {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));max-height:none;overflow:visible}
+  #appointment-booking #guest-content-vue .booking__description {font-size:15px;line-height:1.35}
+  #appointment-booking #guest-content-vue :is(.booking__date-header,.booking__slot-selection h5) {margin-bottom:10px}
+  #appointment-booking #guest-content-vue .booking-appointment-details .buttons {padding:12px}
+}
+#body-public:has(#appointment-booking) > footer.guest-box {transform:none;max-width:100%;text-align:center}
+#appointment-booking #guest-content-vue .appointment-slot {transition:none}
+#appointment-booking .bk-public-info {display:grid;gap:7px;margin:12px 0 18px;font-size:15px;line-height:1.35;color:var(--bk-ink)}
+#appointment-booking .bk-public-info span {display:flex;align-items:flex-start;gap:10px;overflow-wrap:anywhere;white-space:normal}
+#appointment-booking .bk-public-info span::before {content:'';flex:none;width:17px;height:17px;margin-top:1px;color:var(--bk-accent);border:1.6px solid currentColor}
+#appointment-booking .bk-public-info .bk-public-clock::before {border-radius:50%;background:linear-gradient(currentColor,currentColor) center 3px/1.5px 5px no-repeat, linear-gradient(currentColor,currentColor) 8px center/4px 1.5px no-repeat}
+#appointment-booking .bk-public-info .bk-public-date::before {border-radius:3px;border-top-width:5px}
+#appointment-booking .bk-public-info .bk-public-video::before {height:13px;width:14px;margin:3px 3px 0 0;border-radius:3px;box-shadow:4px 0 0 -2px currentColor}
+#appointment-booking .bk-public-info .bk-public-pin::before {width:14px;height:14px;border-radius:50% 50% 50% 2px;transform:rotate(-45deg);margin:2px 2px 0 1px;background:radial-gradient(currentColor 2px,transparent 2.5px)}
+@media(max-width:660px) {
+  #appointment-booking .bk-public-info {display:flex;flex-wrap:wrap;gap:6px 16px;margin-block:8px 12px}
+}
+#body-public #appointment-booking #guest-content-vue:has(.appointment-booking-confirmation) {
+  max-width:540px;
+  padding:clamp(20px,4vw,36px);
+}
+#appointment-booking #guest-content-vue .appointment-booking-confirmation {margin:auto;text-align:center}
+#appointment-booking .appointment-booking-confirmation .material-design-icon {color:var(--bk-accent)}
