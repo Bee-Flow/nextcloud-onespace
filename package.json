@@ -1,0 +1,36 @@
+{
+  "name": "nextcloud-onespace",
+  "version": "2.6.1",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "build": "vite build --mode layout && vite build --mode home",
+    "i18n": "node scripts/i18n.mjs",
+    "package": "bash scripts/pakket.sh",
+    "pakket": "npm run package",
+    "test": "npm run test:offline",
+    "test:offline": "bash tests/offline.sh",
+    "test:packages": "python3 tests/package-validation.py && bash tests/package-profiles.sh",
+    "test:groups": "bash scripts/controle-pakket.sh",
+    "test:planner": "bash tests/planner-api-sqlite.sh && bash tests/planner-lifecycle.sh"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.29.19",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@lucide/vue": "^1.92.0",
+    "@nextcloud/auth": "^2.6.0",
+    "@nextcloud/initial-state": "^3.0.0",
+    "@nextcloud/router": "^3.2.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "axe-core": "4.14.1",
+    "dompurify": "^3.5.1",
+    "ical.js": "^2.2.1",
+    "luxon": "^3.7.2",
+    "marked": "^18.4.2",
+    "playwright": "1.65.0",
+    "sortablejs": "^1.15.7",
+    "vite": "^7.3.8",
+    "vue": "^3.5.47"
+  },
+  "type": "module"
+}

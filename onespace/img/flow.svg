@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="390" viewBox="0 0 1440 390" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="wash" x1="0" y1="0" x2="0.1" y2="1">
+   <stop stop-color="#e4edff"/><stop offset="1" stop-color="#f8faff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="veil" x1=".2" y1=".2" x2=".95" y2=".6">
+   <stop stop-color="#f4f8ff" stop-opacity="0"/><stop offset=".45" stop-color="#c1dcfd"/><stop offset=".8" stop-color="#bfbafa"/><stop offset="1" stop-color="#889dfb"/>
+  </linearGradient>
+  <linearGradient id="sky" x1=".35" y1=".6" x2=".96" y2=".05">
+   <stop stop-color="#fbfdff" stop-opacity="0"/><stop offset=".38" stop-color="#d7f0ff"/><stop offset=".68" stop-color="#89d5ff"/><stop offset="1" stop-color="#649ffe"/>
+  </linearGradient>
+  <linearGradient id="edge" x1=".2" y1="1" x2=".8" y2="0">
+   <stop stop-color="#e3e9ff"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#a4bdff"/>
+  </linearGradient>
+  <linearGradient id="end" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="white"/><stop offset=".3" stop-color="white"/><stop offset="1"/>
+  </linearGradient>
+  <mask id="fade"><rect width="1440" height="390" fill="url(#end)"/></mask>
+ </defs>
+ <g mask="url(#fade)">
+  <rect width="1440" height="390" fill="url(#wash)"/>
+  <path d="M75 310C540 323 600 -3 1014 44C1236 69 1339 44 1480 -82V390H75Z" fill="url(#veil)" opacity=".8"/>
+  <path d="M330 260C900 290 830 5 1295 -70L1500 -30V414H330Z" fill="url(#sky)"/>
+  <path d="M560 320C902 256 990 68 1195 10C1320 -25 1445 71 1520 132V410H560Z" fill="url(#edge)" opacity=".36"/>
+  <path d="M600 325C940 270 1090 -17 1550 8V417H600Z" fill="url(#veil)" opacity=".8"/>
+  <path d="M844 290C1040 189 1200 110 1470 65V417H844Z" fill="url(#sky)" opacity=".62"/>
+ </g>
+</svg>

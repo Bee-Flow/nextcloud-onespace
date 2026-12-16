@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="OneSpace">
+ <defs>
+  <linearGradient id="os-left" gradientUnits="userSpaceOnUse" x1="169" y1="348" x2="568" y2="880">
+   <stop stop-color="#0036af"/><stop offset=".43" stop-color="#078afb"/><stop offset="1" stop-color="#073bd4"/>
+  </linearGradient>
+  <linearGradient id="os-sky" gradientUnits="userSpaceOnUse" x1="180" y1="715" x2="528" y2="42">
+   <stop stop-color="#0876f7"/><stop offset=".58" stop-color="#00a9fa"/><stop offset="1" stop-color="#02ccf6"/>
+  </linearGradient>
+  <linearGradient id="os-inner" gradientUnits="userSpaceOnUse" x1="609" y1="286" x2="776" y2="673">
+   <stop stop-color="#0b197e"/><stop offset=".5" stop-color="#042bc1"/><stop offset="1" stop-color="#083995"/>
+  </linearGradient>
+  <linearGradient id="os-right" gradientUnits="userSpaceOnUse" x1="620" y1="165" x2="976" y2="663">
+   <stop stop-color="#041f9e"/><stop offset=".39" stop-color="#0448f5"/><stop offset="1" stop-color="#0617ae"/>
+  </linearGradient>
+  <linearGradient id="os-violet" gradientUnits="userSpaceOnUse" x1="289" y1="935" x2="748" y2="651">
+   <stop stop-color="#9940fb"/><stop offset=".5" stop-color="#4f2bed" stop-opacity=".85"/><stop offset="1" stop-color="#2224ee" stop-opacity="0"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#os-left)" fill-rule="evenodd" d="M500 20a480 480 0 1 1 0 960 480 480 0 1 1 0-960Zm33 189c-96 46-180 103-248 164-15 33-25 69-29 111l155-63v411c87-28 160-49 230-95V259Q593 223 533 209Z"/>
+ <path fill="url(#os-inner)" d="M641 259C800 367 809 618 641 737Z"/>
+ <path fill="url(#os-right)" d="M766.674 100.896A480 480 0 1 1 233.326 899.104C294 868 351 853 411 832C498 804 571 783 641 737C809 618 800 367 641 259Q593 223 533 209Z"/>
+ <path fill="url(#os-violet)" d="M766.674 100.896A480 480 0 1 1 233.326 899.104C294 868 351 853 411 832C498 804 571 783 641 737C809 618 800 367 641 259Q593 223 533 209Z"/>
+ <path fill="url(#os-sky)" d="M100.896 766.674A480 480 0 0 1 766.674 100.896L533 209C437 255 353 312 285 373C145 499 62 635 100.896 766.674Z"/>
+</svg>

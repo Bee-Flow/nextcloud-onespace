@@ -1,0 +1,243 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* All controls, scrolling, selection and folder navigation remain native to Files. */
+body.wp-modern .app-files {
+  --files-inset:clamp(16px,2vw,36px);
+  --files-radius:12px;
+  --files-border:1px solid var(--wp-line);
+  --files-subtle:color-mix(in srgb,var(--wp-ink) 9%,var(--wp-paper));
+  --files-nav-width:clamp(238px,18vw,268px)
+}
+body.wp-modern .app-files .files-navigation {
+  width:var(--files-nav-width);
+  background:var(--wp-paper)
+}
+body.wp-modern .app-files .files-navigation:is(.app-navigation--close,.app-navigation--closed) {
+  margin-inline-start:calc(-1 * min(var(--files-nav-width),var(--app-navigation-max-width,100vw)))
+}
+body.wp-modern .app-files .files-navigation .app-navigation__content {
+  background:var(--wp-paper);
+  padding-block:6px;
+  box-sizing:border-box
+}
+body.wp-modern .files-navigation .app-navigation-entry.active .app-navigation-entry-icon {color:var(--wp-accent)}
+body.wp-modern .files-navigation .app-navigation-entry__settings {border-top:1px solid var(--files-subtle)}
+body.wp-modern .files-navigation .app-navigation-search .input-field__input:not(:focus) {
+  background-color:var(--wp-shell-bg);
+  box-shadow:0 0 0 1px var(--wp-line)
+}
+body.wp-modern .app-files .app-content {
+  color:var(--wp-ink);
+  background:linear-gradient(180deg,var(--wp-glow),var(--wp-shell-bg) 265px)
+}
+body.wp-modern .app-files .files-list__header {
+  margin-block:14px;
+  margin-inline-end:var(--files-inset);
+  color:var(--wp-ink)
+}
+body.wp-modern .files-navigation .app-navigation-toggle-wrapper {margin-block-start:6px}
+body.wp-modern .files-navigation .app-navigation-toggle:not(:hover) {background-color:transparent;color:var(--wp-dim)}
+body.wp-modern .app-files .files-list__breadcrumbs .vue-crumb:last-child :is(.button-vue__text,.vue-crumb__text) {
+  font-size:clamp(17px,1.3vw,21px);font-weight:655;letter-spacing:-.3px
+}
+body.wp-modern .app-files .files-list__header-grid-button:not(:hover) {color:var(--wp-accent);background:var(--wp-select)}
+body.wp-modern .app-files .files-list {
+  padding-inline:var(--files-inset);
+  padding-block-end:var(--files-inset);
+  box-sizing:border-box;
+  min-inline-size:0
+}
+
+/* A folder description (Nextcloud Text) stays editable. Keep its menu
+   outside the clipping path and leave folders without a README untouched. */
+body.wp-modern .app-files .files-list__header-workspace:has(.is-rich-workspace) {
+  margin-block-end:12px;
+  background:var(--wp-paper);
+  box-shadow:inset 0 0 0 1px var(--wp-line);
+  border-radius:var(--files-radius)
+}
+body.wp-modern .app-files .files-list__header-workspace :is(.text-editor,.editor):has(.is-rich-workspace),
+body.wp-modern .app-files .files-list__header-workspace .is-rich-workspace .editor {
+  background-color:transparent
+}
+
+/* The first few items are provided by the optional Recommendations app.
+   Keep every link reachable, even when only one preview fits. */
+body.wp-modern .app-files .files-list__header-recommendations {
+  container:recommendations / inline-size;
+  position:relative
+}
+body.wp-modern .app-files #recommendations {
+  --picks:1;
+  --pick-gap:12px;
+  flex-wrap:nowrap;
+  gap:var(--pick-gap);
+  padding:4px 1px 8px;
+  margin-block-end:9px;
+  height:auto;
+  overflow:auto hidden;
+  scrollbar-width:thin;
+  scroll-snap-type:inline proximity
+}
+body.wp-modern .app-files #recommendations .recommendation-item {
+  min-width:0;
+  max-width:none;
+  flex:1 0 calc((100% + var(--pick-gap)) / var(--picks) - var(--pick-gap));
+  scroll-snap-align:start
+}
+body.wp-modern .app-files #recommendations .recommendation {
+  min-width:0;
+  max-width:none;
+  flex:1 1 100%;
+  box-sizing:border-box;
+  margin:0;
+  padding:10px 12px;
+  border:var(--files-border);
+  border-radius:var(--files-radius);
+  box-shadow:var(--wp-card);
+  color:var(--wp-ink);
+  background:var(--wp-paper)
+}
+body.wp-modern .app-files #recommendations .recommendation:is(:hover,:focus-visible) {
+  border-color:var(--wp-accent);
+  background:color-mix(in srgb,var(--wp-paper) 60%,var(--wp-select))
+}
+body.wp-modern .app-files #recommendations .thumbnail {
+  flex:none;
+  width:48px;
+  height:48px;
+  background-size:contain;
+  background-position:center;
+  background-repeat:no-repeat;
+  border-radius:6px;
+  margin-inline:0 12px;
+  background-color:var(--wp-soft)
+}
+body.wp-modern .app-files #recommendations .details {min-width:0;flex:1}
+@container recommendations (min-width:520px) {
+  body.wp-modern .app-files #recommendations {--picks:2}
+}
+@container recommendations (min-width:780px) {
+  body.wp-modern .app-files #recommendations {--picks:3}
+}
+@container recommendations (min-width:1160px) {
+  body.wp-modern .app-files #recommendations {--picks:4}
+}
+@container recommendations (min-width:1450px) {
+  body.wp-modern .app-files #recommendations {--picks:5}
+}
+body.wp-modern .app-files :is(.wp-files-prev,.wp-files-next) {
+  position:absolute;
+  top:calc(50% - 6px);
+  transform:translateY(-50%);
+  min-width:32px;
+  width:32px;
+  height:32px;
+  min-height:32px;
+  border-radius:50%;
+  border:var(--files-border);
+  background:var(--wp-paper);
+  color:var(--wp-dim);
+  box-shadow:0 2px 6px #12335620;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  padding:0;
+  margin:0
+}
+body.wp-modern .app-files :is(.wp-files-prev,.wp-files-next):hover {color:var(--wp-accent);background:var(--wp-soft)}
+body.wp-modern .app-files :is(.wp-files-prev,.wp-files-next):disabled {visibility:hidden}
+body.wp-modern .app-files :is(.wp-files-prev,.wp-files-next)::before {
+  content:"";
+  width:7px;
+  height:7px;
+  border-block-start:2px solid currentColor;
+  border-inline-end:2px solid currentColor;
+  transform:rotate(45deg);
+  margin-inline-end:3px
+}
+body.wp-modern .app-files .wp-files-prev {inset-inline-start:-12px}
+body.wp-modern .app-files .wp-files-next {inset-inline-end:-12px}
+body.wp-modern .app-files .wp-files-prev::before {transform:rotate(225deg);margin-inline:3px 0}
+body.wp-modern .app-files :is(.wp-files-next,.wp-files-prev):dir(rtl)::before {scale:1 -1}
+body.wp-modern .app-files #recommendations .file-name {font-weight:620;letter-spacing:-.1px}
+body.wp-modern .app-files #recommendations :is(.extension,.description) {color:var(--wp-dim);opacity:1;font-size:14px}
+body.wp-modern .app-files #recommendations .description {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* Keep the row height, positioning and sticky offsets used by the virtual list. */
+body.wp-modern .app-files .files-list__table {
+  border:var(--files-border);
+  border-radius:var(--files-radius);
+  border-spacing:0;
+  background:var(--wp-paper);
+  box-shadow:var(--wp-card)
+}
+body.wp-modern .app-files .files-list__thead {
+  background:color-mix(in srgb,var(--wp-paper) 56%,var(--wp-soft));
+  border-start-start-radius:inherit;
+  border-start-end-radius:inherit;
+  color:var(--wp-dim)
+}
+body.wp-modern .app-files .files-list__row-head {border-radius:inherit}
+body.wp-modern .app-files .files-list__tfoot {
+  border-end-start-radius:inherit;
+  border-end-end-radius:inherit;
+  background:var(--wp-paper)
+}
+body.wp-modern .app-files .files-list__tfoot > tr {border-radius:inherit;background-color:transparent}
+body.wp-modern .app-files .files-list__row-size .files-list__column-sort-button .button-vue__icon {
+  width:21px;min-width:21px;flex-shrink:0
+}
+body.wp-modern .app-files .files-list__column-sort-button-text {
+  font-weight:600;
+  color:var(--wp-dim);
+  font-size:14px
+}
+body.wp-modern .app-files :is(.files-list__row,.files-list__row td,.files-list__row-head) {border-color:var(--files-subtle)}
+body.wp-modern .app-files .files-list__row:not(.files-list__row--selected):hover {background-color:var(--wp-soft)}
+body.wp-modern .app-files .files-list__row.files-list__row--selected {background-color:var(--wp-select)}
+body.wp-modern .app-files .files-list__row-name-text {font-weight:535;font-size:16px;letter-spacing:-.08px;color:var(--wp-ink)}
+body.wp-modern .app-files :is(.files-list__row-name-ext,.files-list__tfoot) {color:var(--wp-dim);opacity:1}
+body.wp-modern .app-files .files-list__row :is(.files-list__row-size,.files-list__row-mtime) {
+  color:var(--wp-dim);font-variant-numeric:tabular-nums;font-size:14px
+}
+/* The icon stays native, including shared and custom-coloured folders.
+   The existing OneSpace sprite provides the gradient and a colour fallback. */
+body.wp-modern .app-files .files-list__row-icon .folder-icon:not([style]) {color:var(--wp-accent)}
+@media(forced-colors:none) {
+  body.wp-modern .app-files .files-list__row-icon .folder-icon:not([style]) > svg[fill="currentColor"] {
+    fill:url(#wp-icon-ocean) currentColor
+  }
+}
+body.wp-modern .app-files .files-list--grid .files-list__row-icon .folder-icon > svg {
+  transform:scale(.76)
+}
+body.wp-modern .app-files .files-list__row-checkbox .checkbox-blank-outline-icon {
+  color:color-mix(in srgb,var(--wp-ink) 57%,var(--wp-paper))
+}
+body.wp-modern .app-files .files-list__row-checkbox .checkbox-blank-outline-icon svg {width:21px;height:21px}
+body.wp-modern .app-files .files-list--grid .files-list__row {
+  border-radius:var(--files-radius);outline:var(--files-border);outline-offset:-4px
+}
+@media(min-width:950px) {
+  body.wp-modern .app-files .files-list .files-list__row-size {width:106px;min-width:106px}
+  body.wp-modern .app-files .files-list .files-list__row-mtime {width:165px;min-width:165px}
+}
+@media(max-width:1024px) {
+  body.wp-modern .files-navigation:not(.app-navigation--close,.app-navigation--closed) .app-navigation-toggle {
+    background-color:var(--wp-paper);box-shadow:0 0 0 2px var(--wp-paper)
+  }
+  body.wp-modern .files-navigation:not(.app-navigation--close,.app-navigation--closed) .app-navigation-toggle:hover {
+    background-color:var(--wp-hover)
+  }
+}
+@media(max-width:720px) {
+  body.wp-modern .app-files {--files-inset:8px;--files-radius:9px;--files-nav-width:300px}
+  body.wp-modern .app-files .files-list__header {margin-block:9px}
+  body.wp-modern .files-navigation .app-navigation-toggle-wrapper {margin-block-start:1px}
+  body.wp-modern .app-files #recommendations {--pick-gap:8px;margin-block-end:3px}
+  body.wp-modern .app-files .wp-files-prev {inset-inline-start:-5px}
+  body.wp-modern .app-files .wp-files-next {inset-inline-end:-5px}
+  body.wp-modern .app-files #recommendations .recommendation {padding:7px 27px}
+  body.wp-modern .app-files #recommendations .thumbnail {width:36px;height:36px}
+  body.wp-modern .app-files .files-list__row-name-text {font-size:15px}
+}

@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+
+# Keep upstream licences byte-for-byte identical to the npm distributions.
+onespace/licenses/*.txt -text linguist-vendored
+onespace/licenses/DOMPurify-MPL.txt whitespace=-blank-at-eol
+onespace/licenses/SortableJS.txt whitespace=cr-at-eol
+onespace/fonts/OFL.txt -text linguist-vendored
+
+# Only these two files are compiled by Vite.
+onespace/js/layout.js linguist-generated
+onespace/js/home.js linguist-generated

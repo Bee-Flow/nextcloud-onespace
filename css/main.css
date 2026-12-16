@@ -1,5 +1,0 @@
-#onespace-home { margin: auto; padding: 2rem; text-align: center; }
-#onespace-home h1 { font-size: 2rem; font-weight: 600; margin-bottom: 2rem; }
-#onespace-home nav { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
-#onespace-home a { background: var(--color-primary-element); color: var(--color-primary-element-text); border-radius: var(--border-radius-pill); padding: 1rem 2rem; }
-#onespace-home a:hover, #onespace-home a:focus-visible { text-decoration: underline; }

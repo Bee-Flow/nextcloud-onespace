@@ -5,53 +5,62 @@
 
 # OneSpace for Nextcloud
 
-Open a document, turn a message into a task, book a meeting or plan a sprint from the same Nextcloud workspace.
+Open a project file, turn an email into a task and plan a sprint from one Nextcloud workspace. Pin the apps you use most and switch between them without losing your place.
 
-**[Browse the screenshots](docs/screenshots.md)** · [Workspace](docs/workspace.md) · [My Tasks](docs/tasks.md) · [Planner](docs/planner.md) · [Appointment links](docs/appointments.md)
+**[English screenshot gallery](docs/screenshots.md)** · [Install or upgrade](docs/installation.md) · [Build and test](#build-and-test) · [Extensions](docs/extensions.md)
 
-> [!IMPORTANT]
-> **Development preview.** The app in this repository is version **0.1.0** for Nextcloud 35. It provides shortcuts to Files and Dashboard. The screenshots and linked guides show a separate development build with more features. Cloning this branch gives you the shortcut page. The expanded build has not been released.
+[![OneSpace Home with recent slides, a spreadsheet, a project brief and the file list](docs/screenshots/home.png)](docs/screenshots/home.png)
 
-[![OneSpace home with recent documents, file filters and a persistent app bar](docs/screenshots/home.png)](docs/screenshots/home.png)
+## What you can do
 
-## Explore the development build
-
-These screenshots come from a working Nextcloud 35 test instance. The interface is currently in Dutch. All names, messages, projects and appointments are fictional.
-
-| Start with | What you can do in the preview |
+| Start with | Try it |
 | --- | --- |
-| [Your workspace](docs/workspace.md) | Pin apps, return to a document and switch between Mail, Calendar and Talk while keeping the app bar on screen. |
-| [My Tasks](docs/tasks.md) | See personal lists alongside work assigned to you on different boards. Turn an email subject into a task and choose a due date. |
-| [Planner](docs/planner.md) | Organise epics, user stories, tasks and bugs. Set work limits, plan sprints and estimate a story together in Planning Poker. |
-| [Appointment links](docs/appointments.md) | Share available times with someone outside your organisation. Guests choose a slot and confirm by email without a Nextcloud account. |
+| [Home and Files](docs/workspace.md) | Pick up a recent document, find shared files and open them in the editor configured on your server. |
+| [My tasks](docs/tasks.md) | See personal CalDAV tasks and assigned Planner cards together. Turn a message into a task with a due date. |
+| [Planner](docs/planner.md) | Organise cards on a board, prioritise a backlog, run sprints and estimate work together in Planning Poker. |
+| [Calendar and booking links](docs/appointments.md) | Offer available times and let a guest book an appointment by email without a Nextcloud account. |
 
-[![Project Atlas with tasks arranged in four columns for the current sprint](docs/screenshots/board.png)](docs/planner.md)
+[![Project Atlas sprint board with cards in To do, In progress, In review and Done](docs/screenshots/board.png)](docs/screenshots/board.png)
 
-### From a board to a meeting
-
-In the sample project, Lotte runs a Planning Poker round. Noor can see who has voted, while the estimates stay hidden until Lotte reveals them. For a follow-up with an external contact, Lotte can share a booking link that respects events already in her calendar.
-
-| [Planning Poker](docs/planner.md#planning-poker) | [Guest booking page](docs/appointments.md#what-the-guest-sees) |
+| [Planning Poker](docs/planner.md#planning-poker) | [Guest booking](docs/appointments.md#what-the-guest-sees) |
 | --- | --- |
-| [![A team member estimating a story](docs/screenshots/planning-poker-participant.png)](docs/screenshots/planning-poker-participant.png) | [![A guest choosing a date and a free slot](docs/screenshots/guest-booking.png)](docs/screenshots/guest-booking.png) |
+| [![A team member estimating a user story](docs/screenshots/planning-poker-participant.png)](docs/screenshots/planning-poker-participant.png) | [![A guest choosing a time for a project introduction](docs/screenshots/guest-booking.png)](docs/screenshots/guest-booking.png) |
 
-## Try the current repository version
+[See all 29 screenshots](docs/screenshots.md), including Mail, Talk, documents, dark mode and the phone and tablet layouts. All examples use fictional data.
 
-Use a Nextcloud 35 development server. From the Nextcloud installation directory, with write access to `custom_apps`, run the following for a new installation.
+## Install on Nextcloud 35
+
+**Version 2.6.1** includes the installable app in [`onespace/`](onespace/) and the frontend sources in [`src/`](src/). This is an unsigned build for manual installation. Start with a test group. The English and Dutch interfaces follow the account language.
+
+For a **fresh installation**, clone the repository outside the web root and copy **only the `onespace/` directory** into `custom_apps`. The compiled assets are included. Follow the [installation guide](docs/installation.md) for commands, access controls and upgrades from the earlier shortcut page.
+
+OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office require their corresponding apps or services. The core works independently of any assistant. See [how optional panels work](docs/extensions.md).
+
+## Build and test
+
+Use Linux with Node.js 22, npm, Python 3, GNU tar and gzip. Run these commands in the repository root.
 
 ```sh
-git clone https://github.com/Bee-Flow/nextcloud-onespace.git custom_apps/onespace
-sudo -u www-data php occ app:enable onespace
+npm ci
+npm run package
+sha256sum --check onespace.tar.gz.sha256
+npx playwright install --with-deps chromium
+npm test
 ```
 
-Sign in as a regular user and open **OneSpace** from the app menu. Check the Files and Dashboard shortcuts. Only apps enabled for that user appear. On a test instance you can disable Dashboard and reload OneSpace to verify that its shortcut disappears.
+The build checks translations and versions and writes `onespace.tar.gz` and its checksum. The [GitHub Actions workflow](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/check.yml) also verifies that the bundled assets match a clean rebuild.
 
-Version 0.1.0 needs no frontend build, database migration or external service. To disable it, run `sudo -u www-data php occ app:disable onespace`.
+For integration tests, use a local Docker daemon with Linux containers. These commands create disposable Nextcloud instances with synthetic accounts. They require no existing server credentials.
 
-## App Store
+```sh
+docker pull nextcloud:35.0.3-apache
+npm run test:packages
+npm run test:groups
+npm run test:planner
+```
 
-The technical ID and installation directory are both `onespace`. This preview is unsigned. Maintainers can [submit the existing CSR for review](https://apps.nextcloud.com/developer/apps/submit). Keep the corresponding private key outside this repository and the web root. After approval, follow the [registration and release instructions](https://nextcloudappstore.readthedocs.io/en/latest/developer.html#registering-an-app). Registration and release are separate steps.
+See the [test guide](docs/installation.md#verify-a-build) for browser options and coverage.
 
 ## License
 
-Copyright 2026 Bee Flow B.V. Licensed under [AGPL-3.0-or-later](LICENSE).
+Copyright 2026 Bee Flow B.V. OneSpace is licensed under [AGPL-3.0-or-later](LICENSE). See the [third-party notices](onespace/licenses/) and the [Source Sans 3 licence](onespace/fonts/OFL.txt).
