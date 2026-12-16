@@ -7,7 +7,7 @@
 
 Open a project file, turn an email into a task and plan a sprint from one Nextcloud workspace. Pin the apps you use most and switch between them without losing your place.
 
-**[English screenshot gallery](docs/screenshots.md)** · [Install or upgrade](docs/installation.md) · [Build and test](#build-and-test) · [Extensions](docs/extensions.md)
+**[English screenshot gallery](docs/screenshots.md)** · [Bee Flow in OneSpace](docs/bee-flow.md) · [Install or upgrade](docs/installation.md) · [Build and test](#build-and-test) · [Extensions](docs/extensions.md)
 
 [![OneSpace Home with recent slides, a spreadsheet, a project brief and the file list](docs/screenshots/home.png)](docs/screenshots/home.png)
 
@@ -26,7 +26,15 @@ Open a project file, turn an email into a task and plan a sprint from one Nextcl
 | --- | --- |
 | [![A team member estimating a user story](docs/screenshots/planning-poker-participant.png)](docs/screenshots/planning-poker-participant.png) | [![A guest choosing a time for a project introduction](docs/screenshots/guest-booking.png)](docs/screenshots/guest-booking.png) |
 
-[See all 29 screenshots](docs/screenshots.md), including Mail, Talk, documents, dark mode and the phone and tablet layouts. All examples use fictional data.
+[See all 29 workspace screenshots](docs/screenshots.md), including Mail, Talk, documents, dark mode and the phone and tablet layouts. All examples use fictional data.
+
+## Bee Flow in the side panel
+
+Select a range in a workbook and ask which costs are over budget. Open a Planner card to add a checklist item, or find a time for the review in Calendar. Choose what to share and when Bee Flow should ask before acting.
+
+[![The optional Bee Flow panel beside an open budget, showing the selected range on the Studio sheet and an example question](docs/images/bee-flow/excel.png)](docs/bee-flow.md#check-the-budget)
+
+[Explore seven English screenshots and example prompts](docs/bee-flow.md) for Planner, Calendar, Excel, Word and PowerPoint. The examples use fictional data and unsent prompts. Bee Flow requires a separate extension and service. Live Office editing also requires the matching editor plug-in.
 
 ## Install on Nextcloud 35
 

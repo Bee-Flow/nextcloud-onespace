@@ -6,6 +6,8 @@ These 29 screenshots show OneSpace running on Nextcloud 35.0.3 in English. The s
 
 [Workspace](#workspace) · [Messages and meetings](#messages-and-meetings) · [Tasks](#tasks) · [Planner](#planner) · [Planning Poker](#planning-poker) · [Smaller screens](#smaller-screens)
 
+For a closer look at the optional side panel, see [Bee Flow inside OneSpace](bee-flow.md) with seven more English screenshots and example prompts.
+
 Select an image to open it at full resolution.
 
 ## Workspace
