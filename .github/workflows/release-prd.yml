@@ -1,0 +1,103 @@
+name: Release OneSpace PRD
+run-name: OneSpace PRD · ${{ inputs.mode }} build ${{ inputs.build_run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Run ID from a successful Build OneSpace PRD on main
+        required: true
+        type: string
+      mode:
+        description: Check only, or publish a new GitHub release
+        required: true
+        type: choice
+        options: [check, publish]
+        default: check
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: onespace-release-prd
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      artifact: ${{ steps.verify.outputs.artifact }}
+      zip_hash: ${{ steps.verify.outputs.zip_hash }}
+      checksum: ${{ steps.verify.outputs.checksum }}
+    steps:
+      - name: Require main
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Repack the committed app without rebuilding it
+        run: bash scripts/archive.sh
+      - name: Verify the build, files and version
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: python3 scripts/release.py verify
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # No source checkout or dependency installation in the write-enabled job.
+      - name: Publish the verified build and check public downloads
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_run_id }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          ARTIFACT: ${{ needs.verify.outputs.artifact }}
+          ZIP_HASH: ${{ needs.verify.outputs.zip_hash }}
+          CHECKSUM: ${{ needs.verify.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag="v$VERSION"
+          base="$GITHUB_SERVER_URL/$repo"
+          gh api "repos/$repo/actions/artifacts/$ARTIFACT/zip" > candidate.zip
+          echo "$ZIP_HASH  candidate.zip" | sha256sum --check
+          unzip -q candidate.zip onespace.tar.gz onespace.tar.gz.sha256
+          echo "$CHECKSUM  onespace.tar.gz" | sha256sum --check
+          sha256sum --check onespace.tar.gz.sha256
+          cat > notes.md <<NOTES
+          [Download OneSpace]($base/releases/download/$tag/onespace.tar.gz) · [SHA-256]($base/releases/download/$tag/onespace.tar.gz.sha256) · [Installation and upgrades]($base/blob/$tag/docs/installation.md)
+
+          Use **onespace.tar.gz** under Assets. It contains compiled files and needs no source build.
+          This is an unsigned app for manual installation. Start with a test group on a supported Nextcloud version.
+          Download both files, run \`sha256sum --check onespace.tar.gz.sha256\`, then follow the installation guide.
+
+          [Tested build]($base/actions/runs/$BUILD_ID) · SHA-256 \`$CHECKSUM\`
+          NOTES
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          refs="$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq '.[].ref')"
+          if grep -Fqx "refs/tags/$tag" <<< "$refs"; then
+            echo "Tag $tag already exists." >&2
+            exit 1
+          fi
+          gh release create "$tag" -R "$repo" --target "$GITHUB_SHA" --latest \
+            --title "OneSpace $VERSION" --notes-file notes.md onespace.tar.gz onespace.tar.gz.sha256
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$repo/releases/latest" --jq .tag_name)" = "$tag"
+          for file in onespace.tar.gz onespace.tar.gz.sha256; do
+            curl -fsSL --retry 4 --retry-all-errors "$base/releases/download/$tag/$file" -o "$file.public"
+            cmp "$file" "$file.public"
+          done
+          echo "Published and verified [OneSpace $VERSION]($base/releases/tag/$tag)." >> "$GITHUB_STEP_SUMMARY"

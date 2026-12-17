@@ -2,7 +2,7 @@
 
 # Installing OneSpace on Nextcloud 35
 
-OneSpace 2.6.1 is an unsigned app for manual installation. Use a test instance first. The technical app ID and the directory inside your Nextcloud apps path are both `onespace`.
+OneSpace is an unsigned app for manual installation. [Download the prebuilt app and checksum](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest) from the release assets. No source build is needed. Use a test instance first. The technical app ID and the directory inside your Nextcloud apps path are both `onespace`.
 
 | Repository path | Contents |
 | --- | --- |
@@ -12,7 +12,7 @@ OneSpace 2.6.1 is an unsigned app for manual installation. Use a test instance f
 
 ## Fresh installation
 
-Choose an existing Nextcloud group for the first users. The example uses `pilot`, a Nextcloud root at `/var/www/nextcloud` and the web user `www-data`. Adjust these values to match your installation. Run the commands from a directory outside the web root.
+Choose an existing Nextcloud group for the first users. The example uses `pilot`, a Nextcloud root at `/var/www/nextcloud` and the web user `www-data`. Adjust these values to match your installation. Run the commands from an empty directory outside the web root. The example pins a tested release so both downloads refer to the same version.
 
 ```sh
 set -eu
@@ -23,15 +23,19 @@ sudo -u www-data php "$nc/occ" group:info "$group"
 test -d "$nc/custom_apps"
 test ! -e "$nc/custom_apps/onespace"
 test ! -L "$nc/custom_apps/onespace"
-git clone --depth 1 https://github.com/Bee-Flow/nextcloud-onespace.git
-sudo cp -R nextcloud-onespace/onespace "$nc/custom_apps/onespace"
+release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.1
+curl -fSLO "$release/onespace.tar.gz"
+curl -fSLO "$release/onespace.tar.gz.sha256"
+sha256sum --check onespace.tar.gz.sha256
+tar -xzf onespace.tar.gz
+sudo cp -R onespace "$nc/custom_apps/onespace"
 sudo -u www-data php "$nc/occ" app:enable --groups="$group" onespace
 sudo -u www-data php "$nc/occ" config:app:get onespace enabled
 ```
 
 Use the app directory configured for your server if it differs from `custom_apps`. Match the file ownership and read permissions of your other manually installed apps. In a container deployment, use persistent app storage and run `occ` inside the Nextcloud container.
 
-To install a specific tested commit, download its **onespace-nextcloud-35** artifact from a successful [main branch check](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/check.yml?query=branch%3Amain). Unzip the artifact in a clean directory, run `sha256sum --check onespace.tar.gz.sha256` and extract `tar -xzf onespace.tar.gz` there. Use the resulting `onespace/` folder in the copy step above. The checksum verifies the download. GitHub retains artifacts for a limited time.
+For development builds, download the **onespace-nextcloud-35** artifact from a successful [main branch check](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/check.yml?query=branch%3Amain). Unzip the artifact in a clean directory, run `sha256sum --check onespace.tar.gz.sha256` and extract `tar -xzf onespace.tar.gz` there. Use the resulting `onespace/` folder in the copy step above. The checksum verifies the download. GitHub retains artifacts for a limited time.
 
 ## Check access
 

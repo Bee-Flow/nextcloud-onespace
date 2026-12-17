@@ -40,10 +40,4 @@ for file in ['appinfo/info.xml', 'js/home.js', 'js/layout.js', 'js/bookings-publ
         raise SystemExit(f'Ontbrekend bestand. {file}')
 PY
 python3 scripts/pakketcontrole.py
-tmp="$(mktemp -d)"
-trap 'rm -rf -- "$tmp"' EXIT
-tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' -cf - \
-  "$app"/{appinfo,css,fonts,img,js,lib,licenses,templates,translations,LICENSE,README.md} | gzip -n > "$tmp/$app.tar.gz"
-(cd "$tmp" && sha256sum "$app.tar.gz" > "$app.tar.gz.sha256")
-mv "$tmp/$app.tar.gz" "$tmp/$app.tar.gz.sha256" .
-sha256sum -c "$app.tar.gz.sha256"
+bash scripts/archive.sh

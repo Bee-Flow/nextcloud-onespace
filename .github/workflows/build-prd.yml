@@ -1,0 +1,13 @@
+name: Build OneSpace PRD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/check.yml
+    with:
+      prd: true

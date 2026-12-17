@@ -38,9 +38,9 @@ Select a range in a workbook and ask which costs are over budget. Open a Planner
 
 ## Install on Nextcloud 35
 
-**Version 2.6.1** includes the installable app in [`onespace/`](onespace/) and the frontend sources in [`src/`](src/). This is an unsigned build for manual installation. Start with a test group. The English and Dutch interfaces follow the account language.
+**[Download the installable app](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest/download/onespace.tar.gz)** · [SHA-256 checksum](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest/download/onespace.tar.gz.sha256) · [Release notes](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest)
 
-For a **fresh installation**, clone the repository outside the web root and copy **only the `onespace/` directory** into `custom_apps`. The compiled assets are included. Follow the [installation guide](docs/installation.md) for commands, access controls and upgrades from the earlier shortcut page.
+No source build is needed. Download both files, verify the checksum and copy the extracted `onespace/` directory into your Nextcloud apps path. This is an unsigned app for manual installation. Start with a test group. Follow the [installation guide](docs/installation.md) for commands, access controls and upgrades.
 
 OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office require their corresponding apps or services. The core works independently of any assistant. See [how optional panels work](docs/extensions.md).
 
@@ -56,7 +56,7 @@ npx playwright install --with-deps chromium
 npm test
 ```
 
-The build checks translations and versions and writes `onespace.tar.gz` and its checksum. The [GitHub Actions workflow](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/check.yml) also verifies that the bundled assets match a clean rebuild.
+The build checks translations and versions and writes `onespace.tar.gz` and its checksum. The [GitHub Actions workflow](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/check.yml) also verifies that the bundled assets match a clean rebuild. Maintainers can [build a PRD candidate and publish a release](docs/releases.md) separately.
 
 For integration tests, use a local Docker daemon with Linux containers. These commands create disposable Nextcloud instances with synthetic accounts. They require no existing server credentials.
 

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      prd:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,6 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Require main for production builds
+        if: inputs.prd
+        run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -20,13 +28,20 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      - name: Scan for secrets and lint workflows
+        run: bash scripts/check-ci.sh
+      - name: Test release safeguards
+        run: python3 tests/release.py
       - name: Check PHP and app metadata
         run: |
           find onespace -name '*.php' -print0 | xargs -0 -n1 php -l
-          php -r '$x = simplexml_load_file("onespace/appinfo/info.xml"); exit((string)$x->id === "onespace" ? 0 : 1);'
+          php -r 'exit((string) simplexml_load_file("onespace/appinfo/info.xml")->id === "onespace" ? 0 : 1);'
+      - name: Check lockfile and audit all dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
       - name: Rebuild the installable app
         run: |
-          npm ci --no-audit --no-fund
           npm run package
           git diff --stat --exit-code -- onespace
           test -z "$(git ls-files --others --exclude-standard -- onespace)"
@@ -41,11 +56,15 @@ jobs:
           npm run test:groups
       - name: Test Planner permissions, concurrent writes and upgrades
         run: npm run test:planner
+      - name: Record the tested candidate
+        if: inputs.prd
+        run: python3 scripts/release.py candidate
       - name: Save the tested app and checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: onespace-nextcloud-35
+          name: ${{ inputs.prd && format('onespace-prd-{0}', github.run_attempt) || 'onespace-nextcloud-35' }}
           path: |
             onespace.tar.gz
             onespace.tar.gz.sha256
+            release-candidate.json
           if-no-files-found: error
