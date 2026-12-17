@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 namespace OCA\OneSpace\Listener;
 
-use OCA\OneSpace\Service\PlannerIdentities;
+use OCA\OneSpace\Service\Planner\Identities;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Group\Events\GroupDeletedEvent;
@@ -14,7 +14,7 @@ use OCP\User\Events\UserIdUnassignedEvent;
 
 /** @implements IEventListener<UserDeletedEvent|UserIdUnassignedEvent|GroupDeletedEvent> */
 final class PlannerIdentityListener implements IEventListener {
-    public function __construct(private PlannerIdentities $identities) {
+    public function __construct(private Identities $identities) {
     }
 
     public function handle(Event $event): void {

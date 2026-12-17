@@ -7,8 +7,8 @@ namespace OCA\OneSpace\Controller;
 
 use OCA\OneSpace\AppInfo\Application;
 use OCA\OneSpace\Service\LanguageCatalog;
-use OCA\OneSpace\Service\PlannerError;
-use OCA\OneSpace\Service\PlannerInput as Input;
+use OCA\OneSpace\Service\Planner\PlannerError;
+use OCA\OneSpace\Service\Planner\Input;
 use OCA\OneSpace\Service\PlannerService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;

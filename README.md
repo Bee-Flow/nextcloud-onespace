@@ -46,10 +46,13 @@ OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, 
 
 ## Build and test
 
+See the [source layout and development guide](docs/architecture.md) for module boundaries, generated assets and testing conventions.
+
 Use Linux with Node.js 22, npm, Python 3, GNU tar and gzip. Run these commands in the repository root.
 
 ```sh
 npm ci
+npm run lint
 npm run package
 sha256sum --check onespace.tar.gz.sha256
 npx playwright install --with-deps chromium

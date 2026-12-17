@@ -1,0 +1,72 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Office en foto's */
+body.wp-modern .app-office .office-overview__content {background:var(--wp-shell-bg)}
+body.wp-modern .app-office .template-section {
+  background:linear-gradient(110deg,var(--wp-glow),color-mix(in srgb,var(--wp-paper) 80%,#9385ff));
+  border:var(--wp-shadow-border);box-shadow:var(--wp-card);border-radius:14px;padding:24px
+}
+body.wp-modern .app-office .template-card__preview {border:var(--wp-shadow-border);border-radius:9px;box-shadow:0 2px 6px #22244d15,0 6px 12px #1638580c}
+body.wp-modern .app-office .template-card__name {font-size:15px;font-weight:560}
+body.wp-modern .app-office :is(.template-section__heading,.office-overview__files-title) {color:var(--wp-ink);font-weight:635;letter-spacing:-.6px}
+body.wp-modern .app-office .office-overview__list {padding:7px;border-radius:12px;background:var(--wp-paper);border:var(--wp-shadow-border)}
+body.wp-modern .app-office .office-overview__list .list-item-content__name {font-weight:555}
+body.wp-modern .app-photos .photos-navigation {background:var(--wp-paper);box-shadow:0 1px 0 var(--wp-line)}
+body.wp-modern .app-photos .photos-navigation__title {font-size:24px;font-weight:645;letter-spacing:-.55px}
+body.wp-modern .app-photos .timeline .empty-content {background:var(--wp-wash);border-radius:14px}
+body.wp-modern .app-photos .empty-content__name {font-weight:575;color:var(--wp-ink)}
+
+/* Personen, teams en notities */
+body.wp-modern .app-contacts .app-content-details {background:var(--wp-wash)}
+body.wp-modern .app-contacts .contact-header {color:var(--wp-ink);padding-block:36px 26px}
+body.wp-modern .app-contacts .contact-title {font-weight:650;letter-spacing:-.7px}
+body.wp-modern .app-contacts .contact-header__infos-subtitle {color:var(--wp-dim);font-size:16px}
+body.wp-modern .app-contacts .contact-header-avatar__wrapper img {box-shadow:0 0 0 4px var(--wp-paper),0 4px 16px #132f561f}
+body.wp-modern .app-contacts .contact-details-wrapper {border-radius:14px;background:var(--wp-paper);box-shadow:var(--wp-card);border:var(--wp-shadow-border)}
+body.wp-modern .app-contacts .contact-details {padding-block:15px}
+body.wp-modern .app-contacts .contact-details .property__label {font-weight:520;color:var(--wp-dim)}
+body.wp-modern .app-contacts .contact-details .property__value {color:var(--wp-ink)}
+body.wp-modern .app-contacts .contacts-list .list-item-content__name {font-weight:600;letter-spacing:-.15px}
+body.wp-modern .app-contacts .contacts-list .list-item--active {background:var(--wp-select)}
+body.wp-modern .app-contacts .import-and-new-contact-buttons .button-vue--wide {color:white;background:var(--wp-base);border-color:transparent}
+body.wp-modern .app-contacts .import-and-new-contact-buttons .button-vue--wide:hover {background:#0b4ea5}
+body.wp-modern .app-teams [class*="home-view__banner_"] {background:linear-gradient(102deg,var(--wp-glow) 35%,color-mix(in srgb,#75cfdf 30%,var(--wp-paper)));border:var(--wp-shadow-border);box-shadow:var(--wp-card);border-radius:15px}
+body.wp-modern .app-teams [class*="home-view__title_"] {color:var(--wp-ink);font-weight:650;letter-spacing:-.7px}
+body.wp-modern .app-teams [class*="home-view__subtitle_"] {color:var(--wp-dim)}
+body.wp-modern .app-notes .app-content:has(.welcome-content){background:var(--wp-wash)}
+body.wp-modern .app-notes .welcome-content h2 {font-size:26px;letter-spacing:-.65px;font-weight:650}
+body.wp-modern .app-notes .welcome-content .feature {border-radius:9px}
+body.wp-modern .app-notes .app-navigation :is(.app-navigation-entry.active,.app-navigation-entry--active){box-shadow:inset 3px 0 var(--wp-base)}
+body.wp-modern .app-notes .app-content :is(.note-header,.note-toolbar){border-bottom:var(--wp-shadow-border);background:var(--wp-paper)}
+body.wp-modern .app-notes .app-content .note-title {font-size:24px;letter-spacing:-.35px;font-weight:620}
+
+/* Activiteit en dashboard */
+body.wp-modern .app-activity .activity-app {background:var(--wp-shell-bg)}
+body.wp-modern .app-activity :is(.activity-app__heading,.activity-filter){background:var(--wp-paper)}
+body.wp-modern .app-activity .activity-group__heading {font-weight:635;color:var(--wp-ink);letter-spacing:-.33px}
+body.wp-modern .app-activity .activity-entry {background:var(--wp-paper);border:var(--wp-shadow-border);border-radius:9px;padding:11px 14px;box-shadow:0 1px 2px #12325705}
+body.wp-modern .app-activity .activity-entry time {font-variant-numeric:tabular-nums;color:var(--wp-dim);font-size:14px}
+body.wp-modern[data-wp-app=dashboard] .app-dashboard {background:linear-gradient(155deg,var(--wp-glow),var(--wp-shell-bg) 65%)}
+body.wp-modern #app-dashboard .panel {box-shadow:var(--wp-card)}
+body.wp-modern #app-dashboard .panel--header {border-bottom:1px solid var(--wp-line)}
+body.wp-modern #app-dashboard .panel--header h2 {color:var(--wp-ink)}
+@media(max-width:680px){
+  body.wp-modern .app-office .template-section {padding:14px}
+  body.wp-modern .app-contacts .contact-header{padding-block:20px}
+  body.wp-modern .app-activity .activity-entry {padding:8px}
+}
+
+/* In a narrow Talk pane the mobile drawer would cover half of the
+   dashboard. Leave the drawer collapsible, but use the remaining width. */
+@media(min-width:790px) and (max-width:1024px) {
+  body.wp-pane #content-vue.app-talk:has(> .app-navigation:not(.app-navigation--closed,.app-navigation--close)) > .app-content {
+    margin-inline-start:var(--app-navigation-width,300px);
+    width:calc(100% - var(--app-navigation-width,300px));min-width:0
+  }
+  body.wp-pane .app-talk .talk-dashboard-wrapper {padding:8px 14px 28px}
+  body.wp-pane .app-talk .talk-dashboard__header {margin-top:32px}
+  body.wp-pane .app-talk .event-section--empty .dashboard-section__content {padding:20px;max-width:100%}
+  body.wp-pane .app-talk .event-section--empty .dashboard-section--background::before {opacity:.14}
+  body.wp-pane .app-talk .talk-dashboard__chats .dashboard-section--background:not(.dashboard-section--list) .dashboard-section__content {padding-inline:17px}
+  body.wp-pane .app-talk .dashboard-section__title {font-size:19px}
+}

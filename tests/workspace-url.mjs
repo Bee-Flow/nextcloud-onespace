@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict'
-import {workspaceUrls} from '../src/workspace-url.js'
+import {workspaceUrls} from '../src/shared/workspace-url.js'
 
 const origin='https://cloud.example.org:8443'
 const assistant='workspace_assistant'

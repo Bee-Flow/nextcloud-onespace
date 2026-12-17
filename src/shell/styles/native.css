@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Native pages use their own renderers. Only the authenticated layout inherits
+   this theme. A shared control palette also covers apps installed later. */
+body.wp-modern {
+  --wp-card:0 1px 3px #1a356c09,0 5px 16px #16385805;
+  --wp-glow:color-mix(in srgb,var(--wp-paper) 92%,#77a4ff);
+  --wp-wash:linear-gradient(145deg,var(--wp-glow),var(--wp-shell-bg) 65%,var(--wp-paper));
+  --wp-hot:var(--wp-base);
+  --wp-alt:var(--wp-accent);
+  --wp-light:var(--wp-select);
+  --wp-shadow-border:1px solid var(--wp-line)
+}
+body.wp-modern:not(.wp-home) :is(#content-vue,#content) {
+  --color-primary-element:var(--wp-hot);
+  --color-primary-element-text:#fff;
+  --color-primary-element-hover:color-mix(in srgb,var(--wp-hot) 90%,#001335);
+  --color-primary-element-light:var(--wp-light);
+  --color-primary-element-light-hover:color-mix(in srgb,var(--wp-hot) 15%,var(--wp-paper));
+  --color-primary-element-light-text:var(--wp-alt);
+  --color-primary-element-text-dark:var(--wp-alt);
+  --color-background-hover:var(--wp-hover);
+  --color-background-dark:var(--wp-soft);
+  --border-radius-large:12px;
+  --border-radius-element:8px;
+  font-family:var(--wp-font)
+}
+body.wp-modern :is(.app-navigation,#app-navigation,.app-navigation__content) {background-color:var(--wp-shell-bg)}
+body.wp-modern .app-navigation .app-navigation__content {border-inline-end:0}
+body.wp-modern .app-navigation :is(.app-navigation-entry,.app-navigation-entry-link,.list-item,.list-item__anchor) {border-radius:8px}
+body.wp-modern .app-navigation :is(.app-navigation-entry__name,.list-item-content__name,.app-navigation-entry-link) {font-size:15px;letter-spacing:-.08px}
+body.wp-modern .app-navigation .app-navigation-entry__name {font-weight:500}
+body.wp-modern .app-navigation .app-navigation-entry.active {background-color:var(--wp-light);color:var(--wp-alt);font-weight:630}
+body.wp-modern .app-navigation .app-navigation-entry.active :is(.app-navigation-entry-link,.app-navigation-entry__name) {color:var(--wp-alt);font-weight:630}
+body.wp-modern .app-navigation .app-navigation-entry.active::before{background-color:var(--wp-alt)}
+body.wp-modern .app-navigation .app-navigation-entry-icon{color:var(--wp-dim)}
+body.wp-modern .app-navigation .app-navigation-caption__name {font-size:14px;letter-spacing:.02em;color:var(--wp-dim);font-weight:600}
+body.wp-modern :is(.app-navigation,.app-content,.app-sidebar) :is(.input-field__input,.vs__dropdown-toggle):not(:focus):not([aria-invalid=true]) {
+  border-radius:8px;border-color:color-mix(in srgb,var(--wp-ink) 20%,var(--wp-paper));box-shadow:0 1px 2px #12264705
+}
+body.wp-modern .app-navigation .input-field__input {background-color:var(--wp-paper)}
+body.wp-modern :is(.app-content,.app-navigation) :is(.button-vue--primary,.button-vue--vue-primary):not(:disabled) {
+  background:var(--wp-hot);border-color:var(--wp-hot);border-radius:8px;color:white;box-shadow:0 1px 3px #12294318;font-weight:595
+}
+body.wp-modern :is(.app-content,.app-navigation) :is(.button-vue--primary,.button-vue--vue-primary):not(:disabled):hover {background:color-mix(in srgb,var(--wp-hot) 88%,#001033)}
+body.wp-modern :is(.app-content,.app-navigation) .button-vue--secondary:not(:disabled) {
+  background:var(--wp-paper);border:1px solid var(--wp-line);color:var(--wp-ink);box-shadow:0 1px 2px #172f5107;border-radius:8px;font-weight:535
+}
+body.wp-modern :is(.app-content,.app-navigation) .button-vue--secondary:not(:disabled):hover {background:var(--wp-hover)}
+body.wp-modern :is(.app-content,.app-navigation) .button-vue[aria-pressed=true]:not(:disabled) {background:var(--wp-light);color:var(--wp-alt)}
+body.wp-modern .app-sidebar {border-inline-start:var(--wp-shadow-border);box-shadow:-4px 0 14px #0f335007}
+body.wp-modern :is(.app-sidebar-header,.app-sidebar-tabs) {background-color:var(--wp-paper)}
+body.wp-modern .app-sidebar-header__info {color:var(--wp-ink)}
+body.wp-modern :is(#content,#content-vue) button.wp-native-action {
+  border:1px solid var(--wp-line);border-radius:8px;background:var(--wp-paper);display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin:0;padding:0 11px;min-height:34px;cursor:pointer;box-shadow:0 1px 2px #123b6307;color:var(--wp-ink);font:560 15px/1.2 var(--wp-font);
+  white-space:nowrap;flex-shrink:0
+}
+body.wp-modern :is(#content,#content-vue) button.wp-native-action:hover {background:var(--wp-hover)}
+body.wp-modern :is(#content,#content-vue) button.wp-native-action:focus-visible {outline:2px solid var(--wp-alt);outline-offset:1px}
+body.wp-modern button.wp-native-action svg {width:20px;height:20px;flex-shrink:0}

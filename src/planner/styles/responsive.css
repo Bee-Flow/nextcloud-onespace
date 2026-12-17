@@ -1,0 +1,233 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Adapt to the width left by the app rail and optional side panel.
+   Cards can be narrow even when the workspace has room for four lanes. */
+@container lane (max-width:275px){
+  #wp-planner .pl-lane-scroll{padding-inline:6px}
+  #wp-planner .pl-lane-head{padding-inline:11px 5px;min-height:42px}
+  #wp-planner .pl-lane-title{gap:6px;font-size:15px}
+  #wp-planner .pl-card{padding:9px 10px}
+  #wp-planner .pl-card-title{font-size:15px}
+  #wp-planner .pl-card-foot{gap:4px}
+  #wp-planner .pl-card-id{gap:5px}
+  #wp-planner .pl-card-foot .pl-face{width:23px;height:23px}
+  #wp-planner .pl-tags .pl-chip{padding-inline:6px}
+  #wp-planner .pl-quick-add{margin-inline:6px;padding:7px}
+}
+@container lane (max-width:245px){
+  #wp-planner .pl-quick-add .pl-primary>svg{display:none}
+  #wp-planner .pl-quick-add .pl-primary{padding-inline:5px}
+  #wp-planner .pl-card-foot .pl-date{gap:3px;font-size:12.5px}
+  #wp-planner .pl-card-foot .pl-date svg{width:13px;height:13px}
+}
+@container planner (max-width:1160px){
+  #wp-planner .pl-project{gap:7px}
+  #wp-planner .pl-tabs{gap:14px}
+  #wp-planner .pl-tools .pl-tool-button span,#wp-planner .pl-find kbd{display:none}
+  #wp-planner .pl-tools .pl-tool-button{padding:0 5px;min-width:34px;gap:3px}
+  #wp-planner .pl-tools .pl-find{width:148px}
+  #wp-planner .pl-card-row .pl-parent{display:none}
+  #wp-planner .pl-card-row{gap:8px}
+  #wp-planner .pl-hand .pl-vote-deck{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 12px}
+}
+@container planner (max-width:1030px){
+  #wp-planner .pl-sprint-shortcut{max-width:300px}
+  #wp-planner .pl-project h1{max-width:39%}
+  #wp-planner .pl-card-row .pl-date{width:78px}
+  #wp-planner .pl-card-row .pl-row-status{width:32px;justify-content:center;padding-inline:0}
+  #wp-planner .pl-row-status .pl-mark{font-size:0}
+  #wp-planner .pl-row-status svg{width:17px;height:17px}
+  #wp-planner .pl-card-row .pl-overlap .pl-face{width:23px;height:23px;font-size:11px}
+  #wp-planner .pl-overview{gap:13px;padding:18px}
+  #wp-planner .pl-overview button.pl-metric{padding:6px}
+  #wp-planner .pl-chart-row{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) 70px}
+}
+@container planner (max-width:925px){
+  #wp-planner .pl-tabs button>svg{display:none}
+  #wp-planner .pl-tabs{gap:clamp(10px,2cqw,17px)}
+  #wp-planner .pl-project .pl-faces{display:none}
+  #wp-planner .pl-sprint-progress{display:none}
+}
+@container planner (max-width:790px){
+  #wp-planner .pl-sprint-shortcut{display:none}
+  #wp-planner .pl-project h1{max-width:58%}
+  #wp-planner .pl-project h1 .pl-title{font-size:20px;gap:9px}
+  #wp-planner .pl-project-star{display:none}
+  #wp-planner .pl-dialog-content{padding:17px}
+  #wp-planner .pl-card-row .pl-row-prio{display:none}
+  #wp-planner .pl-card-row{padding-inline:9px}
+  #wp-planner .pl-group-head{flex-wrap:wrap;gap:8px;padding-inline:11px}
+  #wp-planner .pl-group-head .pl-muted{font-size:13px}
+  #wp-planner .pl-progress-head{flex-wrap:wrap;gap:10px}
+  #wp-planner .pl-insights{grid-template-columns:minmax(0,1fr)}
+  #wp-planner .pl-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #wp-planner .pl-ring{width:96px;height:96px}
+  #wp-planner .pl-poker-start{grid-template-columns:minmax(0,1fr)}
+  #wp-planner .pl-poker-start .pl-choices{max-height:27vh}
+  #wp-planner .pl-sample{display:none}
+  #wp-planner .pl-table-center{min-height:238px}
+  #wp-planner .pl-hand,#wp-planner .pl-topic,#wp-planner .pl-poker-start>section,#wp-planner .pl-sprint-head{padding:15px}
+  #wp-planner .pl-table-center{padding:18px 12px}
+  #wp-planner .pl-voter{width:112px}
+  #wp-planner .pl-timeline{--pl-title-width:180px}
+}
+@container planner (max-width:730px){
+  #wp-planner .pl-bar{grid-template-columns:minmax(0,1fr)}
+  #wp-planner .pl-tabs{justify-content:space-between;gap:8px}
+  #wp-planner .pl-tabs button{min-height:37px}
+  #wp-planner .pl-tools{padding-block:6px;gap:5px}
+  #wp-planner .pl-tools .pl-find{flex:1}
+  #wp-planner .pl-tools .pl-tool-button span{display:inline}
+  #wp-planner .pl-tools .pl-tool-button{padding-inline:8px;gap:5px}
+  #wp-planner .pl-filter-info{flex-wrap:wrap;gap:2px 6px}
+  #wp-planner .pl-filter-chips{order:1;width:100%}
+}
+@container planner (max-width:675px){
+  #wp-planner .pl-project{min-height:54px;padding-top:5px}
+  #wp-planner .pl-project h1{flex:1;max-width:none}
+  #wp-planner .pl-project>span.pl-flex{display:none}
+  #wp-planner .pl-project h1 .pl-title{font-size:19px;gap:8px}
+  #wp-planner .pl-title .pl-project-icon{height:30px;width:30px;border-radius:8px}
+  #wp-planner .pl-title .pl-project-icon svg{width:19px;height:19px}
+  #wp-planner .pl-title>svg{margin:0}
+  #wp-planner .pl-share span,#wp-planner .pl-new span{display:none}
+  #wp-planner .pl-share,#wp-planner .pl-new{padding:0;min-height:35px;width:35px}
+  #wp-planner .pl-board{padding-top:10px;scroll-snap-type:x proximity}
+  #wp-planner .pl-lane{width:min(calc(100cqw - 48px),335px);scroll-snap-align:start}
+  #wp-planner .pl-pop .pl-fields{gap:10px}
+  #wp-planner .pl-project>.pl-more{width:30px;height:34px}
+  #wp-planner .pl-dialog{max-height:calc(100dvh - 16px);border-radius:13px}
+  #wp-planner .pl-dialog.pl-aside{border:0;border-radius:0}
+  #wp-planner .pl-dialog-head,#wp-planner .pl-dialog-foot{padding:13px 15px;gap:8px}
+  #wp-planner .pl-dialog-content{padding:16px}
+  #wp-planner .pl-dialog-head h2{font-size:18px}
+  #wp-planner .pl-dialog-foot{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  #wp-planner .pl-dialog .pl-template-choice button{padding:10px}
+  #wp-planner .pl-template-choice button>span{display:none}
+  #wp-planner .pl-template-choice button>strong{font-size:14px}
+  #wp-planner .pl-member{grid-template-columns:28px minmax(0,1fr) 105px 31px;gap:6px}
+  #wp-planner .pl-member .pl-face{width:28px;height:28px;font-size:11px}
+  #wp-planner .pl-member div{overflow-wrap:anywhere;line-height:1.2}
+  #wp-planner .pl-member strong{font-size:14px}
+  #wp-planner .pl-member .pl-muted{font-size:13px}
+  #wp-planner .pl-invite .pl-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #wp-planner .pl-invite .pl-line :is(.pl-find,.pl-value){grid-column:1/-1}
+  #wp-planner .pl-switch{gap:16px}
+  #wp-planner .pl-switch button{font-size:14px}
+  #wp-planner .pl-row-title{display:grid;grid-template-columns:16px minmax(0,1fr);justify-items:start;gap:3px 6px;font-size:14px;padding-inline-start:calc(var(--pl-depth,0) * 9px)}
+  #wp-planner .pl-row-title .pl-muted,#wp-planner .pl-card-row .pl-overlap,#wp-planner .pl-card-row .pl-desktop-date{display:none}
+  #wp-planner .pl-card-row .pl-mobile-date{display:inline-flex;grid-column:2;width:auto;font-size:12.5px}
+  #wp-planner .pl-row-title .pl-truncate{white-space:normal;overflow-wrap:anywhere}
+  #wp-planner .pl-card-row{gap:5px;padding-inline:6px}
+  #wp-planner .pl-card-row .pl-row-status{width:28px}
+  #wp-planner .pl-group-head button.pl-simple{font-size:15px;white-space:normal;max-width:calc(100% - 35px)}
+  #wp-planner .pl-group-head .pl-simple .pl-truncate{white-space:normal}
+  #wp-planner .pl-group-head .pl-muted{font-size:12px}
+  #wp-planner .pl-section-heading h2{font-size:20px}
+  #wp-planner :is(.pl-backlog,.pl-sprints,.pl-poker){padding-top:15px;gap:13px}
+  #wp-planner .pl-bulk{padding:9px;gap:6px}
+  #wp-planner .pl-bulk select{flex:1;min-width:120px}
+  #wp-planner .pl-sprint-head .pl-line>h3:first-child{font-size:17px}
+  #wp-planner .pl-progress-head .pl-meter{flex-basis:75%}
+  #wp-planner .pl-progress-head strong{font-size:14px}
+  #wp-planner .pl-snapshot .pl-muted{display:none}
+  #wp-planner .pl-snapshot{font-size:14px;padding-inline:9px;gap:7px}
+  #wp-planner .pl-time .pl-section-heading .pl-row{gap:6px}
+  #wp-planner .pl-time .pl-section-heading .pl-row>*{font-size:13px}
+  #wp-planner .pl-timeline{--pl-title-width:133px}
+  #wp-planner .pl-chart-col{font-size:13px;padding:7px}
+  #wp-planner .pl-insights>section{padding:15px}
+  #wp-planner .pl-poker .pl-line{flex-wrap:wrap}
+  #wp-planner .pl-hand .pl-vote-deck{grid-template-columns:repeat(7,minmax(0,1fr));gap:15px 5px}
+  #wp-planner .pl-playing-card{font-size:19px;border-radius:7px}
+  #wp-planner .pl-playing-card svg{width:17px;height:17px}
+  #wp-planner .pl-playing-card .pl-vote-check{width:12px;height:12px;bottom:2px}
+  #wp-planner .pl-voters{gap:17px 10px}
+  #wp-planner .pl-voter{width:98px}
+  #wp-planner .pl-ballot{width:60px;height:87px}
+  #wp-planner .pl-table-center{min-height:0;gap:20px}
+  #wp-planner .pl-hand .pl-line h3{font-size:16px}
+  #wp-planner .pl-hand input,#wp-planner .pl-hand select{max-width:145px}
+  #wp-planner .pl-subject{padding:0;gap:7px}
+  #wp-planner .pl-subject strong{font-size:18px}
+  #wp-planner .pl-info,#wp-planner .pl-alert,#wp-planner .pl-warning{flex-wrap:wrap}
+}
+@container planner (max-width:505px){
+  #wp-planner .pl-tabs .pl-full-name,#wp-planner .pl-tools .pl-tool-button span{display:none}
+  #wp-planner .pl-tabs .pl-short-name{display:inline}
+  #wp-planner .pl-tabs{gap:5px}
+  #wp-planner .pl-tabs button{font-size:14px}
+  #wp-planner .pl-live{position:absolute;right:-1px;top:3px;width:6px;height:6px}
+  #wp-planner .pl-tools .pl-tool-button{padding-inline:4px;gap:3px;min-width:35px;min-height:35px}
+  #wp-planner .pl-filter-results{flex-wrap:wrap;gap:2px 4px;flex:1}
+}
+@container planner (max-width:390px){
+  #wp-planner .pl-project{gap:5px}
+  #wp-planner .pl-title .pl-project-icon{width:28px;height:28px}
+  #wp-planner .pl-project h1 .pl-title{font-size:18px}
+  #wp-planner .pl-template-choice{gap:6px}
+  #wp-planner .pl-template-choice button>strong{font-size:13.5px}
+  #wp-planner .pl-template-choice button{align-items:center}
+  #wp-planner .pl-fields{gap:8px}
+  #wp-planner .pl-tabs{gap:3px}
+  #wp-planner .pl-tabs button{font-size:13px}
+  #wp-planner .pl-filter-info,#wp-planner .pl-filter-info .pl-link{font-size:12.5px}
+}
+@container planner (max-width:343px){
+  #wp-planner .pl-tabs button{padding-inline:0;font-size:12.5px}
+}
+/* A card can open as a full-window dialog or inside the remaining workspace. */
+@container editor (max-width:790px){
+  #wp-planner .pl-editor-grid{grid-template-columns:minmax(0,1fr) 245px;gap:16px}
+  #wp-planner .pl-right{padding-inline-start:13px}
+  #wp-planner .pl-aside .pl-dialog-head,#wp-planner .pl-aside .pl-dialog-foot{padding-inline:15px}
+}
+@container editor (max-width:675px){
+  #wp-planner .pl-aside .pl-dialog-head h2{font-size:14px;gap:6px}
+  #wp-planner .pl-editor-grid{display:flex;flex-direction:column}
+  #wp-planner .pl-right{border-inline:0;border-block:1px solid var(--pl-stroke);padding:16px 0}
+  #wp-planner .pl-title-fields,#wp-planner .pl-schedule-fields{gap:8px}
+  #wp-planner .pl-title-fields select,#wp-planner .pl-schedule-fields input{padding-inline:4px}
+  #wp-planner .pl-schedule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #wp-planner .pl-schedule-fields .pl-many{grid-column:1/-1}
+  #wp-planner .pl-edit-title{font-size:20px;padding:5px}
+  #wp-planner .pl-step{gap:4px}
+}
+@container editor (max-width:365px){
+  #wp-planner .pl-title-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #wp-planner .pl-title-fields>label:first-child{grid-column:1/-1}
+  #wp-planner .pl-dialog-head h2{flex-wrap:wrap}
+  #wp-planner .pl-aside .pl-dialog-foot{gap:6px;font-size:13px}
+  #wp-planner .pl-aside .pl-dialog-foot :is(.pl-alt,.pl-primary){padding-inline:9px}
+}
+@media (max-height:515px){
+  #wp-planner .pl-project{min-height:44px;padding:0}
+  #wp-planner .pl-project-icon{width:28px;height:28px}
+  #wp-planner .pl-tabs button{min-height:35px}
+  #wp-planner .pl-tools{padding-block:4px}
+  #wp-planner .pl-dialog-head,#wp-planner .pl-dialog-foot{padding-block:8px}
+  #wp-planner .pl-dialog{max-height:100dvh}
+}
+@media (prefers-reduced-motion:reduce){
+  #wp-planner *,#wp-planner *::before,#wp-planner *::after{transition:none!important;animation:none!important}
+}
+@media (forced-colors:active){
+  #wp-planner .pl-chip,#wp-planner .pl-card,#wp-planner .pl-lane,#wp-planner .pl-face,#wp-planner .pl-meter,#wp-planner .pl-time-bar,#wp-planner .pl-project-icon,#wp-planner .pl-vote-deck button{border:1px solid CanvasText}
+  #wp-planner .pl-tools button[aria-pressed=true],#wp-planner .pl-tabs button[aria-current],#wp-planner .pl-switch button[aria-pressed=true],#wp-planner .pl-vote-deck button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
+}
+
+#wp-planner .pl-time-bar{container-type:inline-size}
+@container (max-width:39px){
+  #wp-planner .pl-time-bar span{display:none}
+}
+#wp-planner .pl-time-bar:empty,#wp-planner .pl-time-bar:has(span){justify-content:center}
+
+/* Calendar grid without a separate DOM element per day and card. */
+#wp-planner .pl-chart+.pl-chart .pl-chart-grid {
+  background:linear-gradient(to right,transparent calc(100% - 1px),var(--pl-stroke) calc(100% - 1px)) left/ calc(100% / var(--pl-days)) 100%,
+    linear-gradient(to right,transparent 71.42857%,var(--pl-canvas) 71.42857%) left/ calc(700% / var(--pl-days)) 100%;
+}
+#wp-planner :is(.pl-card-editor,.pl-dialog) :is(input,textarea,select):disabled{opacity:1;background:var(--pl-canvas);border-color:var(--pl-stroke);color:var(--wp-dim)}
+
+
+#wp-planner .pl-more-rows{display:flex;margin:9px auto}

@@ -11,3 +11,7 @@ onespace/fonts/OFL.txt -text linguist-vendored
 # Only these two files are compiled by Vite.
 onespace/js/layout.js linguist-generated
 onespace/js/home.js linguist-generated
+# Style modules are assembled by scripts/styles.mjs.
+onespace/css/apps.css linguist-generated
+onespace/css/home.css linguist-generated
+onespace/css/planner.css linguist-generated

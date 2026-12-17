@@ -9,7 +9,7 @@ import {build} from 'vite'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const [bundle]=await build({
   configFile:false,root,logLevel:'error',build:{write:false,
-    lib:{entry:'src/native.js',name:'Native',formats:['iife']}},
+    lib:{entry:'src/shell/native.js',name:'Native',formats:['iife']}},
 })
 const css=['layout','shell','apps'].map(name=>readFileSync(root+'onespace/css/'+name+'.css','utf8')).join('\n')
 const browser=await launch()

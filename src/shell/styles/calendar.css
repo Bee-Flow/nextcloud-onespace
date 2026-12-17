@@ -1,0 +1,155 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Calendar and booking links share a single navigation control. */
+body.wp-modern .wp-calendar-switch {
+  display:flex;align-items:stretch;gap:2px;box-sizing:border-box;min-width:0;
+  padding:3px;background:var(--wp-soft);border-radius:10px
+}
+body.wp-modern :is(.wp-calendar-tools,#wp-bookings) .wp-calendar-switch > * {
+  display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:36px;min-width:0;
+  padding:0 10px;margin:0;border:0;border-radius:7px;box-sizing:border-box;box-shadow:none;
+  color:var(--wp-dim);background:transparent;font:570 15px/1.2 var(--wp-font);letter-spacing:-.08px
+}
+body.wp-modern :is(.wp-calendar-tools,#wp-bookings) .wp-calendar-switch > [aria-current] {
+  background:var(--wp-paper);box-shadow:0 1px 3px #15336424;color:var(--wp-accent);font-weight:655
+}
+body.wp-modern :is(.wp-calendar-tools,#wp-bookings) .wp-calendar-switch > button {cursor:pointer}
+body.wp-modern :is(.wp-calendar-tools,#wp-bookings) .wp-calendar-switch > button:hover {color:var(--wp-accent);background:var(--wp-hover)}
+body.wp-modern :is(.wp-calendar-tools,#wp-bookings) .wp-calendar-switch > .wp-action-bookings {
+  position:relative;flex:0 0 36px;color:var(--wp-accent);padding:0
+}
+body.wp-modern .wp-calendar-switch > .wp-action-bookings::before {
+  content:"";position:absolute;inset-block:9px;inset-inline-start:-2px;border-inline-start:1px solid var(--wp-line)
+}
+body.wp-modern .wp-calendar-tools svg {width:20px;height:20px;flex-shrink:0}
+body.wp-modern .wp-calendar-tools button:focus-visible {outline:2px solid var(--wp-accent);outline-offset:-1px}
+body.wp-modern .wp-calendar-period {display:none}
+
+/* Header, controls and saved calendars in the authenticated Calendar app. */
+body.wp-modern .app-calendar .app-navigation__content {background:var(--wp-paper)}
+body.wp-modern .app-calendar .app-navigation__body .app-navigation-header {
+  display:flex;flex-direction:column;gap:10px;padding:13px 14px 14px;border-bottom:1px solid var(--wp-line);reading-flow:flex-visual
+}
+body.wp-modern .app-calendar .datepicker-button-section {align-items:center;gap:3px}
+body.wp-modern .app-calendar .datepicker-button-section__datepicker {min-width:0;flex:1}
+body.wp-modern .app-calendar .datepicker-button-section__datepicker input {
+  width:100%!important;font:660 19px/1.2 var(--wp-font);letter-spacing:-.35px;color:var(--wp-ink);
+  background:transparent!important;border:0!important;border-radius:7px!important;text-overflow:ellipsis
+}
+body.wp-modern .app-calendar .datepicker-button-section__datepicker input:hover {background:var(--wp-soft)!important}
+body.wp-modern .app-calendar .datepicker-button-section__datepicker input:focus-visible {outline:2px solid var(--wp-accent);outline-offset:-2px}
+body.wp-modern .app-calendar .datepicker-button-section > .button-vue--secondary:not(:disabled) {
+  border-radius:7px!important;background:transparent;color:var(--wp-dim);border:0;box-shadow:none
+}
+body.wp-modern .app-calendar .datepicker-button-section > .button-vue--secondary:not(:disabled):hover {background:var(--wp-hover)}
+body.wp-modern .app-calendar .new-event-today-view-section {margin:0;align-items:center;gap:7px}
+body.wp-modern .app-calendar .new-event-today-view-section .button-vue {margin:0;min-height:37px}
+body.wp-modern .app-calendar .new-event-today-view-section :is(.new-event,.today) {min-width:0;padding-inline:5px}
+body.wp-modern .app-calendar .new-event-today-view-section .button-vue__text {padding-inline:1px}
+body.wp-modern .app-calendar .new-event-today-view-section .action-item__menutoggle {border:1px solid var(--wp-line);color:var(--wp-accent)}
+body.wp-modern .app-calendar .app-navigation-header__filter {order:1;position:relative;margin:0}
+body.wp-modern .app-calendar .wp-calendar-search {
+  position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);pointer-events:none;
+  width:17px;height:17px;color:var(--wp-dim)
+}
+body.wp-modern .app-calendar .app-navigation-header__filter .input-field__main-wrapper {padding:0}
+body.wp-modern .app-calendar .app-navigation-header__filter .input-field__input {
+  min-height:36px;padding-inline-start:34px;background:var(--wp-shell-bg)
+}
+body.wp-modern .app-calendar .app-navigation-header__filter .input-field__input:not(:focus) {
+  box-shadow:inset 0 0 0 1px var(--wp-line)
+}
+body.wp-modern .app-calendar .app-navigation__list {padding-inline:12px}
+body.wp-modern .app-calendar .app-navigation-caption__name {font-size:15px;letter-spacing:0;font-weight:650;color:var(--wp-ink)}
+body.wp-modern .app-calendar .navigation-calendar-settings {border-top:1px solid var(--wp-line);padding-block:5px}
+body.wp-modern .app-calendar:has(.wp-calendar-switch) .appointment-config-list {display:none}
+body.wp-modern .app-calendar .app-navigation-toggle {color:var(--wp-dim)}
+
+/* Keep navigation and the date visible with the drawer closed. The outer
+   slots leave room for Calendar's own drawer and optional tasks toggles. */
+body.wp-modern .app-calendar .calendar-wrapper:has(> .wp-calendar-tools) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)
+}
+body.wp-modern :is(.calendar-wrapper,.hoofd) > .wp-calendar-tools {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;
+  padding:5px 49px;border-bottom:1px solid var(--wp-line);box-sizing:border-box;background:var(--wp-paper)
+}
+body.wp-modern .calendar-wrapper > .wp-calendar-tools .wp-calendar-period {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  font:635 17px/1.25 var(--wp-font);letter-spacing:-.18px;color:var(--wp-ink);text-align:center
+}
+body.wp-modern .wp-calendar-period button {
+  display:grid;place-items:center;min-height:36px;width:36px;padding:0;cursor:pointer;margin:0;
+  border:0;border-radius:7px;background:transparent;color:var(--wp-dim);box-shadow:none
+}
+body.wp-modern .wp-calendar-period button:hover {background:var(--wp-hover)}
+body.wp-modern .wp-calendar-previous svg {transform:rotate(90deg)}
+body.wp-modern .wp-calendar-next svg {transform:rotate(-90deg)}
+body.wp-modern .wp-calendar-period:dir(rtl) svg {scale:-1 1}
+@media (max-width:680px) {
+  body.wp-modern :is(.calendar-wrapper,.hoofd) > .wp-calendar-tools {justify-content:center;gap:2px}
+  body.wp-modern :is(.calendar-wrapper,.hoofd) > .wp-calendar-tools > * {width:100%;max-width:330px}
+  body.wp-modern .calendar-wrapper > :is(.wp-calendar-tools,#wp-bookings) .wp-calendar-switch > * {padding-inline:5px}
+}
+
+/* FullCalendar determines the row count, overflows and event positioning.
+   Its fixed 150px cell minimum otherwise pushes most of week six off screen. */
+body.wp-modern .app-calendar .calendar-wrapper .fc {
+  --fc-border-color:var(--wp-line)!important;--fc-neutral-bg-color:var(--wp-soft)!important;
+  --fc-daygrid-event-dot-width:8px!important;--fc-now-indicator-color:var(--wp-accent);
+  color:var(--wp-ink);font-variant-numeric:tabular-nums;min-height:0
+}
+body.wp-modern .app-calendar .fc .fc-col-header-cell {
+  background:var(--wp-shell-bg);font-weight:610;color:var(--wp-dim);padding-block:8px!important
+}
+body.wp-modern .app-calendar .fc .fc-col-header-cell:not(.fc-day-today) a {color:var(--wp-dim)!important}
+/* The drawer toggle floats over the first weekday only when the drawer is
+   open. Reserve just enough space as the month columns narrow. */
+body.wp-modern .app-calendar .calendar-wrapper:not(:has(> .wp-calendar-tools)) .fc-dayGridMonth-view .fc-col-header-cell:first-child .fc-scrollgrid-sync-inner {
+  padding-inline-start:clamp(0px,136px - 100%,44px)
+}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-day-frame {min-height:88px!important}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-day-number {
+  padding:0;min-width:28px;line-height:28px;margin:5px 0;text-align:center;border-radius:50%;
+  font-size:16px;font-weight:575;color:var(--wp-ink)
+}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-day-today .fc-daygrid-day-number {
+  background:var(--wp-base);color:white;border-radius:50%;margin:5px 0
+}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-day-other:not(.fc-day-today) .fc-daygrid-day-number {color:var(--wp-dim)}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-day:is(.fc-day-sat,.fc-day-sun):not(.fc-day-today) {background:var(--wp-shell-bg)}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-day.fc-day-today {box-shadow:inset 0 3px var(--wp-base)}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-day:hover {background-color:var(--wp-soft)}
+body.wp-modern .app-calendar .fc .fc-event:not(.fc-list-event) {border-radius:5px}
+body.wp-modern .app-calendar .fc .fc-daygrid-event {margin-inline:4px}
+body.wp-modern .app-calendar .fc .fc-daygrid-event .fc-event-title {font-weight:575}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-dot-event {
+  padding-block:2px;background-color:var(--wp-soft);color:var(--wp-ink)
+}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-dot-event:hover {background-color:var(--wp-hover)}
+body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-dot-event .fc-event-time {color:var(--wp-dim);font-weight:560}
+body.wp-modern .app-calendar .fc-timegrid-slot-label-cushion {font-size:14px}
+@media (max-width:1240px) {
+  body.wp-modern .app-calendar .fc-timeGridWeek-view .fc-col-header-cell {padding-block:4px!important}
+  body.wp-modern .app-calendar .fc-timeGridWeek-view .fc-col-header-cell-cushion[data-wp-day] {
+    font-size:0;line-height:1.16;padding:3px 4px;min-width:28px;box-sizing:border-box
+  }
+  body.wp-modern .app-calendar .fc-timeGridWeek-view [data-wp-day]::before {
+    content:attr(data-wp-weekday) / "";display:block;font-size:13px;font-weight:530
+  }
+  body.wp-modern .app-calendar .fc-timeGridWeek-view [data-wp-day]::after {
+    content:attr(data-wp-day) / "";display:block;font-size:16px;font-weight:645
+  }
+}
+@media (max-width:540px) {
+  body.wp-modern .app-calendar .fc .fc-daygrid-event {margin-inline:1px;padding-inline-start:1px}
+  body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-day-number {font-size:15px}
+  body.wp-modern .app-calendar .fc .fc-daygrid-event-dot {margin-inline:2px}
+  body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-dot-event:has(.fc-event-time) {
+    display:flex;flex-wrap:wrap;font-size:12px;line-height:1.26
+  }
+  body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-dot-event .fc-event-time {margin:0}
+  body.wp-modern .app-calendar .fc-dayGridMonth-view .fc-daygrid-dot-event .fc-event-title {
+    flex-basis:100%;margin-inline:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+}
