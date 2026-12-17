@@ -23,7 +23,7 @@ sudo -u www-data php "$nc/occ" group:info "$group"
 test -d "$nc/custom_apps"
 test ! -e "$nc/custom_apps/onespace"
 test ! -L "$nc/custom_apps/onespace"
-release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.1
+release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.2
 curl -fSLO "$release/onespace.tar.gz"
 curl -fSLO "$release/onespace.tar.gz.sha256"
 sha256sum --check onespace.tar.gz.sha256
