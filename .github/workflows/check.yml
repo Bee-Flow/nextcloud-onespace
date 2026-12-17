@@ -35,7 +35,7 @@ jobs:
       - name: Check PHP and app metadata
         run: |
           find onespace -name '*.php' -print0 | xargs -0 -n1 php -l
-          php -r '$x = simplexml_load_file("onespace/appinfo/info.xml"); exit((string)$x->id === "onespace" ? 0 : 1);'
+          php -r 'exit((string) simplexml_load_file("onespace/appinfo/info.xml")->id === "onespace" ? 0 : 1);'
       - name: Check lockfile and audit all dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
