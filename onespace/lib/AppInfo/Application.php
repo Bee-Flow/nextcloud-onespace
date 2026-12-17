@@ -7,7 +7,7 @@ namespace OCA\OneSpace\AppInfo;
 
 use OCA\OneSpace\Listener\LayoutListener;
 use OCA\OneSpace\Listener\PlannerIdentityListener;
-use OCA\OneSpace\Controller\BookingStyleListener;
+use OCA\OneSpace\Listener\BookingStyleListener;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;

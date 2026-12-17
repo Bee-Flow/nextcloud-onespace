@@ -81,8 +81,8 @@ export function collect() {
   const src = join(root, 'src')
   for (const file of files(src).sort()) {
     const name = relative(src, file).split(sep).join('/')
-    if (!/\.(?:js|vue)$/.test(file) || name === 'i18n.js') continue
-    const group = /^(?:layout|native|files-recommendations|workspace-url|shell-dom|header|workspace-panel|topbar)\.js$/.test(name) ? 'navigation' :
+    if (!/\.(?:js|vue)$/.test(file) || name === 'shared/i18n.js') continue
+    const group = name === 'layout.js' || name.startsWith('shell/') ? 'navigation' :
       name.includes('/') ? name.split('/')[0] : 'workspace'
     const register = (text, plural) => {
       // A shared label must be present in the small navigation payload too.

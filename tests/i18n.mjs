@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { collect, localeTag, validateValue } from '../scripts/i18n.mjs'
-import { createTranslator } from '../src/i18n.js'
+import { createTranslator } from '../src/shared/i18n.js'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = file => JSON.parse(readFileSync(file, 'utf8'))

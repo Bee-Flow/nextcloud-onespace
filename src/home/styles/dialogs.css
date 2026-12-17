@@ -1,0 +1,77 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#onespace-home .wp-popover,#onespace-home dialog {
+  position:fixed;
+  margin:0;
+  inset:auto;
+  padding:6px;
+  max-width:calc(100vw - 16px);
+  max-height:calc(100dvh - 16px);
+  overflow:auto;
+  background:var(--wp-paper);
+  color:var(--wp-ink);
+  border:1px solid var(--wp-line);
+  border-radius:11px;
+  box-shadow:0 12px 38px #091c4224,0 1px 5px #25426717;
+}
+#onespace-home .wp-popover :is(button,a) {
+  display:flex;
+  width:100%;
+  justify-content:flex-start;
+  font-weight:450;
+  min-height:40px;
+  min-width:188px;
+  padding:7px 12px;
+  gap:12px;
+}
+#onespace-home .wp-popover .wp-file-icon {width:20px;height:21px}
+#onespace-home .wp-popover .lucide-check {margin-left:auto;color:var(--wp-accent)}
+#onespace-home dialog {margin:auto;inset:0;width:420px;padding:24px}
+#onespace-home dialog::backdrop {background:#0d183d60;backdrop-filter:blur(3px)}
+#onespace-home dialog .wp-heading {margin-bottom:20px}
+#onespace-home dialog label {display:flex;align-items:center;font-size:16px;gap:12px;font-weight:550}
+#onespace-home dialog input[type=checkbox] {display:inline-block;width:19px;height:19px;margin:0;accent-color:var(--wp-base)}
+#onespace-home dialog .wp-input {
+  display:flex;
+  gap:6px;
+  border:1px solid var(--wp-dim);
+  border-radius:6px;
+  align-items:center;
+  padding:8px;
+  margin:6px 0 0;
+}
+#onespace-home dialog .wp-input:focus-within { outline:2px solid var(--wp-accent);outline-offset:1px }
+#onespace-home dialog .wp-input input {
+  border:none;
+  box-shadow:none;
+  outline:none;
+  background:none;
+  padding:0;
+  margin:0;
+  min-height:24px;
+  width:100%;
+  min-width:0;
+  color:inherit;
+  font:inherit;
+}
+#onespace-home dialog p { color:var(--wp-dim);margin-top:12px }
+#onespace-home dialog .wp-error { color:var(--color-error-text,var(--color-error)) }
+#onespace-home .wp-buttons {justify-content:flex-end;margin-top:24px}
+#onespace-home .wp-notice:not(:empty) {
+  position:fixed;
+  bottom:calc(22px + var(--wp-bottom,0px));
+  inset-inline-start:50%;
+  transform:translateX(-50%);
+  display:flex;
+  z-index:510;
+  gap:15px;
+  align-items:center;
+  background:var(--wp-ink);
+  color:var(--wp-paper);
+  padding:8px 10px 8px 18px;
+  width:max-content;
+  max-width:min(500px,92vw);
+  overflow-wrap:anywhere;
+  border-radius:10px;
+  box-shadow:0 6px 18px #12254122;
+}
+#onespace-home .wp-notice button:not(:disabled):hover { color:var(--wp-ink) }

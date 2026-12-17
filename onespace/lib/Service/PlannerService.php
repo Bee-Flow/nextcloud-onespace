@@ -5,7 +5,13 @@ declare(strict_types=1);
 
 namespace OCA\OneSpace\Service;
 
-use OCA\OneSpace\Service\PlannerInput as Input;
+use OCA\OneSpace\Service\Planner\Attachments;
+use OCA\OneSpace\Service\Planner\Board;
+use OCA\OneSpace\Service\Planner\BoardAccess;
+use OCA\OneSpace\Service\Planner\BoardStore;
+use OCA\OneSpace\Service\Planner\BoardView;
+use OCA\OneSpace\Service\Planner\Input;
+use OCA\OneSpace\Service\Planner\PlannerError;
 use OCP\IUser;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
@@ -13,7 +19,7 @@ use Throwable;
 
 final class PlannerService {
     public function __construct(
-        private PlannerStore $store, private PlannerAccess $access, private PlannerFiles $files,
+        private BoardStore $store, private BoardAccess $access, private Attachments $files,
         private LanguageCatalog $catalog, private ILockingProvider $locks,
     ) {
     }
@@ -27,7 +33,7 @@ final class PlannerService {
             if ($role === '') {
                 continue;
             }
-            $tasks = $assigned ? PlannerBoard::assigned($data, $role, $me->getUID()) : null;
+            $tasks = $assigned ? BoardView::assigned($data, $role, $me->getUID()) : null;
             if ($assigned && $tasks === null) {
                 continue;
             }
@@ -39,9 +45,9 @@ final class PlannerService {
             if ($tasks !== null) {
                 $boards[] = $tasks;
             } elseif ($details) {
-                $boards[] = (new PlannerBoard($data, $this->access, $me, $this->catalog))->view();
+                $boards[] = BoardView::detail(new Board($data, $this->access, $me, $this->catalog));
             } else {
-                $boards[] = PlannerBoard::summary($data, $role);
+                $boards[] = BoardView::summary($data, $role);
             }
         }
         if ($limit) {
@@ -51,8 +57,8 @@ final class PlannerService {
         return ['boards' => $boards];
     }
 
-    private function load(IUser $me, string $id): PlannerBoard {
-        return new PlannerBoard($this->store->get($id), $this->access, $me, $this->catalog);
+    private function load(IUser $me, string $id): Board {
+        return new Board($this->store->get($id), $this->access, $me, $this->catalog);
     }
 
     public function board(string $id, int $since): array {
@@ -60,7 +66,7 @@ final class PlannerService {
         if ($since === $board->data['version']) {
             return ['unchanged' => true, 'version' => $since];
         }
-        return ['board' => $board->view()];
+        return ['board' => BoardView::detail($board)];
     }
 
     public function people(string $query): array {
@@ -74,13 +80,13 @@ final class PlannerService {
         $me = $this->access->current();
         $board = $copyFrom !== ''
             ? $this->load($me, $copyFrom)->duplicate($title, $withCards)
-            : PlannerBoard::create($this->access, $me, $title, $color, $description, $template, $seed, $this->catalog);
+            : Board::create($this->access, $me, $title, $color, $description, $template, $seed, $this->catalog);
         $board->data['_identityRev'] = $identityRev;
         $this->store->save($board->data, null, true);
-        return ['board' => $board->view(), 'id' => $board->data['id']];
+        return ['board' => BoardView::detail($board), 'id' => $board->data['id']];
     }
 
-    private function commit(PlannerBoard $board, bool $membersChanged = false): void {
+    private function commit(Board $board, bool $membersChanged = false): void {
         $previous = $board->data['version'];
         $board->data['version']++;
         $board->data['changed'] = $board->now;
@@ -130,7 +136,7 @@ final class PlannerService {
             foreach ($cleanup as $fileId) {
                 $this->files->clean($id, $fileId);
             }
-            return ['board' => $board->view(), 'id' => $entity];
+            return ['board' => BoardView::detail($board), 'id' => $entity];
         }
     }
 
@@ -159,7 +165,7 @@ final class PlannerService {
         } finally {
             $this->locks->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
         }
-        return ['board' => $board->view(), 'id' => $file];
+        return ['board' => BoardView::detail($board), 'id' => $file];
     }
 
     public function download(string $id, string $fileId): array {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Presentation only. Calendar owns all requests, form data and booking controls.
-(() => {
+;(() => {
   function start() {
     const root = document.querySelector('#appointment-booking')
     if (!root) return
@@ -17,8 +17,8 @@
       header.prepend(brand)
     }
     const locale = document.documentElement.lang || navigator.language
-    const day = new Intl.DateTimeFormat(locale, {weekday:'long', timeZone:'UTC'})
-    const duration = new Intl.NumberFormat(locale, {style:'unit', unit:'minute', unitDisplay:'long'})
+    const day = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+    const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' })
 
     // Use only details already published on Calendar's public page.
     const details = []
@@ -30,12 +30,14 @@
       if (place) details.push([data.createTalkRoom ? 'video' : 'pin', place])
       const zone = data.availability?.timezoneId
       if (data.start && data.end && zone) {
-        const dates = new Intl.DateTimeFormat(locale, {dateStyle:'medium',timeZone:zone})
-        const first = new Date(data.start*1000)
-        const last = new Date((data.end-1)*1000)
-        details.push(['date', dates.formatRange(first,last) + ' (' + zone + ')'])
+        const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: zone })
+        const first = new Date(data.start * 1000)
+        const last = new Date((data.end - 1) * 1000)
+        details.push(['date', dates.formatRange(first, last) + ' (' + zone + ')'])
       }
-    } catch { /* Missing or changed Calendar metadata leaves the native view. */ }
+    } catch {
+      /* Missing or changed Calendar metadata leaves the native view. */
+    }
 
     function present() {
       // The datepicker may start its week on Monday while aria-labels still
@@ -43,7 +45,7 @@
       for (const grid of root.querySelectorAll('.dp__calendar')) {
         const cells = grid.querySelectorAll('.dp__calendar_item')
         const headers = grid.querySelectorAll('.dp__calendar_header_item')
-        headers.forEach((header,index) => {
+        headers.forEach((header, index) => {
           const iso = cells[index]?.id.match(/^dp-(\d{4}-\d{2}-\d{2})$/)?.[1]
           if (!iso) return
           const date = new Date(iso + 'T12:00:00Z')
@@ -52,7 +54,7 @@
           const label = header.textContent.trim()
           const weekday = day.format(date)
           const name = label && label !== weekday ? label + ' (' + weekday + ')' : weekday
-          if (header.getAttribute('aria-label') !== name) header.setAttribute('aria-label',name)
+          if (header.getAttribute('aria-label') !== name) header.setAttribute('aria-label', name)
         })
       }
       if (!details.length) return
@@ -61,7 +63,7 @@
         if (!title || info.querySelector('.bk-public-info')) continue
         const summary = document.createElement('div')
         summary.className = 'bk-public-info'
-        for (const [type,value] of details) {
+        for (const [type, value] of details) {
           const row = document.createElement('span')
           row.className = 'bk-public-' + type
           row.textContent = value
@@ -71,8 +73,8 @@
       }
     }
     present()
-    new MutationObserver(present).observe(root,{childList:true,subtree:true})
+    new MutationObserver(present).observe(root, { childList: true, subtree: true })
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true})
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true })
   else start()
 })()

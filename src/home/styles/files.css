@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#onespace-home .wp-tools { margin-top:8px;margin-bottom:12px }
+#onespace-home .wp-tabs {gap:20px}
+#onespace-home .wp-tabs button {
+  position:relative;
+  color:var(--wp-dim);
+  font-size:16px;
+  min-height:42px;
+  padding:0 4px;
+  border-radius:5px;
+}
+#onespace-home .wp-tabs button[aria-pressed=true] { color:var(--wp-accent);font-weight:630 }
+#onespace-home .wp-tabs button[aria-pressed=true]::after {
+  content:"";
+  height:3px;
+  border-radius:8px;
+  background:currentColor;
+  position:absolute;
+  bottom:-1px;
+  inset-inline:3px;
+}
+#onespace-home .wp-display {gap:15px}
+#onespace-home .wp-switch { gap:2px; padding-inline-start:15px; border-inline-start:1px solid var(--wp-line) }
+#onespace-home .wp-switch button[aria-pressed=true] { background:var(--wp-select);color:var(--wp-accent) }
+#onespace-home .wp-filter { color:var(--wp-dim) }
+#onespace-home .wp-table {
+  border-radius:12px;
+  background:var(--wp-paper);
+  border:1px solid var(--wp-line);
+  box-shadow:var(--wp-card-shadow);
+  overflow:hidden;
+}
+#onespace-home .wp-row {
+  display:grid;
+  grid-template-columns:minmax(0,2.4fr) minmax(0,1.25fr) minmax(128px,1fr) minmax(82px,.66fr) 78px;
+  align-items:center;
+  padding:0 18px 0 22px;
+  column-gap:16px;
+  color:var(--wp-dim);
+  min-height:58px;
+  border-bottom:1px solid var(--wp-line);
+}
+#onespace-home .wp-row:last-child {border-bottom:none}
+#onespace-home .wp-row:not(.wp-columns):hover { background:var(--wp-soft) }
+#onespace-home .wp-columns { min-height:43px; font-size:14px; font-weight:550 }
+#onespace-home .wp-columns button { font:inherit; margin-inline-start:-8px; padding-inline:7px;gap:5px }
+#onespace-home .wp-columns .wp-col-name { padding-inline-start:44px }
+#onespace-home .wp-col-name a { display:flex;align-items:center;gap:15px;min-height:55px; border-radius:4px }
+#onespace-home .wp-col-name strong {font-weight:540;font-size:16px;color:var(--wp-ink)}
+#onespace-home .wp-col-name a:hover strong {color:var(--wp-accent)}
+#onespace-home .wp-col-name small {display:none}
+#onespace-home .wp-row-actions { gap:4px;justify-content:flex-end }
+#onespace-home .wp-more { display:flex;width:fit-content;margin:20px auto }
+#onespace-home .wp-empty { padding:54px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:13px;color:var(--wp-dim) }
+#onespace-home .wp-empty svg.lucide { width:38px;height:38px;color:var(--wp-accent) }

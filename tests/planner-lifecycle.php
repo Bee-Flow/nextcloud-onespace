@@ -5,12 +5,12 @@ declare(strict_types=1);
 
 use OCA\OneSpace\AppInfo\Application;
 use OCA\OneSpace\Service\LanguageCatalog;
-use OCA\OneSpace\Service\PlannerAccess;
-use OCA\OneSpace\Service\PlannerBoard;
-use OCA\OneSpace\Service\PlannerError;
-use OCA\OneSpace\Service\PlannerIdentities;
+use OCA\OneSpace\Service\Planner\BoardAccess;
+use OCA\OneSpace\Service\Planner\Board;
+use OCA\OneSpace\Service\Planner\PlannerError;
+use OCA\OneSpace\Service\Planner\Identities;
 use OCA\OneSpace\Service\PlannerService;
-use OCA\OneSpace\Service\PlannerStore;
+use OCA\OneSpace\Service\Planner\BoardStore;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\IAppData;
 use OCP\IDBConnection;
@@ -54,12 +54,15 @@ $phase = $argv[1];
 $fixture = '/tmp/onespace-lifecycle.json';
 if ($phase === 'seed') {
     check(!$db->tableExists('onespace_retired'), 'Expected the original schema');
-    $access = $container->get(PlannerAccess::class);
+    // The optional 2.4.5 installation predates the Planner namespace.
+    $accessClass = class_exists(BoardAccess::class) ? BoardAccess::class : \OCA\OneSpace\Service\PlannerAccess::class;
+    $boardClass = class_exists(Board::class) ? Board::class : \OCA\OneSpace\Service\PlannerBoard::class;
+    $access = $container->get($accessClass);
     $catalog = $container->get(LanguageCatalog::class);
     $ids = [];
     foreach (['private', 'managed', 'direct', 'group'] as $name) {
         $owner = actingAs(in_array($name, ['private', 'managed'], true) ? 'former' : 'keeper');
-        $board = PlannerBoard::create($access, $owner, $name, '#1866C9', '', 'kanban', null, $catalog);
+        $board = $boardClass::create($access, $owner, $name, '#1866C9', '', 'kanban', null, $catalog);
         $data = &$board->data;
         $ids[$name] = $data['id'];
         if ($name !== 'private') {
@@ -72,14 +75,14 @@ if ($phase === 'seed') {
         if ($name === 'managed') {
             $round = $board->apply('poker.start', ['card' => $card]);
             $board->apply('poker.vote', ['roundId' => $round, 'value' => '5']);
-            $manager = new PlannerBoard($data, $access, actingAs('keeper'), $catalog);
+            $manager = new $boardClass($data, $access, actingAs('keeper'), $catalog);
             $manager->apply('poker.vote', ['roundId' => $round, 'value' => '8']);
             $manager->apply('poker.reveal', ['roundId' => $round]);
             $manager->apply('poker.finish', ['roundId' => $round, 'points' => 5]);
             $data = $manager->data;
         }
         if ($name === 'group') {
-            $editor = new PlannerBoard($data, $access, actingAs('former'), $catalog);
+            $editor = new $boardClass($data, $access, actingAs('former'), $catalog);
             $editor->apply('comment.create', ['cardId' => $card, 'text' => 'Original comment']);
             $round = $editor->apply('poker.start', ['card' => $card]);
             $editor->apply('poker.vote', ['roundId' => $round, 'value' => '5']);
@@ -112,7 +115,7 @@ if ($phase === 'seed') {
 
 $ids = json_decode(file_get_contents($fixture), true, 16, JSON_THROW_ON_ERROR);
 $service = $container->get(PlannerService::class);
-$store = $container->get(PlannerStore::class);
+$store = $container->get(BoardStore::class);
 $read = static fn (string $name) => $service->board($ids[$name], 0)['board'];
 $titles = static function () use ($service): array {
     $names = array_column($service->boards(true, false)['boards'], 'title');
@@ -129,7 +132,7 @@ if ($phase === 'upgrade') {
     Server::get(IEventDispatcher::class)->dispatchTyped($event);
     $q = $db->getQueryBuilder();
     $result = $q->select('boardid')->from('onespace_access')
-        ->where($q->expr()->eq('principal', $q->createNamedParameter(PlannerIdentities::principal('user', 'former'))))
+        ->where($q->expr()->eq('principal', $q->createNamedParameter(Identities::principal('user', 'former'))))
         ->executeQuery();
     check(!$result->fetchOne(), 'Access index cleaned, including the owner');
     $result->closeCursor();

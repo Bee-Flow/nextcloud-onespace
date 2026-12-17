@@ -23,7 +23,7 @@ sudo -u www-data php "$nc/occ" group:info "$group"
 test -d "$nc/custom_apps"
 test ! -e "$nc/custom_apps/onespace"
 test ! -L "$nc/custom_apps/onespace"
-release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.1
+release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.2
 curl -fSLO "$release/onespace.tar.gz"
 curl -fSLO "$release/onespace.tar.gz.sha256"
 sha256sum --check onespace.tar.gz.sha256
@@ -68,6 +68,8 @@ Follow [Build and test](../README.md#build-and-test) from the repository root. T
 
 | Command | Coverage |
 | --- | --- |
+| `npm run lint` | JavaScript and Vue formatting, code complexity, module boundaries, PHP class paths and source file sizes. |
+| `npm run test:unit` | Fast Node.js tests for individual features and shared helpers. |
 | `npm run package` | Translation catalogue, matching version numbers, compiled assets, archive and SHA-256 checksum. |
 | `npm test` | Task dates, booking rules, workspace navigation, optional panels, keyboard operation and automated accessibility checks in sample layouts. |
 | `npm run test:packages` | Archive contents, rejected symlinks, excluded files and Nextcloud installation in a container without networking. |

@@ -6,7 +6,7 @@
   <summary lang="nl">Mail, agenda, bestanden, chat, taken en projecten op één plek</summary>
   <description lang="en">Switch between Files, Mail, Calendar, Talk, My tasks and Planner from a shared app bar. Manage booking links in Calendar and plan projects with boards, backlogs, sprints and Planning Poker.</description>
   <description lang="nl">Wissel via een vaste appbalk tussen Bestanden, Mail, Agenda, Talk, Mijn taken en Planner. Maak en beheer afspraaklinks in Agenda. Werk samen met kanbanborden, epics, user stories, sprints en Planning Poker.</description>
-  <version>2.6.1</version>
+  <version>2.6.2</version>
   <licence>agpl</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>

@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Nextcloud Mail */
+.wp-modern[data-wp-app=mail] #mail-thread-header {gap:8px;padding-inline-end:12px;box-sizing:border-box}
+.wp-modern[data-wp-app=mail] #mail-thread-header-fields {flex:1;min-width:0}
+.wp-modern[data-wp-app=mail] #mail-thread-header-fields h2 {font-size:21px;font-weight:640;letter-spacing:-.3px;overflow-wrap:anywhere}
+.wp-modern[data-wp-app=mail] #mail-message .envelope--expanded {border:var(--wp-shadow-border);border-radius:11px;box-shadow:var(--wp-card)}
+.wp-modern[data-wp-app=mail] .list__wrapper .sticky-header {background:var(--wp-paper);border-color:var(--wp-line)}
+.wp-modern[data-wp-app=mail] .list__wrapper .list-item {border-radius:8px}
+.wp-modern[data-wp-app=mail] .list__wrapper .envelope__preview-text {font-weight:425}
+@media(max-width:1120px) {
+  .wp-modern[data-wp-app=mail] #mail-thread-header .wp-action-tasks {padding:0 6px}
+  .wp-modern[data-wp-app=mail] #mail-thread-header .wp-action-tasks span {display:none}
+  .wp-modern[data-wp-app=mail] #mail-thread-header-fields h2 {font-size:18px}
+}
+
+/* Mail & Agenda */
+body.wp-modern[data-wp-app=beeflow_mail] {
+  --mp-papier:var(--wp-paper);--mp-zij:var(--wp-shell-bg);--mp-grond:var(--wp-soft);--mp-lijn:var(--wp-line);--mp-inkt:var(--wp-ink);
+  --mp-neven:var(--wp-dim);--mp-accent:var(--wp-accent);--mp-keuze:var(--wp-select);--mp-hoek:8px;
+  --mp-schaduw:0 2px 6px #19396b0d,0 12px 32px #19396b1c;
+  --color-primary-element:var(--wp-base);--color-primary-element-text:#fff;--color-primary-element-hover:#084fa7;
+  --color-primary-element-light:var(--wp-select);--color-primary-element-light-hover:var(--wp-hover);--color-primary-element-light-text:var(--wp-accent)
+}
+body.wp-modern #beeflow-mail :is(.mp,.schil,.hoofd,.zij,.lint,.rij,.maprij,.lijst,.lees,.balk,.op,.zoek__invoer){font-family:var(--wp-font)}
+.wp-modern #beeflow-mail .schil__weergave {background-color:var(--wp-soft)}
+.wp-modern #beeflow-mail .mp-kop {background:linear-gradient(115deg,var(--wp-glow),var(--wp-soft));color:var(--wp-ink)}
+.wp-modern #beeflow-mail .mp-kop__naam {font-size:21px;font-weight:650;letter-spacing:-.4px}
+.wp-modern #beeflow-mail .mp-kop__aantal {background:var(--wp-paper);font-size:13px;font-weight:640;color:var(--wp-accent)}
+.wp-modern #beeflow-mail .zoek__balk {box-shadow:0 1px 3px #1836670c;border-color:var(--wp-line);border-radius:8px}
+.wp-modern #beeflow-mail .lint {background:var(--wp-paper);border-bottom:1px solid var(--wp-line);box-shadow:0 2px 4px #16224104}
+.wp-modern #beeflow-mail .lint .lintknop:not(.lintknop--primair) {font-weight:500;letter-spacing:-.08px}
+.wp-modern #beeflow-mail .lint .lintknop:not(.lintknop--primair):enabled .material-design-icon {color:var(--wp-accent)}
+.wp-modern #beeflow-mail .lint .lintknop--primair {background:var(--wp-base);box-shadow:0 2px 4px #14418618;border-radius:8px;font-weight:610}
+.wp-modern #beeflow-mail .lint .lintknop--primair:enabled:hover {background:#0b4ea5}
+.wp-modern #beeflow-mail :is(.mp-paneel,.mappen) {background-color:var(--wp-shell-bg)}
+.wp-modern #beeflow-mail .mappen__kop {color:var(--wp-dim);font-weight:645;letter-spacing:.08em}
+.wp-modern #beeflow-mail .mappen__account {font-weight:610;font-size:16px;letter-spacing:-.15px;color:var(--wp-ink)}
+.wp-modern #beeflow-mail .mappen .maprij {border-radius:8px}
+.wp-modern #beeflow-mail .mappen .maprij--actief {color:var(--wp-accent);background:var(--wp-select);font-weight:615;box-shadow:inset 3px 0 var(--wp-accent)}
+.wp-modern #beeflow-mail .maprij__teller {background:var(--wp-base);font-weight:615;color:white}
+.wp-modern #beeflow-mail .lijst__kop {background:var(--wp-paper)}
+.wp-modern #beeflow-mail .lijst__groep {background:var(--wp-shell-bg);font-weight:600;color:var(--wp-dim)}
+.wp-modern #beeflow-mail .lijst .rij:not(.rij--gekozen):not(.rij--actief):hover{background-color:var(--wp-soft)}
+.wp-modern #beeflow-mail .lijst .rij--gekozen {background:var(--wp-select);box-shadow:inset 3px 0 var(--wp-accent)}
+.wp-modern #beeflow-mail .lijst .rij__van {letter-spacing:-.06px}
+.wp-modern #beeflow-mail .lijst .rij__avatar {font-weight:650}
+.wp-modern #beeflow-mail .lees__leeg {background:var(--wp-wash)}
+.wp-modern #beeflow-mail .lees__symbool {color:var(--wp-accent);background:var(--wp-paper);border-radius:22px;box-shadow:0 6px 20px #33548911;border:1px solid var(--wp-line)}
+.wp-modern #beeflow-mail .lees__leeg h2 {font-weight:610;letter-spacing:-.3px}
+.wp-modern #beeflow-mail .lees__start button {font-weight:500}
+.wp-modern #beeflow-mail .lees__onderwerp {font-weight:645;letter-spacing:-.32px}
+.wp-modern #beeflow-mail .lees__kop {align-items:center;background:var(--wp-paper);gap:10px}
+.wp-modern #beeflow-mail .lees__kop .wp-action-tasks {min-height:31px;font-size:14px;padding:0 9px;margin-inline-start:auto;border-color:var(--wp-line)}
+.wp-modern #beeflow-mail .lees__rol {background:var(--wp-soft)}
+.wp-modern #beeflow-mail .lees__rol .bk {background:var(--wp-paper);border-bottom:var(--wp-shadow-border)}
+.wp-modern #beeflow-mail .lees__rol .bk__van {color:var(--wp-ink);font-weight:635}
+.wp-modern #beeflow-mail .lees__snel {background:var(--wp-paper)}
+.wp-modern #beeflow-mail .lees__snel .mp-knop:first-child {color:var(--wp-accent);font-weight:600;background-color:var(--wp-select)}
+.wp-modern #beeflow-mail .op__kop {background:var(--wp-wash);color:var(--wp-ink)}
+.wp-modern #beeflow-mail .op__titre,.wp-modern #beeflow-mail .op__titel {font-size:18px;font-weight:615}
+.wp-modern #beeflow-mail .op__velden,.wp-modern #beeflow-mail .op__voet {border-color:var(--wp-line)}
+.wp-modern #beeflow-mail .op__balk {background-color:var(--wp-shell-bg)}
+.wp-modern #beeflow-mail .op__verzend button {border-radius:7px}
+.wp-modern #beeflow-mail .zij__nieuw {min-height:40px;margin-bottom:8px;border-radius:8px}
+.wp-modern :is(#beeflow-mail,#beeflow-agenda) .zij .wp-calendar-tools {margin:0 4px 12px}
+.wp-modern #beeflow-mail .mini {border:var(--wp-shadow-border);box-shadow:var(--wp-card);border-radius:11px}
+.wp-modern #beeflow-mail .mini__titel {font-weight:640;letter-spacing:-.2px;font-size:16px}
+.wp-modern #beeflow-mail .zij__kop {color:var(--wp-dim);font-size:12px;font-weight:670;letter-spacing:.08em}
+.wp-modern #beeflow-mail .zij__agenda {border-radius:7px}
+.wp-modern #beeflow-mail .hoofd > header.balk {background:var(--wp-paper);border-bottom:var(--wp-shadow-border)}
+.wp-modern #beeflow-mail .balk__sprong span {font-weight:635;letter-spacing:-.35px}
+.wp-modern #beeflow-mail .balk__weergaven {border:0;background:var(--wp-soft);border-radius:8px}
+.wp-modern #beeflow-mail .balk__weergave[aria-pressed=true] {color:var(--wp-accent);background:var(--wp-paper);box-shadow:0 1px 4px #123b6320;font-weight:640}
+.wp-modern #beeflow-mail .raster__dagnaam {font-weight:600;letter-spacing:.09em}
+.wp-modern #beeflow-mail .raster__dagnummer {font-weight:600}
+.wp-modern #beeflow-mail .raster .afspraak:not(.is-open) {border-radius:7px;box-shadow:0 1px 2px #19396b0b;background:color-mix(in srgb,var(--kleur) 13%,var(--wp-paper))}
+.wp-modern #beeflow-mail .raster .afspraak.is-voorbij:not(.is-open) {background:color-mix(in srgb,var(--kleur) 7%,var(--wp-paper))}
+.wp-modern #beeflow-mail .raster .afspraak:not(.is-open):hover{background:color-mix(in srgb,var(--kleur) 20%,var(--wp-paper));box-shadow:0 3px 8px #11284c20}
+.wp-modern #beeflow-mail .raster .afspraak__titel{font-weight:630;letter-spacing:-.06px}
+@media(min-width:1050px) {
+  .wp-modern #beeflow-mail .lees__rol {padding:12px}
+  .wp-modern #beeflow-mail .lees__rol .bk {border:var(--wp-shadow-border);border-radius:10px;box-shadow:var(--wp-card);margin-top:0;margin-bottom:9px}
+  .wp-modern #beeflow-mail .lees__rol .lees__snel {background:transparent;padding-inline:0}
+  .wp-modern #beeflow-mail .lees__snel .mp-knop:not(:first-child) {background:var(--wp-paper)}
+  .wp-modern #beeflow-mail .lees__snel .mp-knop:hover {background:var(--wp-hover)}
+  .wp-modern #beeflow-mail .raster .afspraak__titel {font-size:13px}
+}
+@media(max-width:1100px) {
+  .wp-modern #beeflow-mail .lees__kop .wp-action-tasks span {display:none}
+  .wp-modern #beeflow-mail .lees__kop .wp-action-tasks {padding:0 5px}
+}
+@media(max-width:600px) {
+  .wp-modern #beeflow-mail .mp-kop__naam {font-size:17px}
+  .wp-modern #beeflow-mail .lees__rol {background:var(--wp-paper)}
+}
