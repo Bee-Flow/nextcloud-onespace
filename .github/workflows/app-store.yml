@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Latest stable GitHub release (for example 2.6.4)
+        description: Latest stable GitHub release (for example 2.6.5)
         required: true
         type: string
       mode:

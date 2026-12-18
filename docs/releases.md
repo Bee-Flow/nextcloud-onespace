@@ -29,9 +29,11 @@ The [Nextcloud developer guide](https://nextcloudappstore.readthedocs.io/en/late
 
 ### Publish from GitHub
 
-1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub release version, for example `2.6.4`.
+1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub release version, for example `2.6.5`.
 2. Leave **check** selected for the first run. Review the summary. It checks the public download, committed app, Nextcloud certificate and presence of both secrets. It does not sign files, authenticate to the store or submit a release.
 3. Run the same workflow with **publish**. It repeats the checks, matches the signing key to the certificate and runs Nextcloud's signing and integrity commands offline. The signed package contains the same files plus `onespace/appinfo/signature.json`. GitHub receives `onespace-signed.tar.gz` and its SHA-256 checksum. The workflow verifies the public downloads before submitting the versioned URL and detached SHA-512 signature to the stable channel.
+
+After publication, open the public listing in a browser. Check the stable download, English description and gallery link. Step through every screenshot and confirm each image loads, with Home first and the optional assistant fourth. Nextcloud serves screenshots from a separate cache. A working source URL and a successful release can precede the first image sync. If the gallery shows a broken image, compare its actual response with the source file before changing any URLs.
 
 An accepted submission reports HTTP 200 or 201. For a timeout, check the listing before retrying. A new run can reuse a matching signed package. It never replaces an existing asset. If the app files have changed on main, prepare a new GitHub release first.
 

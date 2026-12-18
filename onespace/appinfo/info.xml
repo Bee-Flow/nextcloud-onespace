@@ -2,15 +2,29 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
   <id>onespace</id>
   <name>OneSpace</name>
-  <summary lang="en">Files, mail, calendar, tasks and project boards in one workspace</summary>
-  <description lang="en">Pick up a recent document, turn an email into a task or plan a sprint from one Nextcloud workspace. Pin your favourite apps and switch between them without losing your place.
+  <summary lang="en">One workspace for your Nextcloud files, mail, calendar and projects</summary>
+  <description lang="en">Keep your files, mail, calendar and projects in one Nextcloud workspace. Pin the apps you use most, then move from an open document to your inbox and back without losing your place.
 
-- See personal tasks and assigned Planner cards together in My tasks.
-- Organise projects with boards, backlogs, sprints and Planning Poker.
-- Manage booking links in Calendar so guests can choose a meeting time.
+[Browse the screenshot gallery](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/screenshots.md)
 
-OneSpace respects existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office use the corresponding apps on your server. The Bee Flow assistant shown alongside a Planner card requires a separate extension and Bee Flow service.</description>
-  <version>2.6.4</version>
+### From your inbox to your task list
+
+Turn an email into a task, add a due date and keep the original message in Mail. **My tasks** brings your personal to-dos and assigned Planner cards together so you can see what needs attention today.
+
+### Plan a project with your team
+
+Start with a private board or copy an existing Deck board. Share it with your team, assign cards and track progress across columns. For sprint planning, prioritise the backlog, estimate work with Planning Poker and check due dates on the timeline.
+
+### Let guests book a meeting
+
+Set your availability in **Calendar** and share a booking link. Guests can pick a free time without a Nextcloud account. Calendar checks for conflicts and adds the appointment to your schedule.
+
+### Optional Bee Flow assistant
+
+Ask Bee Flow to add a checklist to a Planner card or find time for a review while you keep your work in view. You choose what to share and when to approve changes. [See the assistant in action](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/bee-flow.md)
+
+OneSpace runs on **Nextcloud 35** and uses your existing permissions. Mail, Calendar, Talk and Office features depend on the apps installed on your server. Bee Flow requires a separate extension and service.</description>
+  <version>2.6.5</version>
   <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>
