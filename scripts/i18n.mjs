@@ -16,24 +16,24 @@ const properNames = new Set(['OneSpace', 'PDF', 'Talk'])
 const translatedAttrs = new Set(['title', 'alt', 'aria-label', 'aria-description', 'placeholder', 'label', 'summary'])
 
 export function localeTag(value) {
-  if (!value || !/^[a-z]{2,3}([-_][a-z0-9]{2,8}){0,4}$/i.test(value)) throw Error('Gebruik een taalcode, bijvoorbeeld de, fr of en-GB.')
+  if (!value || !/^[a-z]{2,3}([-_][a-z0-9]{2,8}){0,4}$/i.test(value)) throw Error('Use a language code such as de, fr or en-GB.')
   const [tag] = Intl.getCanonicalLocales(value.replaceAll('_', '-'))
-  if (!tag || tag.toLowerCase() !== value.toLowerCase().replaceAll('_', '-')) throw Error('Gebruik de standaardtaalcode ' + tag)
+  if (!tag || tag.toLowerCase() !== value.toLowerCase().replaceAll('_', '-')) throw Error('Use the canonical language code ' + tag)
   return tag.toLowerCase()
 }
 
 export function validateValue(source, value, plural = false) {
   if (plural && dictionary(value)) {
-    if (!Object.hasOwn(value, 'other')) return 'De meervoudsvorm other ontbreekt.'
+    if (!Object.hasOwn(value, 'other')) return 'Missing plural form “other”.'
     for (const [form, text] of Object.entries(value)) {
-      if (!pluralKeys.has(form)) return 'Onbekende meervoudsvorm ' + form
+      if (!pluralKeys.has(form)) return 'Unknown plural form ' + form
       const error = validateValue(source, text)
       if (error) return error
     }
     return ''
   }
-  if (typeof value !== 'string' || value.trim() === '') return 'Geen vertaling'
-  if (names(source) !== names(value)) return 'Verwachte invulvelden ' + (names(source) || 'geen')
+  if (typeof value !== 'string' || value.trim() === '') return 'Missing translation'
+  if (names(source) !== names(value)) return 'Expected placeholders ' + (names(source) || 'none')
   return ''
 }
 
@@ -50,7 +50,7 @@ function script(tree, register, file) {
     const count = tree.callee.name === 'n' ? 2 : 1
     for (let i=0; i<count; ++i) {
       const arg = tree.arguments[i]
-      if (arg?.type !== 'StringLiteral') throw Error('Gebruik een vaste vertaaltekst in ' + file + ' bij ' + tree.callee.name + '().')
+      if (arg?.type !== 'StringLiteral') throw Error('Use a string literal in ' + file + ' for ' + tree.callee.name + '().')
       register(arg.value, i === 1)
     }
   }
@@ -117,12 +117,12 @@ export function collect() {
 const pathFor = lang => join(folder, lang + '.json')
 
 function flatten(document) {
-  if (!dictionary(document)) throw Error('Verwacht een JSON-object.')
+  if (!dictionary(document)) throw Error('Expected a JSON object.')
   const entries = new Map()
   for (const [section,group] of Object.entries(document)) {
-    if (![...sections,'unused'].includes(section) || !dictionary(group)) throw Error('Ongeldige groep '+section)
+    if (![...sections,'unused'].includes(section) || !dictionary(group)) throw Error('Invalid group '+section)
     for (const [key,value] of Object.entries(group)) {
-      if (entries.has(key)) throw Error('Dubbele sleutel '+key)
+      if (entries.has(key)) throw Error('Duplicate key '+key)
       entries.set(key, {section, value})
     }
   }
@@ -161,15 +161,15 @@ function grouped(keys, values, prune) {
 }
 
 function importFile(file, values, {keys, plurals}) {
-  if (!file) throw Error('Geef het JSON-bestand met vertalingen op.')
+  if (!file) throw Error('Specify the JSON file containing the translations.')
   const data = JSON.parse(read(resolve(file)))
-  if (!dictionary(data)) throw Error('Verwacht een JSON-object.')
+  if (!dictionary(data)) throw Error('Expected a JSON object.')
   const pairs = Object.keys(data).every(key=>[...sections,'unused'].includes(key))
     ? [...flatten(data)].filter(([,entry])=>entry.section !== 'unused').map(([key,{value}])=>[key,value])
     : Object.entries(data)
   for (const [key,text] of pairs) {
     if (text === '') continue
-    if (!keys.has(key)) throw Error('Onbekende sleutel '+key)
+    if (!keys.has(key)) throw Error('Unknown key '+key)
     const error = validateValue(key,text,plurals.has(key))
     if (error) throw Error(error+' — '+key)
     values.set(key,text)
@@ -179,7 +179,7 @@ function importFile(file, values, {keys, plurals}) {
 function usage() {
   console.log(`npm run i18n -- add de
 npm run i18n -- sync [de] [--prune]
-npm run i18n -- import de vertalingen.json
+npm run i18n -- import de translations.json
 npm run i18n -- check [de]
 npm run i18n -- report [de]`)
 }
@@ -187,23 +187,23 @@ npm run i18n -- report [de]`)
 function run(args) {
   const [command, code, input, ...extra] = args.filter(a=>a !== '--prune')
   if (!command || ['-h','--help','help'].includes(command)) return usage()
-  if (!['add','sync','import','check','report'].includes(command)) throw Error('Onbekende opdracht. Bekijk npm run i18n -- --help.')
+  if (!['add','sync','import','check','report'].includes(command)) throw Error('Unknown command. See npm run i18n -- --help.')
   if (extra.length || (input && command !== 'import') || (args.includes('--prune') && command !== 'sync')) {
-    throw Error('Onverwacht argument. Bekijk npm run i18n -- --help.')
+    throw Error('Unexpected argument. See npm run i18n -- --help.')
   }
   const tags = code || ['add','import'].includes(command) ? [localeTag(code)] :
     readdirSync(folder).filter(name=>name.endsWith('.json')).map(name=>localeTag(name.slice(0,-5)))
   const source = collect()
   const {keys, plurals, unmarked} = source
   if (command === 'check' && unmarked.length) {
-    console.error('Vue-tekst zonder t() of n()\n' + unmarked.join('\n'))
+    console.error('Vue text without t() or n()\n' + unmarked.join('\n'))
     process.exitCode = 1
   }
   for (const lang of tags) {
     const file = pathFor(lang)
-    if (lang === 'nl') throw Error('De Nederlandse bronteksten staan in de code.')
-    if (command === 'add' && existsSync(file)) throw Error('Taal bestaat al. Gebruik sync om deze bij te werken.')
-    if (!['add','import'].includes(command) && !existsSync(file)) throw Error('Onbekende taal '+lang+'. Gebruik eerst add.')
+    if (lang === 'nl') throw Error('Dutch source strings are defined in the code.')
+    if (command === 'add' && existsSync(file)) throw Error('Language already exists. Use sync to update it.')
+    if (!['add','import'].includes(command) && !existsSync(file)) throw Error('Unknown language '+lang+'. Run add first.')
     const entries = catalog(lang)
     const values = new Map([...entries].map(([key,{value}])=>[key,value]))
     const inherited = parents(lang,keys)
@@ -220,12 +220,12 @@ function run(args) {
       const error = validateValue(key,value,plurals.has(key))
       if (error) {
         issues.push(error+' — '+key)
-        if (error === 'Geen vertaling') ++missing
+        if (error === 'Missing translation') ++missing
       } else if (['check','report'].includes(command) && own && entries.get(key).section !== section) {
-        issues.push('Verplaats naar '+section+' met sync — '+key)
+        issues.push('Move to '+section+' with sync — '+key)
       } else if (own !== value) ++inheritedCount
     }
-    console.log(lang+' · '+(keys.size-issues.length)+'/'+keys.size+' vertaald, '+inheritedCount+' uit basistaal, '+missing+' ontbrekend, '+(issues.length-missing)+' ongeldig.')
+    console.log(lang+' · '+(keys.size-issues.length)+'/'+keys.size+' translated, '+inheritedCount+' inherited, '+missing+' missing, '+(issues.length-missing)+' invalid.')
     if (command === 'check' && issues.length) {
       console.error(issues.join('\n'))
       process.exitCode = 1

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 // Only use disposable accounts from the isolated Nextcloud created by the test.
 export async function connect(user) {
-  if (!['lotte', 'sanne', 'robin'].includes(user)) throw new Error('Unknown test account')
+  if (!['alice', 'jamie', 'robin'].includes(user)) throw new Error('Unknown test account')
   const dir = process.env.PLANNER_API_TESTDIR || ''
   if (!/^\.test\/isolated-planner\.[a-zA-Z0-9]+$/.test(dir)) throw new Error('Invalid test directory')
   const port = Number(readFileSync(dir+'/port','utf8').trim())
@@ -22,14 +22,14 @@ export async function connect(user) {
   }
   const login = await fetch(origin + '/login', { redirect: 'manual' })
   const formToken = token(await login.text())
-  if (!formToken) throw new Error('Geen inlogformulier op ' + origin)
+  if (!formToken) throw new Error('Missing login form at ' + origin)
   const session = await fetch(origin + '/login', {
     method: 'POST', headers: { cookie: remember(login), origin }, redirect: 'manual',
     body: new URLSearchParams({ user, password, requesttoken: formToken })
   })
   const page = await fetch(user === 'robin' ? origin + '/apps/files/' : app, { headers: { cookie: remember(session) }, redirect: 'manual' })
   const requesttoken = token(await page.text())
-  if (!page.ok || !requesttoken) throw new Error('Kan niet aanmelden als ' + user + ' (' + page.status + ')')
+  if (!page.ok || !requesttoken) throw new Error('Could not sign in as ' + user + ' (' + page.status + ')')
   const cookie = remember(page)
   return async function api(endpoint, payload, expected = 200, binary = false, token = true) {
     const headers = { cookie, accept: 'application/json' }
@@ -51,8 +51,8 @@ export async function connect(user) {
     try { json = JSON.parse(text) } catch { /* hide HTML login and error pages */ }
     const statuses = Array.isArray(expected) ? expected : [expected]
     if (!json || !statuses.includes(result.status)) {
-      throw new Error(user + ' ' + endpoint + ' ' + (payload?.action || '') + ' verwacht ' + expected + ', ontvangen ' +
-        result.status + ' ' + (json?.error || json?.message || 'ongeldig antwoord'))
+      throw new Error(user + ' ' + endpoint + ' ' + (payload?.action || '') + ' expected ' + expected + ', received ' +
+        result.status + ' ' + (json?.error || json?.message || 'invalid response'))
     }
     return json
   }

@@ -1,6 +1,6 @@
 {
   "name": "nextcloud-onespace",
-  "version": "2.6.3",
+  "version": "2.6.4",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
@@ -9,12 +9,12 @@
     "format": "npm run format:files -- --write",
     "format:files": "prettier \"src/**/*.{js,vue}\" onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs \"tests/unit/*.mjs\"",
     "i18n": "node scripts/i18n.mjs",
-    "package": "bash scripts/pakket.sh",
+    "package": "bash scripts/package.sh",
     "pakket": "npm run package",
     "test": "npm run test:offline",
     "test:offline": "bash tests/offline.sh",
     "test:packages": "python3 tests/package-validation.py && bash tests/package-profiles.sh",
-    "test:groups": "bash scripts/controle-pakket.sh",
+    "test:groups": "bash scripts/check-installation.sh",
     "test:planner": "bash tests/planner-api-sqlite.sh && bash tests/planner-lifecycle.sh",
     "test:unit": "node --test \"tests/unit/*.mjs\""
   },

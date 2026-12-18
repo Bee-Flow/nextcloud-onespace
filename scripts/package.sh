@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 app=onespace
 # Vite leaves the public booking script in place. Check the directory before
 # writing anything, and verify again just before archiving.
-python3 scripts/pakketcontrole.py
+python3 scripts/package_contents.py
 npm run i18n -- check en
 npm run build
 mkdir -p "$app/licenses"
@@ -27,17 +27,17 @@ from pathlib import Path
 app = Path('onespace')
 xml = ET.parse(app/'appinfo/info.xml')
 if xml.findtext('id') != app.name:
-    raise SystemExit('De app-ID komt niet overeen.')
+    raise SystemExit('The app ID does not match the directory name.')
 lock = json.loads(Path('package-lock.json').read_text())
 version = json.loads(Path('package.json').read_text())['version']
 if not version or not (xml.findtext('version') == version == lock['version'] == lock['packages']['']['version']):
-    raise SystemExit('De versies komen niet overeen.')
+    raise SystemExit('App and package versions must match.')
 for f in app.glob('img/*.svg'):
     ET.parse(f)
 for file in ['appinfo/info.xml', 'js/home.js', 'js/layout.js', 'js/bookings-public.js',
              'lib/AppInfo/Application.php', 'lib/Event/RegisterPanelEvent.php', 'translations/en.json']:
     if not (app/file).is_file() or (app/file).stat().st_size == 0:
-        raise SystemExit(f'Ontbrekend bestand. {file}')
+        raise SystemExit(f'Missing or empty file. {file}')
 PY
-python3 scripts/pakketcontrole.py
+python3 scripts/package_contents.py
 bash scripts/archive.sh

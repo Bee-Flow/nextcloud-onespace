@@ -13,7 +13,7 @@ cleanup() {
         docker stop "$box" >/dev/null
         docker container rm --volumes "$box" >/dev/null
     fi
-    for name in sanne-pass lotte-pass robin-pass port; do
+    for name in jamie-pass alice-pass robin-pass port; do
         if [[ -f "$PLANNER_API_TESTDIR/$name" ]]; then rm "$PLANNER_API_TESTDIR/$name"; fi
     done
     rmdir "$PLANNER_API_TESTDIR"
@@ -33,17 +33,17 @@ done
 occ() { docker exec -u www-data "$box" php occ "$@"; }
 occ status
 docker exec "$box" chown www-data:www-data /var/www/html/custom_apps
-occ config:system:set default_language --value=nl
-occ group:add werkplek-test
-for user in sanne lotte robin; do
+occ config:system:set default_language --value=en
+occ group:add workspace-test
+for user in jamie alice robin; do
     openssl rand -hex 18 > "$PLANNER_API_TESTDIR/$user-pass"
     docker exec -u www-data -e OC_PASS="$(cat "$PLANNER_API_TESTDIR/$user-pass")" \
         "$box" php occ user:add "$user" --password-from-env
-    if [[ "$user" != "robin" ]]; then occ group:adduser werkplek-test "$user"; fi
+    if [[ "$user" != "robin" ]]; then occ group:adduser workspace-test "$user"; fi
 done
-occ app:enable onespace --groups=werkplek-test
+occ app:enable onespace --groups=workspace-test
 node tests/planner-api.mjs
 if docker exec "$box" grep -q '"app":"PHP".*/planner/' data/nextcloud.log; then
-    echo 'PHP-waarschuwing tijdens de Planner-controle.' >&2
+    echo 'PHP warning during the Planner test.' >&2
     exit 1
 fi

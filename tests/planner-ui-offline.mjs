@@ -167,33 +167,34 @@ try{
   assert.equal(await main.locator('.pl-project').evaluate(el=>!!el.closest('[inert]')),true)
   await size(1040,true)
   await shot('editor-narrow',editor)
-  if(full)await checkLayout('Kaart met paneel',sizes.filter(([,d])=>d))
+  if(full)await checkLayout('Card with side panel',sizes.filter(([,d])=>d))
   await byName(editor,'Annuleren').click()
   await size(390)
   await shot('mobile')
   await main.locator('.pl-card-title button').first().click()
   await editor.waitFor()
   await shot('editor-mobile',editor)
-  await checkLayout('Kaart',sizes.filter(([,d])=>!d))
+  await checkLayout('Card',sizes.filter(([,d])=>!d))
   await page.keyboard.press('Escape')
   await editor.waitFor({state:'hidden'})
   for(const name of ['Backlog','Tijdlijn','Sprints','Planning Poker','Inzichten','Bord']){
     await nav(name)
-    await checkLayout(name)
+    const label=english[name] || name
+    await checkLayout(label)
     if(['Backlog','Inzichten','Planning Poker'].includes(name)){
       await size(390)
       await shot(name.replace(' ','')+'-mobile')
       await size(1440,true)
       await shot(name.replace(' ','')+'-docked')
     }
-    console.log(name,failures.length+' issues')
+    console.log(label,failures.length+' issues')
   }
   if(full){
     await byName(main,'Delen').click()
     await main.locator('.pl-member').first().waitFor()
-    await checkLayout('Delen')
+    await checkLayout('Share')
     await byName(main.locator('.pl-dialog .pl-switch'),'Bord').click()
-    await checkLayout('Bordinstellingen')
+    await checkLayout('Board settings')
     await byName(main,'Gereed').click()
   }
 
@@ -369,7 +370,7 @@ try{
     await main.locator('.pl-lane-picker').getByText('Afgerond').waitFor()
     assert(await right(main.locator('.pl-card'))<=await right(main))
     await shot('capacity-result')
-    await checkLayout('Groot bord')
+    await checkLayout('Large board')
   }
   if(failures.length)console.log(JSON.stringify(failures,null,1))
   assert.deepEqual(errors,[])
