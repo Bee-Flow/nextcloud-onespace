@@ -2,7 +2,7 @@
 
 # OneSpace releases
 
-A PRD build creates a tested archive in GitHub Actions. Only the separate **publish** option creates a public tag and GitHub release. Neither workflow modifies a Nextcloud instance or submits anything to the App Store.
+A PRD build creates a tested archive in GitHub Actions. **Release OneSpace PRD** publishes the tag and GitHub release. [Nextcloud App Store publication](#publish-from-github) is a separate manual action. None of these workflows deploys the app to a running Nextcloud instance.
 
 ## Build and check
 
@@ -26,6 +26,27 @@ The verifier accepts only a successful manual PRD build of the current main comm
 ## Nextcloud App Store
 
 The [Nextcloud developer guide](https://nextcloudappstore.readthedocs.io/en/latest/developer.html) covers registration and uploads. Registration uses a signature over the exact app ID `onespace` without a newline. Register once. Each release needs a separate signature over the final compressed archive. Keep the private key and the registration proof outside the repository, release assets and CI logs.
+
+### Publish from GitHub
+
+1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub release version, for example `2.6.3`.
+2. Leave **check** selected for the first run. Review the summary. It checks the public download, committed app, Nextcloud certificate and presence of both secrets. It does not sign files, authenticate to the store or submit a release.
+3. Run the same workflow with **publish**. It repeats the checks, matches the signing key to the certificate and runs Nextcloud's signing and integrity commands offline. The signed package contains the same files plus `onespace/appinfo/signature.json`. GitHub receives `onespace-signed.tar.gz` and its SHA-256 checksum. The workflow verifies the public downloads before submitting the versioned URL and detached SHA-512 signature to the stable channel.
+
+An accepted submission reports HTTP 200 or 201. For a timeout, check the listing before retrying. A new run can reuse a matching signed package. It never replaces an existing asset. If the app files have changed on main, prepare a new GitHub release first.
+
+### One-time GitHub setup
+
+In **Settings → Environments → release**, allow deployments only from the branch `main`. Under **Environment secrets**, add both entries. No extra variables are required.
+
+| Secret | Value |
+| --- | --- |
+| `NC_APP_SIGNING_KEY` | Complete unencrypted PEM private key for **onespace**, including both boundary lines. |
+| `NCAPPSTORE_TOKEN` | Raw [Nextcloud App Store API token](https://apps.nextcloud.com/account/token) for an owner or co-maintainer, without a prefix. |
+
+You can set the key from a local file without opening it in an editor. Run `gh secret set NC_APP_SIGNING_KEY -R Bee-Flow/nextcloud-onespace --env release < ~/.nextcloud/certificates/onespace.key` from a trusted terminal. Keep keys specific to their app. For a replacement, follow [Nextcloud's certificate procedure](https://nextcloudappstore.readthedocs.io/en/latest/developer.html#updating-and-revoking-a-certificate) and register the replacement certificate before publishing. Changing the public key removes previous store releases.
+
+### Manual upload
 
 1. Download the tagged release and verify the checksum against the successful build. Validate `appinfo/info.xml` with the [store schema](https://apps.nextcloud.com/schema/apps/info.xsd). Check the English and Dutch descriptions, the SPDX licence, the supported server versions and the public screenshot links.
 2. To include a per-file signature, unpack the verified archive in a clean directory outside the checkout. Run [Nextcloud's app signing command](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/code_signing.html) in a trusted, isolated environment. Repack the entire `onespace/` folder as `onespace-signed.tar.gz`. Compare every file against the tested archive. The only addition should be `onespace/appinfo/signature.json`.
