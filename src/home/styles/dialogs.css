@@ -75,3 +75,15 @@
   box-shadow:0 6px 18px #12254122;
 }
 #onespace-home .wp-notice button:not(:disabled):hover { color:var(--wp-ink) }
+#onespace-home dialog .wp-extensions-link {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:40px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--wp-line);
+  color:var(--wp-accent);
+  font-weight:550;
+}
+#onespace-home dialog .wp-extensions-link svg:last-child {margin-inline-start:auto}

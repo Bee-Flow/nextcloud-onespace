@@ -22,7 +22,7 @@ function dependencies(file) {
   }
   return parse(source, { sourceType: 'module' })
     .program.body.map((statement) => statement.source?.value)
-    .filter((path) => path?.startsWith('.') && !path.endsWith('.svg?raw'))
+    .filter((path) => path?.startsWith('.') && !path.endsWith('.svg?raw') && !path.endsWith('.css'))
     .map((path) => join(dirname(file), path).split(sep).join('/'))
 }
 
@@ -35,6 +35,7 @@ test('Features only use shared code or explicit public interfaces', () => {
       const target = path.split('/')[1]
       if (target === owner || target === 'shared') continue
       if (owner === 'layout.js' && target === 'shell') continue
+      if (owner === 'extensions.js' && target === 'extensions') continue
       if (owner === 'home.js' && target === 'WorkspaceSuite.vue') continue
       if (owner === 'WorkspaceSuite.vue' && ['home', 'planner', 'tasks', 'bookings'].includes(target)) continue
       // Tasks displays assigned Planner cards alongside CalDAV tasks.
@@ -44,7 +45,7 @@ test('Features only use shared code or explicit public interfaces', () => {
   }
 })
 
-test('All source modules are reachable from the two entry points without import cycles', () => {
+test('All source modules are reachable from application entry points without import cycles', () => {
   const visited = new Set()
   function visit(file, stack) {
     if (stack.includes(file)) assert.fail('Import cycle ' + [...stack, file].join(' -> '))
@@ -54,6 +55,7 @@ test('All source modules are reachable from the two entry points without import 
   }
   visit('src/layout.js', [])
   visit('src/home.js', [])
+  visit('src/extensions.js', [])
   assert.deepEqual(
     [...modules.keys()].filter((file) => !visited.has(file)),
     [],

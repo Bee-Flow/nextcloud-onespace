@@ -2,7 +2,7 @@
 """Keep stale files from earlier releases out of the installation package."""
 from pathlib import Path
 
-SCRIPTS = {'js/home.js', 'js/layout.js', 'js/bookings-public.js'}
+SCRIPTS = {'js/home.js', 'js/extensions.js', 'js/layout.js', 'js/bookings-public.js'}
 REMOVED = {
     'css/integrations.css', 'lib/Controller/OfficeFileController.php',
     'lib/Controller/DocumentController.php', 'lib/Service/DocumentAccess.php',

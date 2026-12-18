@@ -36,10 +36,14 @@ final class LanguageCatalog {
      *
      * @return array{language:string, messages:array}
      */
-    public function forPage(bool $workspace): array {
+    public function forPage(bool $workspace, bool $settings = false): array {
         $language = 'nl';
         $messages = [];
         $tag = strtolower(str_replace('_', '-', $this->languages->findLanguage()));
+        // The extension manager defaults to English. Keep the existing workspace fallback unchanged.
+        if ($settings && explode('-', $tag, 2)[0] !== 'nl') {
+            $tag = 'en';
+        }
         if (preg_match('/\A[a-z]{2,3}(?:-[a-z0-9]{2,8}){0,4}\z/D', $tag) === 1) {
             $candidate = '';
             foreach (explode('-', $tag) as $part) {
@@ -53,7 +57,8 @@ final class LanguageCatalog {
                     continue;
                 }
                 foreach ($catalog as $group => $entries) {
-                    if ($group === 'unused' || !is_array($entries) || (!$workspace && $group !== 'navigation')) {
+                    if ($group === 'unused' || ($group === 'extensions' && !$settings)
+                        || !is_array($entries) || (!$workspace && $group !== 'navigation')) {
                         continue;
                     }
                     foreach ($entries as $key => $value) {

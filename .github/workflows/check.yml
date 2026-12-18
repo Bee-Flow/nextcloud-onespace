@@ -59,6 +59,7 @@ jobs:
           docker pull nextcloud:35.0.3-apache
           npm run test:packages
           npm run test:groups
+          npm run test:extensions
       - name: Test Planner permissions, concurrent writes and upgrades
         run: npm run test:planner
       - name: Record the tested candidate

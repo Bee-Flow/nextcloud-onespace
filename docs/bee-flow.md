@@ -81,4 +81,4 @@ Choose **Screen only** to work with the shared page or **Screen and apps** to in
 - A compatible Bee Flow server and Agent Hub with private chat. Available tools depend on your apps, account permissions and server configuration. The [Bee Flow integration guide](https://github.com/Bee-Flow/Bee-Flow/blob/v2026.12.16/server/usecases/ai/directChat/ONESPACE.md) describes requirements for multi-step actions.
 - For live Office edits, the matching OneSpace plug-in on the EuroOffice document server. Check that the panel shows the current selection and **Edit directly from chat** before asking for an edit.
 
-The [OneSpace package](installation.md) works on its own. The [panel interface](extensions.md) lets administrators offer the extension to selected users.
+The [OneSpace package](installation.md) works on its own. Administrators can [install the extension and choose who can use it](extensions.md#install-bee-flow-from-onespace).

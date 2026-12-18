@@ -7,7 +7,7 @@ import { parse as parseComponent } from 'vue/compiler-sfc'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const folder = join(root, 'onespace', 'translations')
-const sections = ['navigation', 'workspace', 'tasks', 'bookings', 'planner', 'server']
+const sections = ['navigation', 'workspace', 'tasks', 'bookings', 'planner', 'server', 'extensions']
 const read = file => readFileSync(file, 'utf8')
 const dictionary = value => Boolean(value && typeof value === 'object' && !Array.isArray(value))
 const names = text => [...new Set(text.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g) || [])].sort().join(' ')
