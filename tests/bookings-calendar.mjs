@@ -89,5 +89,5 @@ try {
     await custom.close()
   }
   assert.deepEqual(errors,[])
-  console.log('Geslaagd · Agenda en Afspraaklinks, smalle weergave, opnieuw opgebouwde navigatie en alternatieve agenda’s')
+  console.log('Passed · Calendar and booking links, narrow screens, rebuilt navigation and alternative calendars')
 } finally {await browser.close()}

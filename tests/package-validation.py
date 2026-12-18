@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'onespace'
 ARCHIVE = ROOT / 'onespace.tar.gz'
 sys.path.insert(0, str(ROOT / 'scripts'))
-from pakketcontrole import validate
+from package_contents import validate
 
 
 class PackageTests(unittest.TestCase):
@@ -35,17 +35,20 @@ class PackageTests(unittest.TestCase):
         info = ET.parse(APP / 'appinfo/info.xml')
         metadata = json.loads((ROOT / 'package.json').read_text())
         self.assertEqual(info.findtext('licence'), metadata['license'])
+        self.assertEqual(info.findtext('name'), 'OneSpace')
         for field in ('summary', 'description'):
-            for language in ('en', 'nl'):
-                self.assertTrue(info.findtext(f"{field}[@lang='{language}']", '').strip())
+            self.assertEqual([item.get('lang') for item in info.findall(field)], ['en'])
+            self.assertTrue(info.findtext(field, '').strip())
         shots = [element.text for element in info.findall('screenshot')]
         self.assertTrue(1 <= len(shots) <= 10)
         self.assertEqual(len(shots), len(set(shots)))
+        self.assertTrue(shots[0].endswith('/docs/screenshots/home.png'))
+        self.assertEqual([i for i, url in enumerate(shots, 1) if '/images/bee-flow/' in url], [4])
         for url in shots:
             with self.subTest(screenshot=url):
                 self.assertRegex(url, r'^https://raw\.githubusercontent\.com/Bee-Flow/'
-                                      r'nextcloud-onespace/[0-9a-f]{40}/docs/screenshots/[a-z0-9-]+\.png$')
-                image = ROOT / 'docs/screenshots' / Path(url).name
+                                      r'nextcloud-onespace/[0-9a-f]{40}/docs/(?:screenshots|images/bee-flow)/[a-z0-9-]+\.png$')
+                image = ROOT / 'docs' / url.split('/docs/', 1)[1]
                 self.assertLessEqual(image.stat().st_size, 2 * 1024 * 1024)
                 self.assertTrue(image.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
 

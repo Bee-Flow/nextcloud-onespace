@@ -67,5 +67,5 @@ assert.equal(task.priority, 'high')
 assert.equal(task.due, '2027-02-11')
 assert.throws(() => serializeTask(null, { title: 'Test', due: '2027-02-29' }))
 console.log(
-  '✓ iCalendar-roundtrip met tijdzone, labels, prioriteit, subtaken, alarm, onbekende velden, herhaling en uitnodiging',
+  '✓ iCalendar round trip with time zone, labels, priority, subtasks, alarms, unknown fields, recurrence and invitations',
 )

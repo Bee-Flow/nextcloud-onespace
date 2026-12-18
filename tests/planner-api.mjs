@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { connect } from './planner-api-client.mjs'
 
-const owner = await connect('lotte')
-const editor = await connect('sanne')
+const owner = await connect('alice')
+const editor = await connect('jamie')
 const created = new Set()
-const title = 'ZZ API-controle ' + randomUUID()
+const title = 'ZZ API test ' + randomUUID()
 const path = board => 'boards/' + board.id
 let board
 const card = id => board.cards.find(c => c.id === id)
@@ -79,14 +79,14 @@ async function pages() {
   } while(cursor)
   assert.deepEqual(visible,before)
   assert.deepEqual(await owner('boards?limit=2&after='+ids.at(-1)),{boards:[],next:null})
-  console.log('✓ Planner-paginering over databaseblokken, detailvelden en onzichtbare borden')
+  console.log('✓ Planner pagination across database batches, detail fields and hidden boards')
 }
 
 async function permissions() {
   const outside = await connect('robin')
   await outside('boards', undefined, [403, 404, 412])
   await owner('boards', undefined, [401, 403, 412], false, false)
-  console.log('✓ Appgroep en verplichte Nextcloud-aanvraagtoken')
+  console.log('✓ Group access and required Nextcloud request token')
   board = await make({ title, template: 'scrum' })
   assert.equal(board.version, 1)
   assert.equal(board.role, 'owner')
@@ -94,74 +94,74 @@ async function permissions() {
   assert.ok((await owner('boards')).boards.some(b => b.id === board.id && !('cards' in b)))
   assert.equal((await owner(path(board) + '?since=1')).unchanged, true)
   assert.equal((await owner('people?q=s')).people.length, 0)
-  assert.ok((await owner('people?q=sanne')).people.some(p => p.id === 'sanne'))
-  assert.ok((await owner('people?q=werkplek-test')).people.some(p => p.kind === 'group' && p.id === 'werkplek-test'))
+  assert.ok((await owner('people?q=jamie')).people.some(p => p.id === 'jamie'))
+  assert.ok((await owner('people?q=workspace-test')).people.some(p => p.kind === 'group' && p.id === 'workspace-test'))
   assert.ok(!(await owner('people?q=robin')).people.some(p => p.id === 'robin'))
-  await owner(path(board), { version: ['1'], action: 'card.create', data: { title: 'Ongeldige versie' } }, 400)
-  await owner(path(board), { version: 1, action: 'card.create', data: 'Ongeldig' }, 400)
+  await owner(path(board), { version: ['1'], action: 'card.create', data: { title: 'Invalid version' } }, 400)
+  await owner(path(board), { version: 1, action: 'card.create', data: 'Invalid' }, 400)
   await owner(path(board), { version: 1, action: ['card.create'], data: {} }, 400)
   await change('member.set', { id: 'robin', kind: 'user', role: 'editor' }, owner, 403)
-  await change('member.remove', { id: 'lotte' }, owner, 403)
+  await change('member.remove', { id: 'alice' }, owner, 403)
   await change('board.purge', {}, owner, 403)
   await editor(path(board), undefined, 404)
   await editor(path(board) + '?since=1', undefined, 404)
-  await change('card.create', { title: 'Verboden' }, editor, 404)
+  await change('card.create', { title: 'Forbidden' }, editor, 404)
   assert.ok(!(await editor('boards?details=1')).boards.some(b => b.id === board.id))
-  await change('member.set', { id: 'sanne', role: 'viewer' })
+  await change('member.set', { id: 'jamie', role: 'viewer' })
   assert.equal((await editor(path(board))).board.role, 'viewer')
-  await change('card.create', { title: 'Geen schrijfrechten' }, editor, 403)
-  await change('board.update', { title: 'Onbevoegd' }, editor, 403)
+  await change('card.create', { title: 'No write access' }, editor, 403)
+  await change('board.update', { title: 'Unauthorized' }, editor, 403)
   await change('poker.vote', { roundId: 'secret', value: '5' }, editor, 403, 0)
-  await change('member.set', { id: 'werkplek-test', kind: 'group', role: 'editor' })
+  await change('member.set', { id: 'workspace-test', kind: 'group', role: 'editor' })
   let shared = (await editor(path(board))).board
   assert.equal(shared.role, 'editor')
-  assert.equal(shared.people.find(p => p.id === 'sanne').role, 'editor')
-  await change('member.set', { id: 'werkplek-test', kind: 'group', role: 'manager' }, editor, 403)
-  await change('member.remove', { id: 'werkplek-test', kind: 'group' })
+  assert.equal(shared.people.find(p => p.id === 'jamie').role, 'editor')
+  await change('member.set', { id: 'workspace-test', kind: 'group', role: 'manager' }, editor, 403)
+  await change('member.remove', { id: 'workspace-test', kind: 'group' })
   assert.equal((await editor(path(board))).board.role, 'viewer')
-  await change('member.set', { id: 'sanne', role: 'manager' })
-  await change('member.set', { id: 'werkplek-test', kind: 'group', role: 'manager' }, editor, 403)
-  await change('member.set', { id: 'sanne', role: 'editor' })
-  await change('board.update', { title: 'Onbevoegd' }, editor, 403)
-  const conflict = await change('board.update', { title: 'Oud' }, owner, 409, 1)
+  await change('member.set', { id: 'jamie', role: 'manager' })
+  await change('member.set', { id: 'workspace-test', kind: 'group', role: 'manager' }, editor, 403)
+  await change('member.set', { id: 'jamie', role: 'editor' })
+  await change('board.update', { title: 'Unauthorized' }, editor, 403)
+  const conflict = await change('board.update', { title: 'Old' }, owner, 409, 1)
   assert.equal(conflict.version, board.version)
   const old = board.version
   const race = (who, name) => who(path(board), {
     action: 'label.create', version: old, data: { title: name }
   }, [200, 409])
-  const concurrent = await Promise.all([race(editor, 'Voorstel A'), race(owner, 'Voorstel B')])
+  const concurrent = await Promise.all([race(editor, 'Proposal A'), race(owner, 'Proposal B')])
   assert.equal(concurrent.filter(r => r.board).length, 1)
   assert.equal(concurrent.filter(r => r.code === 'changed').length, 1)
   board = (await owner(path(board))).board
   assert.equal(board.version, old + 1)
-  assert.equal(board.labels.filter(l => l.title.startsWith('Voorstel ')).length, 1)
-  console.log('✓ Privé, delen, groepen, rollen, versieconflicten bij gelijktijdige wijzigingen')
+  assert.equal(board.labels.filter(l => l.title.startsWith('Proposal ')).length, 1)
+  console.log('✓ Private boards, sharing, groups, roles and concurrent edit conflicts')
 }
 
 async function kanban() {
   const [todo, busy, review, done] = board.lists
-  const label = await change('label.create', { title: 'Actie', color: '#3F3489' }, editor)
+  const label = await change('label.create', { title: 'Action', color: '#3F3489' }, editor)
   await change('label.update', { id: label, color: '#1277CE' })
-  const otherList = await change('list.create', { title: 'Testen', index: 1 })
+  const otherList = await change('list.create', { title: 'Testing', index: 1 })
   assert.equal(board.lists[1].id, otherList)
   await change('list.update', { id: otherList, deleted: true })
-  await change('card.create', { title: 'Verwijderde lijst', list: otherList }, editor, 400)
+  await change('card.create', { title: 'Deleted list', list: otherList }, editor, 400)
   await change('list.update', { id: otherList, deleted: false, index: 3 })
   await change('card.create', { title: '', list: todo.id }, editor, 400)
-  await change('card.create', { title: 'datum', due: '2027-02-29' }, editor, 400)
-  await change('card.create', { title: 'datum', start: '2027-05-01', due: '2027-04-04' }, editor, 400)
-  await change('card.create', { title: 'prive', assignees: ['robin'] }, editor, 400)
-  await change('card.create', { title: 'punten', points: -1 }, owner, 400)
-  const epic = await change('card.create', { type: 'epic', title: 'Groot project', backlog: true })
+  await change('card.create', { title: 'date', due: '2027-02-29' }, editor, 400)
+  await change('card.create', { title: 'date', start: '2027-05-01', due: '2027-04-04' }, editor, 400)
+  await change('card.create', { title: 'private', assignees: ['robin'] }, editor, 400)
+  await change('card.create', { title: 'points', points: -1 }, owner, 400)
+  const epic = await change('card.create', { type: 'epic', title: 'Large project', backlog: true })
   const story = await change('card.create', {
-    type: 'story', title: 'Als gebruiker wil ik ordenen', parent: epic, points: 3.5,
-    assignees: ['lotte', 'sanne'], priority: 'high', labels: [label],
+    type: 'story', title: 'As a user, I want to sort items', parent: epic, points: 3.5,
+    assignees: ['alice', 'jamie'], priority: 'high', labels: [label],
     start: '2027-05-01', due: '2027-05-04', color: '#EA7640',
-    checks: [{ text: 'Onderzoek' }, { text: 'Uitvoering', done: true }]
+    checks: [{ text: 'Research' }, { text: 'Implementation', done: true }]
   }, editor)
-  const task = await change('card.create', { title: 'Uitwerken', parent: story, status: 'busy', points: 2 })
-  const bug = await change('card.create', { type: 'bug', title: 'Probleem oplossen', parent: epic, status: 'done' })
-  const child = await change('card.create', { type: 'subtask', title: 'Klein', parent: task, depends: [bug], backlog: true })
+  const task = await change('card.create', { title: 'Add details', parent: story, status: 'busy', points: 2 })
+  const bug = await change('card.create', { type: 'bug', title: 'Fix the issue', parent: epic, status: 'done' })
+  const child = await change('card.create', { type: 'subtask', title: 'Small', parent: task, depends: [bug], backlog: true })
   assert.equal(card(story).parent, epic)
   assert.equal(card(story).checks.length, 2)
   assert.equal(card(task).list, busy.id)
@@ -191,7 +191,7 @@ async function kanban() {
   assert.equal(mine.cards[0].id, story)
   assert.equal(mine.labels[0].id, label)
   assert.equal(mine.lists.length, 1)
-  assert.deepEqual(mine.cards[0].assignees, ['sanne'])
+  assert.deepEqual(mine.cards[0].assignees, ['jamie'])
   assert.ok(!('poker' in mine) && !('members' in mine) && !('comments' in mine.cards[0]))
   const clone = await change('card.copy', { id: story })
   assert.notEqual(card(clone).checks[0].id, card(story).checks[0].id)
@@ -203,23 +203,23 @@ async function kanban() {
   assert.equal(card(clone).deleted, false)
   await change('label.delete', { id: label })
   assert.equal(card(story).labels.length, 0)
-  const comment = await change('comment.create', { cardId: story, text: 'Goede vraag' }, editor)
-  await change('comment.update', { cardId: story, id: comment, text: 'Niet van mij' }, owner, 403)
-  await change('comment.update', { cardId: story, id: comment, text: 'Goede uitwerking' }, editor)
-  assert.equal(card(story).comments[0].user, 'sanne')
-  assert.equal(card(story).comments[0].text, 'Goede uitwerking')
+  const comment = await change('comment.create', { cardId: story, text: 'Good question' }, editor)
+  await change('comment.update', { cardId: story, id: comment, text: 'Not mine' }, owner, 403)
+  await change('comment.update', { cardId: story, id: comment, text: 'Good solution' }, editor)
+  assert.equal(card(story).comments[0].user, 'jamie')
+  assert.equal(card(story).comments[0].text, 'Good solution')
   await change('comment.delete', { cardId: story, id: comment }, owner)
   assert.equal(card(story).comments.length, 0)
-  await change('comment.create', { cardId: story, text: 'Dank je wel' }, owner)
-  console.log('✓ Kolommen, hiërarchie, planning, limieten, sortering, kopiëren, reacties')
+  await change('comment.create', { cardId: story, text: 'Thank you' }, owner)
+  console.log('✓ Columns, hierarchy, scheduling, limits, sorting, copying and comments')
   return { story, task }
 }
 
 async function sprints(story, task) {
-  await change('sprint.create', { title: 'Verkeerde periode', start: '2027-10-10', end: '2027-09-10' }, owner, 400)
+  await change('sprint.create', { title: 'Invalid date range', start: '2027-10-10', end: '2027-09-10' }, owner, 400)
   const first = await change('sprint.create', { title: 'Sprint 1', start: '2027-02-01', end: '2027-02-14' })
   const next = await change('sprint.create', { title: 'Sprint 2' })
-  await change('sprint.update', { id: next, goal: 'Afmaken' })
+  await change('sprint.update', { id: next, goal: 'Finish' })
   await change('card.bulk', { ids: [story, task], patch: { sprint: first } })
   await change('card.update', { id: task, before: story, backlog: false, sprint: first })
   assert.ok(board.cards.indexOf(card(task)) < board.cards.indexOf(card(story)))
@@ -235,7 +235,7 @@ async function sprints(story, task) {
   assert.equal(report.donePoints, 3.5)
   assert.equal(card(task).sprint, next)
   assert.equal(card(story).sprint, first)
-  await change('sprint.update', { id: first, title: 'Niet meer aanpassen' }, editor, 400)
+  await change('sprint.update', { id: first, title: 'No further changes' }, editor, 400)
   await change('card.update', { id: task, sprint: first }, editor, 400)
   await change('card.update', { id: story, points: 8, status: 'todo' })
   assert.equal(card(story).sprint, '')
@@ -251,7 +251,7 @@ async function sprints(story, task) {
   await change('sprint.close', { id: third, target: 'backlog' })
   assert.equal(card(task).backlog, true)
   assert.equal(card(task).sprint, '')
-  console.log('✓ Sprintstatus, doorschuiven, backlog en onveranderlijk rapport')
+  console.log('✓ Sprint status, rollover, backlog and immutable reports')
 }
 
 async function poker(task) {
@@ -279,7 +279,7 @@ async function poker(task) {
   await change('poker.vote', { roundId, value: '5' }, editor, 200, 0)
   assert.equal(board.poker.votes.length, 2)
   await change('poker.reveal', { roundId })
-  assert.deepEqual(Object.fromEntries(board.poker.votes.map(v => [v.user, v.value])), { lotte: '89', sanne: '5' })
+  assert.deepEqual(Object.fromEntries(board.poker.votes.map(v => [v.user, v.value])), { alice: '89', jamie: '5' })
   await change('poker.vote', { roundId, value: '1' }, editor, 409, 0)
   const replacement = await change('poker.restart', { roundId })
   assert.notEqual(replacement, roundId)
@@ -293,17 +293,17 @@ async function poker(task) {
   assert.equal(board.poker.status, 'finished')
   const last = await change('poker.start', { card: task }, editor)
   await change('poker.vote', { roundId: last, value: '?' }, editor, 200, 0)
-  await change('member.set', { id: 'sanne', role: 'viewer' })
-  assert.equal(board.poker.host, 'lotte')
+  await change('member.set', { id: 'jamie', role: 'viewer' })
+  assert.equal(board.poker.host, 'alice')
   assert.equal(board.poker.votes.length, 0)
   await change('poker.cancel', { roundId: last })
   assert.equal(board.poker, null)
-  await change('member.set', { id: 'sanne', role: 'editor' })
-  console.log('✓ Gelijktijdige stemmen, afscherming, onthullen, herstemming en vastleggen')
+  await change('member.set', { id: 'jamie', role: 'editor' })
+  console.log('✓ Concurrent votes, privacy, reveal, revoting and saving estimates')
 }
 
 async function attachmentsAndCopies(story) {
-  const name = 'Notities – teambijeenkomst.html'
+  const name = 'Notes – team meeting.html'
   const form = new FormData()
   const bytes = Buffer.from([0, 0x3c, 0x61, 0x3e, 0x20, 0x7f, 0xff])
   form.set('version', String(board.version))
@@ -314,7 +314,7 @@ async function attachmentsAndCopies(story) {
   const item = card(story).attachments[0]
   assert.equal(item.name, name)
   assert.equal(item.size, bytes.length)
-  assert.equal(item.user, 'sanne')
+  assert.equal(item.user, 'jamie')
   const endpoint = path(board) + '/files/' + item.id
   const res = await owner(endpoint, undefined, 200, true)
   assert.match(res.headers.get('content-disposition'), /^attachment/)
@@ -322,24 +322,24 @@ async function attachmentsAndCopies(story) {
   assert.match(res.headers.get('cache-control'), /no-store/)
   assert.deepEqual(Buffer.from(await res.arrayBuffer()), bytes)
   await editor(path(board) + '/files', form, 409)
-  const copy = await make({ copyFrom: board.id, title: title + ' kopie', withCards: true }, editor)
-  assert.equal(copy.owner, 'sanne')
+  const copy = await make({ copyFrom: board.id, title: title + ' copy', withCards: true }, editor)
+  assert.equal(copy.owner, 'jamie')
   assert.equal(copy.members.length, 1)
   assert.equal(copy.poker, null)
   assert.ok(copy.cards.every(c => !c.attachments.length && !c.comments.length && !c.assignees.length && !c.sprint))
   await owner(path(copy), undefined, 404)
   await editor(path(copy) + '/files/' + item.id, undefined, 404)
-  await change('member.remove', { id: 'sanne' })
-  assert.ok(board.cards.every(c => !c.assignees.includes('sanne')))
+  await change('member.remove', { id: 'jamie' })
+  assert.ok(board.cards.every(c => !c.assignees.includes('jamie')))
   await editor(endpoint, undefined, 404)
   await change('file.delete', { id: item.id, cardId: story })
   await owner(endpoint, undefined, 404)
   assert.equal(card(story).attachments.length, 0)
-  console.log('✓ Bijlagen, bestandsinhoud, besloten kopie, intrekken van toegang')
+  console.log('✓ Attachments, file contents, private copies and access revocation')
 }
 
 async function removeItems(story, task) {
-  await change('member.set', { id: 'sanne', role: 'manager' })
+  await change('member.set', { id: 'jamie', role: 'manager' })
   await change('card.purge', { id: story }, owner, 400)
   const before = board.sprints[0].report
   await change('card.update', { id: story, deleted: true })
@@ -352,17 +352,17 @@ async function removeItems(story, task) {
   assert.equal(report.donePoints, before.donePoints)
   assert.equal(report.total, before.total)
   assert.ok(!report.cards.some(c => c.id === story))
-  assert.ok(report.cards.some(c => c.title === 'Verwijderde kaart'))
-  const list = await change('list.create', { title: 'Tijdelijk' })
-  const a = await change('card.create', { title: 'Archief', list, archived: true })
+  assert.ok(report.cards.some(c => c.title === 'Deleted card'))
+  const list = await change('list.create', { title: 'Temporary' })
+  const a = await change('card.create', { title: 'Archive', list, archived: true })
   const b = await change('card.create', { title: 'Backlog', list, backlog: true })
-  const c = await change('card.create', { title: 'Prullenbak', list, deleted: true })
+  const c = await change('card.create', { title: 'Trash', list, deleted: true })
   await change('card.update', { id: task, depends: [b] })
   await change('poker.start', { card: b })
   const form = new FormData()
   form.set('version', String(board.version))
   form.set('cardId', b)
-  form.set('file', new Blob(['Tijdelijk']), 'test.txt')
+  form.set('file', new Blob(['Temporary']), 'test.txt')
   const result = await owner(path(board) + '/files', form)
   board = result.board
   const file = path(board) + '/files/' + result.id
@@ -375,51 +375,51 @@ async function removeItems(story, task) {
   assert.ok([a, b, c].every(id => !card(id)))
   assert.deepEqual(card(task).depends, [])
   await owner(file, undefined, 404)
-  console.log('✓ Definitief opruimen, afhankelijke kaarten en historische punten')
+  console.log('✓ Permanent removal, dependent cards and historical estimates')
 }
 
 async function importAndArchive() {
   const seed = {
-    members: [{ id: 'sanne', role: 'manager' }], poker: { votes: [{ user: 'sanne', value: '8' }] },
-    lists: [{ id: '123', title: 'Nieuw' }],
+    members: [{ id: 'jamie', role: 'manager' }], poker: { votes: [{ user: 'jamie', value: '8' }] },
+    lists: [{ id: '123', title: 'New' }],
     labels: [{ id: 'tag-1', title: 'Open' }],
     cards: [
-      { id: 'early', type: 'task', list: '123', labels: ['tag-1'], title: 'Eerste', parent: 'later',
-        attachments: [{ id: '../extern' }], assignees: ['sanne', 'lotte'],
-        checks: [{ id: '1', text: 'Klaar', done: true }],
-        comments: [{ user: 'sanne', author: 'Klant', text: 'Goed!', created: 1700000000 }] },
-      { id: 'later', type: 'story', list: '123', title: 'Tweede' }
+      { id: 'early', type: 'task', list: '123', labels: ['tag-1'], title: 'First', parent: 'later',
+        attachments: [{ id: '../extern' }], assignees: ['jamie', 'alice'],
+        checks: [{ id: '1', text: 'Done', done: true }],
+        comments: [{ user: 'jamie', author: 'Customer', text: 'Good!', created: 1700000000 }] },
+      { id: 'later', type: 'story', list: '123', title: 'Second' }
     ]
   }
   const b = await make({ title: title + ' import', seed })
   assert.equal(b.cards[0].parent, 'later')
   assert.equal(b.cards[0].comments[0].user, '')
   assert.ok(b.cards[0].comments[0].imported)
-  assert.deepEqual(b.cards[0].assignees, ['lotte'])
+  assert.deepEqual(b.cards[0].assignees, ['alice'])
   assert.deepEqual(b.cards[0].attachments, [])
   assert.equal(b.poker, null)
   await editor(path(b), undefined, 404)
   await owner('boards', { title, seed: { ...seed, cards: [...seed.cards, seed.cards[0]] } }, 400)
-  await change('member.set', { id: 'sanne', role: 'editor' })
+  await change('member.set', { id: 'jamie', role: 'editor' })
   await change('board.update', { archived: true })
-  await change('card.create', { title: 'Gearchiveerd' }, editor, 400)
+  await change('card.create', { title: 'Archived' }, editor, 400)
   await change('board.update', { archived: false })
   await change('board.update', { deleted: true })
   await editor(path(board), undefined, 404)
   await change('board.update', { deleted: false })
   assert.equal((await editor(path(board))).board.deleted, false)
-  await change('member.set', { id: 'sanne', role: 'manager' })
+  await change('member.set', { id: 'jamie', role: 'manager' })
   await change('board.update', { deleted: true }, editor)
   await change('board.purge', {}, editor, 403)
-  console.log('✓ Import met afgeschermde identiteit, archief, prullenbak en herstel')
+  console.log('✓ Import with identity protection, archive, trash and restore')
 }
 
 async function fullBoard() {
   const cards = Array.from({ length: 5000 }, (_, i) => ({
-    id: 'c' + i, title: 'Proefkaart ' + i, list: 'todo', points: 2,
-    depends: i > 0 ? ['c' + (i - 1)] : [], assignees: i % 50 === 0 ? ['lotte'] : []
+    id: 'c' + i, title: 'Test card ' + i, list: 'todo', points: 2,
+    depends: i > 0 ? ['c' + (i - 1)] : [], assignees: i % 50 === 0 ? ['alice'] : []
   }))
-  board = await make({ title: title + ' groot', seed: { lists: [{ id: 'todo', title: 'Open' }], cards } })
+  board = await make({ title: title + ' large', seed: { lists: [{ id: 'todo', title: 'Open' }], cards } })
   assert.equal(board.cards.length, 5000)
   const mine = (await owner('boards?assigned=1')).boards.find(item => item.id === board.id)
   assert.equal(mine.cards.length, 100)
@@ -427,16 +427,16 @@ async function fullBoard() {
   assert.equal(board.cards.filter(c => c.priority === 'urgent').length, 250)
   const loop = await change('card.update', { id: 'c0', depends: ['c4999'] }, owner, 400)
   assert.equal(loop.code, 'cycle')
-  await change('card.create', { title: 'Nog een kaart' }, owner, 413)
-  console.log('✓ 5.000 gekoppelde kaarten, 250 kaarten in één opdracht en 100 eigen taken')
+  await change('card.create', { title: 'Another card' }, owner, 413)
+  console.log('✓ 5,000 linked cards, 250 cards per request and 100 personal tasks')
 }
 
 async function simultaneousFiles() {
   board = await make({ title: title + ' uploads', seed: {
     lists: [{ id: 'todo', title: 'Open' }],
-    cards: [{ id: 'c', title: 'Kaart', list: 'todo' }]
+    cards: [{ id: 'c', title: 'Card', list: 'todo' }]
   } })
-  await change('member.set', { id: 'sanne', role: 'editor' })
+  await change('member.set', { id: 'jamie', role: 'editor' })
   const blob = new Blob(['é'.repeat(1024 * 1024)])
   const upload = (api, name) => {
     const form = new FormData()
@@ -445,7 +445,7 @@ async function simultaneousFiles() {
     form.set('file', blob, name + '.txt')
     return api(path(board) + '/files', form, [200, 409])
   }
-  const both = await Promise.all([upload(owner, 'lotte'), upload(editor, 'sanne')])
+  const both = await Promise.all([upload(owner, 'alice'), upload(editor, 'jamie')])
   assert.equal(both.filter(r => r.board).length, 1)
   assert.equal(both.filter(r => r.code === 'changed').length, 1)
   board = (await owner(path(board))).board
@@ -453,10 +453,10 @@ async function simultaneousFiles() {
   assert.equal(board.cards[0].attachments[0].size, blob.size)
   // A conflict must leave the winning attachment intact and allow a fresh retry.
   const winner = board.cards[0].attachments[0]
-  const retry = await (both[0].board ? upload(editor, 'sanne') : upload(owner, 'lotte'))
+  const retry = await (both[0].board ? upload(editor, 'jamie') : upload(owner, 'alice'))
   assert.equal(retry.board.version, board.version + 1)
   const files = retry.board.cards[0].attachments
-  assert.deepEqual(files.map(item => item.name).sort(), ['lotte.txt', 'sanne.txt'])
+  assert.deepEqual(files.map(item => item.name).sort(), ['alice.txt', 'jamie.txt'])
   assert.ok(files.some(item => item.id === winner.id && item.size === blob.size))
   console.log('✓ Concurrent first uploads, revision conflict and retry')
 }
@@ -475,4 +475,4 @@ try {
 } finally {
   await cleanup()
 }
-console.log('✓ Testborden permanent verwijderd op', 'SQLite')
+console.log('✓ Test boards permanently deleted from SQLite')

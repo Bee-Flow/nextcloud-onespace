@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Latest stable GitHub release (for example 2.6.3)
+        description: Latest stable GitHub release (for example 2.6.4)
         required: true
         type: string
       mode:
@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
-          python3 scripts/pakketcontrole.py
+          python3 scripts/package_contents.py
           bash scripts/archive.sh
           python3 scripts/appstore.py prepare
           bash scripts/appstore-sign.sh check

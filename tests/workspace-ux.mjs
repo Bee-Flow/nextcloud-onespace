@@ -286,7 +286,7 @@ try {
   await example.waitForFunction(()=>mock.opened===1)
   assert.equal(new URL(example.url()).hash,'#/helper')
   await example.close()
-  console.log('✓ '+engine+' · Apart voorbeeldpaneel, bestandsactie, eigen route en andere apps')
+  console.log('✓ '+engine+' · Separate preview pane, file actions, native route and other apps')
   assert.deepEqual(errors,[])
-  console.log('✓ '+engine+' · Weergave, mobiel taakmenu, conceptbehoud, toegangsverlies en tijdvakken in NL en EN')
+  console.log('✓ '+engine+' · Appearance, mobile task menu, draft retention, access loss and time slots in Dutch and English')
 } finally { await browser.close() }

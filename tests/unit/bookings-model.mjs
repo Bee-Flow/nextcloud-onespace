@@ -26,7 +26,7 @@ const calendars = [
 const draft = () => ({ ...freshDraft(calendars, zone), name: 'Intake' })
 const freeze = (t) => t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-03-20T13:00:00Z') })
 
-test('De standaardlink is alleen per link toegankelijk en schrijft in de persoonlijke agenda', () => {
+test('The default booking link is unlisted and writes to the personal calendar', () => {
   const d = draft()
   const config = serialize(d)
   assert.equal(config.targetCalendarUri, 'personal')
@@ -47,7 +47,7 @@ test('De standaardlink is alleen per link toegankelijk en schrijft in de persoon
   )
 })
 
-test('Tijdvakken, overlap, invoercontrole en conflictagenda’s', () => {
+test('Time slots, overlaps, input validation and calendars used to check conflicts', () => {
   const d = draft()
   assert.match(validate({ ...d, name: '  ' }, 0), /naam/)
   assert.match(validate({ ...d, length: 0 }, 0), /duur/)
@@ -90,7 +90,7 @@ test('Tijdvakken, overlap, invoercontrole en conflictagenda’s', () => {
   assert.match(validate({ ...d, lead: -1 }, 2, calendars), /minuten/)
 })
 
-test('Eendaags aanbod houdt rekening met de klokwisseling, ook op zondag', (t) => {
+test('Single-day availability handles daylight saving changes on Sundays', (t) => {
   freeze(t)
   for (const [date, hours] of [
     ['2026-03-29', 23],
@@ -113,7 +113,7 @@ test('Eendaags aanbod houdt rekening met de klokwisseling, ook op zondag', (t) =
   }
 })
 
-test('Begrensde periode, inclusief de einddatum en exclusief de volgende dag', (t) => {
+test('The date range includes the end date and excludes the next day', (t) => {
   freeze(t)
   const d = { ...draft(), period: 'range', from: '2026-03-27', until: '2026-03-30' }
   assert.deepEqual(eligibleDays(d), ['FR', 'SA', 'SU', 'MO'])
@@ -131,7 +131,7 @@ test('Begrensde periode, inclusief de einddatum en exclusief de volgende dag', (
   assert.equal(firstScheduled(config), null)
 })
 
-test('Boekingsvenster en aanmeldtermijn begrenzen een tijdvak', (t) => {
+test('The booking window and minimum notice restrict available time slots', (t) => {
   freeze(t)
   const d = draft()
   const today = DateTime.now().setZone(zone).startOf('day')
@@ -145,7 +145,7 @@ test('Boekingsvenster en aanmeldtermijn begrenzen een tijdvak', (t) => {
   assert.match(validate(d, 2, calendars), /aanmeldtermijn/)
 })
 
-test('Een bestaande link behoudt ongewijzigde tijden en niet-middernachtgrenzen', (t) => {
+test('Existing links retain their time slots and non-midnight boundaries', (t) => {
   freeze(t)
   const config = serialize({ ...draft(), period: 'range', from: '2026-03-24', until: '2026-04-04' })
   config.start += 3600

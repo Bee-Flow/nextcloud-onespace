@@ -3,22 +3,14 @@
   <id>onespace</id>
   <name>OneSpace</name>
   <summary lang="en">Files, mail, calendar, tasks and project boards in one workspace</summary>
-  <summary lang="nl">Bestanden, mail, agenda, taken en projectborden op één plek</summary>
   <description lang="en">Pick up a recent document, turn an email into a task or plan a sprint from one Nextcloud workspace. Pin your favourite apps and switch between them without losing your place.
 
 - See personal tasks and assigned Planner cards together in My tasks.
 - Organise projects with boards, backlogs, sprints and Planning Poker.
 - Manage booking links in Calendar so guests can choose a meeting time.
 
-OneSpace respects existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office use the corresponding apps on your server.</description>
-  <description lang="nl">Open een recent document, maak van een e-mail een taak of plan een sprint in één Nextcloud-werkruimte. Zet je favoriete apps vast en wissel ertussen zonder je plek kwijt te raken.
-
-- Bekijk persoonlijke taken en toegewezen Planner-kaarten samen in Mijn taken.
-- Organiseer projecten met borden, backlogs, sprints en Planning Poker.
-- Beheer afspraaklinks in Agenda zodat gasten zelf een tijdstip kunnen kiezen.
-
-OneSpace gebruikt de bestaande Nextcloud-rechten. Voor Mail, Talk, Agenda en Office heb je de bijbehorende apps op je server nodig.</description>
-  <version>2.6.3</version>
+OneSpace respects existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office use the corresponding apps on your server. The Bee Flow assistant shown alongside a Planner card requires a separate extension and Bee Flow service.</description>
+  <version>2.6.4</version>
   <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>
@@ -35,6 +27,7 @@ OneSpace gebruikt de bestaande Nextcloud-rechten. Voor Mail, Talk, Agenda en Off
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/home.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/files.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/board.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/b2169433fb4f76ce51412a8edea02686cd5ad134/docs/images/bee-flow/card.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/my-tasks.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/calendar.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/mail.png</screenshot>

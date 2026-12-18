@@ -1,20 +1,20 @@
-# OneSpace vertalen
+# Translating OneSpace
 
-OneSpace volgt de **taal** van het Nextcloud-account. Kies die bij de persoonlijke instellingen van Nextcloud en laad de pagina opnieuw. Met de afzonderlijke **regio** bepaal je de weergave van datums, tijden en getallen. Zo kun je Engelstalige knoppen combineren met Nederlandse datums.
+OneSpace uses the **language** you select in your personal Nextcloud settings. Reload the page after changing it. The separate **locale** setting controls dates, times and numbers. For example, you can use English labels and Dutch date formatting.
 
-De Nederlandse teksten staan in de broncode. [en.json](en.json) bevat de Engelse vertalingen. Er is geen externe vertaaldienst nodig. De labels van OneSpace, de afspraakplanner, Mijn taken, Planner en de gedeelde appbalk gebruiken dezelfde catalogus. Andere Nextcloud-apps en de openbare boekingspagina van Agenda beheren hun eigen vertalingen.
+OneSpace stores Dutch source strings in the code and English translations in [en.json](en.json). The workspace, booking links, My tasks, Planner and the shared navigation use the same local catalog. Other Nextcloud apps and Calendar’s public booking page manage their own translations.
 
-## Een taal toevoegen
+## Add a language
 
-Voer de opdrachten uit in de hoofdmap van de broncode, waar `package.json` staat. Installeer bij een nieuwe checkout eerst de ontwikkelafhankelijkheden met `npm ci`.
+Run the following commands from the repository root, next to `package.json`. On a fresh checkout, install the development dependencies with `npm ci` first.
 
-1. Maak het bestand met `npm run i18n -- add de`.
-2. Open `onespace/translations/de.json` en vul de lege waarden rechts van de Nederlandse teksten in. Laat de sleutels en groepen staan.
-3. Bekijk de voortgang met `npm run i18n -- report de`.
-4. Controleer alle ontbrekende teksten, variabelen en meervoudsvormen met `npm run i18n -- check de`.
-5. Neem het bestand op in je installatie of bouw het app-pakket met `npm run pakket`. Kies Duits in Nextcloud en laad OneSpace opnieuw.
+1. Create a catalog with `npm run i18n -- add de`.
+2. Fill in the empty values in `onespace/translations/de.json`. Keep the Dutch keys and section names intact.
+3. Check progress with `npm run i18n -- report de`.
+4. Run `npm run i18n -- check de` to find missing translations, placeholder errors and invalid plurals.
+5. Include the catalog in your installation or build the app with `npm run package`. Select German in Nextcloud and reload OneSpace.
 
-Een vertaling in de groep `navigation` ziet er bijvoorbeeld zo uit.
+A German translation in the `navigation` section looks like this.
 
 ```json
 {
@@ -25,24 +25,24 @@ Een vertaling in de groep `navigation` ziet er bijvoorbeeld zo uit.
 }
 ```
 
-PHP leest de JSON-bestanden bij de volgende paginaweergave. Bij wijzigingen in alleen de vertalingen blijft de bestaande JavaScript-build bruikbaar. De installatie van een nieuwe versie van het pakket verloopt via je normale Nextcloud-procedure.
+PHP reads the JSON files on the next page load. Changes confined to catalogs can use the existing JavaScript build. Install new releases through your usual Nextcloud update process.
 
-## Taalvarianten
+## Regional variants
 
-Gebruik `npm run i18n -- add en-GB` voor een Britse variant. De bestandsnaam wordt `en-gb.json`. Vul alleen de afwijkende teksten in. De volgorde is Brits Engels, algemeen Engels en vervolgens Nederlands. Een lege waarde laat een bestaande vertaling uit de basistaal intact. Zonder ondersteunde taal gebruikt OneSpace Nederlands.
+Run `npm run i18n -- add en-GB` to create `en-gb.json`. Translate only the entries that differ. A blank entry inherits the base language. OneSpace checks British English, then English, then the Dutch source string.
 
-## Teksten bijwerken en importeren
+## Update or import translations
 
-- `npm run i18n -- sync` verwerkt nieuwe en verplaatste bronteksten in alle talen. Geef één taalcode mee om je tot die taal te beperken.
-- `npm run i18n -- import de vertalingen.json` neemt vertalingen over uit een bestand met dezelfde groepen of uit een eenvoudige lijst zoals `{"Nieuw":"Neu"}`. Lege waarden worden overgeslagen. Onbekende sleutels en afwijkende variabelen stoppen de import vóór het schrijven.
-- `npm run i18n -- check` controleert alle talen. De controle meldt ook zichtbare Vue-teksten en vaste attributen die nog geen vertaalfunctie gebruiken.
-- `npm run i18n -- sync de --prune` verwijdert ongebruikte vertalingen. Zonder `--prune` blijven ze bewaard in `unused`, zodat je ze bij een tekstwijziging kunt hergebruiken.
+- `npm run i18n -- sync` adds new source strings and moves existing ones to the correct section. Append a language code to update just one language.
+- `npm run i18n -- import de translations.json` accepts a grouped catalog or a flat object such as `{"Nieuw":"Neu"}`. It ignores empty values. Unknown keys and mismatched placeholders stop the import before it writes to disk.
+- `npm run i18n -- check` validates every catalog and flags visible Vue text and attributes that lack a translation function.
+- `npm run i18n -- sync de --prune` removes unused translations. Without `--prune`, the `unused` section retains them for reuse.
 
-## Variabelen en meervoud
+## Placeholders and plurals
 
-Behoud namen tussen accolades, bijvoorbeeld `{name}` en `{count}`. Je kunt ze binnen de zin verplaatsen. Gebruik gewone tekst. OneSpace vult namen, titels en andere gegevens pas bij het tonen in.
+Keep named placeholders such as `{name}` and `{count}`. You can move them within the sentence. Use plain text. OneSpace inserts names, titles and other values when rendering the interface.
 
-Een enkelvoud en een meervoud hebben elk een eigen sleutel. Voor talen met meer vormen kan de meervoudssleutel een object bevatten. Dit is een voorbeeld voor het Pools.
+The singular and plural each have their own key. Languages with additional plural forms can use an object for the plural key. This example uses Polish.
 
 ```json
 {
@@ -55,15 +55,15 @@ Een enkelvoud en een meervoud hebben elk een eigen sleutel. Voor talen met meer 
 }
 ```
 
-De categorieën van `Intl.PluralRules` zijn `zero`, `one`, `two`, `few`, `many` en `other`. Geef altijd `other` op bij een object. Voor `one` wordt standaard de enkelvoudssleutel gebruikt. Een expliciete `one` in het object kan deze vervangen.
+The `Intl.PluralRules` categories are `zero`, `one`, `two`, `few`, `many` and `other`. Always include `other` when using an object. An explicit `one` overrides the singular key.
 
-## Een tekst in de broncode toevoegen
+## Add a source string
 
-Importeer de benodigde functies uit `src/i18n.js`. Schrijf een complete zin met vaste Nederlandse tekst en benoemde variabelen. Laat de Nederlandse bronzin op dezelfde plek staan als de bijbehorende interface.
+Import the helpers from `src/shared/i18n.js`. Write a complete Dutch source string with named placeholders in the component that displays it. For a component in a direct subdirectory of `src`, use the following import.
 
 ```vue
 <script setup>
-import { t, n, locale } from './i18n.js'
+import { t, n, locale } from '../shared/i18n.js'
 defineProps({ name: String, cards: Array, modified: Date })
 </script>
 
@@ -74,8 +74,8 @@ defineProps({ name: String, cards: Array, modified: Date })
 </template>
 ```
 
-De CLI leest vaste tekenreeksen in `t()` en de eerste twee argumenten van `n()` in JavaScript en Vue. Bij dynamische opties krijgt elke optie een eigen aanroep. Geef een bestandsnaam, kaarttitel, bericht of andere invoer uitsluitend als waarde door. Gebruik Vue-interpolatie of `textContent` voor de uitvoer. Technische velden zoals URL's, statuscodes en CalDAV-datums blijven ongewijzigd.
+The CLI extracts literal strings from `t()` and the first two arguments of `n()` in JavaScript and Vue. Give each dynamic option its own call. Pass file names, card titles, messages and other user input as values. Render the result with Vue interpolation or `textContent`. Preserve URLs, status codes and CalDAV dates.
 
-De CLI geeft de gedeelde navigatie voorrang bij dubbele teksten. Op andere Nextcloud-pagina's stuurt OneSpace alleen de groep `navigation` mee. De diensten van Planner gebruiken `LanguageCatalog::t()` voor vaste teksten en vertalen fouten en nieuwe activiteitssjablonen bij het weergeven. Bestaande namen van kolommen, labels, bestanden, kaarten en oude samengestelde activiteiten blijven in hun oorspronkelijke taal.
+Shared navigation takes precedence when the same string appears in multiple sections. Only the `navigation` section loads on other Nextcloud pages. Planner uses `LanguageCatalog::t()` to translate fixed text, errors and new activity templates when displaying them. Existing column names, labels, files, cards and historical activity text retain their original language.
 
-Voer na een wijziging in de broncode `npm run i18n -- sync`, `npm run i18n -- check`, `node --test tests/i18n.mjs` en `npm run build` uit. De CLI-tests maken een tijdelijke projectmap en wijzigen geen geïnstalleerde talen.
+After changing a source string, run `npm run i18n -- sync`, `npm run i18n -- check`, `node --test tests/i18n.mjs` and `npm run build`. CLI tests use a temporary project and leave installed catalogs untouched.

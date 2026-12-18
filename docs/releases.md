@@ -29,7 +29,7 @@ The [Nextcloud developer guide](https://nextcloudappstore.readthedocs.io/en/late
 
 ### Publish from GitHub
 
-1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub release version, for example `2.6.3`.
+1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub release version, for example `2.6.4`.
 2. Leave **check** selected for the first run. Review the summary. It checks the public download, committed app, Nextcloud certificate and presence of both secrets. It does not sign files, authenticate to the store or submit a release.
 3. Run the same workflow with **publish**. It repeats the checks, matches the signing key to the certificate and runs Nextcloud's signing and integrity commands offline. The signed package contains the same files plus `onespace/appinfo/signature.json`. GitHub receives `onespace-signed.tar.gz` and its SHA-256 checksum. The workflow verifies the public downloads before submitting the versioned URL and detached SHA-512 signature to the stable channel.
 
@@ -48,7 +48,7 @@ You can set the key from a local file without opening it in an editor. Run `gh s
 
 ### Manual upload
 
-1. Download the tagged release and verify the checksum against the successful build. Validate `appinfo/info.xml` with the [store schema](https://apps.nextcloud.com/schema/apps/info.xsd). Check the English and Dutch descriptions, the SPDX licence, the supported server versions and the public screenshot links.
+1. Download the tagged release and verify the checksum against the successful build. Validate `appinfo/info.xml` with the [store schema](https://apps.nextcloud.com/schema/apps/info.xsd). Check the English summary and description, the SPDX licence, the supported server versions and the public screenshot links.
 2. To include a per-file signature, unpack the verified archive in a clean directory outside the checkout. Run [Nextcloud's app signing command](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/code_signing.html) in a trusted, isolated environment. Repack the entire `onespace/` folder as `onespace-signed.tar.gz`. Compare every file against the tested archive. The only addition should be `onespace/appinfo/signature.json`.
 3. Test an installation and upgrade on a disposable Nextcloud instance. Run `php occ integrity:check-app onespace` on the signed app. Add the signed archive and its own SHA-256 checksum as new release assets. Keep the original build and checksum intact.
 4. Download the final asset from its versioned URL and verify it again. Create the App Store signature locally over those exact bytes. For example, from a private working directory:

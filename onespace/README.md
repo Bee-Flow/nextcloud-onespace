@@ -1,4 +1,4 @@
-# OneSpace 2.6.3 for Nextcloud 35
+# OneSpace 2.6.4 for Nextcloud 35
 
 Open **OneSpace** from the app menu. The workspace follows your account's access to apps and files. Use **All apps** to pin shortcuts and **Appearance** to choose your start page and navigation settings.
 
