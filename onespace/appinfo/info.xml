@@ -3,16 +3,43 @@
   <id>onespace</id>
   <name>OneSpace</name>
   <summary lang="en">Files, mail, calendar, tasks and project boards in one workspace</summary>
-  <summary lang="nl">Mail, agenda, bestanden, chat, taken en projecten op één plek</summary>
-  <description lang="en">Switch between Files, Mail, Calendar, Talk, My tasks and Planner from a shared app bar. Manage booking links in Calendar and plan projects with boards, backlogs, sprints and Planning Poker.</description>
-  <description lang="nl">Wissel via een vaste appbalk tussen Bestanden, Mail, Agenda, Talk, Mijn taken en Planner. Maak en beheer afspraaklinks in Agenda. Werk samen met kanbanborden, epics, user stories, sprints en Planning Poker.</description>
-  <version>2.6.2</version>
-  <licence>agpl</licence>
+  <summary lang="nl">Bestanden, mail, agenda, taken en projectborden op één plek</summary>
+  <description lang="en">Pick up a recent document, turn an email into a task or plan a sprint from one Nextcloud workspace. Pin your favourite apps and switch between them without losing your place.
+
+- See personal tasks and assigned Planner cards together in My tasks.
+- Organise projects with boards, backlogs, sprints and Planning Poker.
+- Manage booking links in Calendar so guests can choose a meeting time.
+
+OneSpace respects existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office use the corresponding apps on your server.</description>
+  <description lang="nl">Open een recent document, maak van een e-mail een taak of plan een sprint in één Nextcloud-werkruimte. Zet je favoriete apps vast en wissel ertussen zonder je plek kwijt te raken.
+
+- Bekijk persoonlijke taken en toegewezen Planner-kaarten samen in Mijn taken.
+- Organiseer projecten met borden, backlogs, sprints en Planning Poker.
+- Beheer afspraaklinks in Agenda zodat gasten zelf een tijdstip kunnen kiezen.
+
+OneSpace gebruikt de bestaande Nextcloud-rechten. Voor Mail, Talk, Agenda en Office heb je de bijbehorende apps op je server nodig.</description>
+  <version>2.6.3</version>
+  <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>
+  <documentation>
+    <user>https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/workspace.md</user>
+    <admin>https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/installation.md</admin>
+    <developer>https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/architecture.md</developer>
+  </documentation>
   <category>office</category>
+  <category>organization</category>
+  <website>https://github.com/Bee-Flow/nextcloud-onespace</website>
   <bugs>https://github.com/Bee-Flow/nextcloud-onespace/issues</bugs>
   <repository type="git">https://github.com/Bee-Flow/nextcloud-onespace.git</repository>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/home.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/files.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/board.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/my-tasks.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/calendar.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/mail.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/dark-mode.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/mobile-board.png</screenshot>
   <dependencies>
     <nextcloud min-version="35" max-version="35"/>
   </dependencies>

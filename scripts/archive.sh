@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app=onespace
+if [[ -e "$app/appinfo/signature.json" || -L "$app/appinfo/signature.json" ]]; then
+  echo "Sign a clean copy of the verified release outside the checkout." >&2
+  exit 1
+fi
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' -cf - \

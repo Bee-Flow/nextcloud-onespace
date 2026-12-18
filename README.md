@@ -40,7 +40,7 @@ Select a range in a workbook and ask which costs are over budget. Open a Planner
 
 **[Download the installable app](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest/download/onespace.tar.gz)** · [SHA-256 checksum](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest/download/onespace.tar.gz.sha256) · [Release notes](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest)
 
-No source build is needed. Download both files, verify the checksum and copy the extracted `onespace/` directory into your Nextcloud apps path. This is an unsigned app for manual installation. Start with a test group. Follow the [installation guide](docs/installation.md) for commands, access controls and upgrades.
+Search for **OneSpace** in your Nextcloud **Apps** menu. For a manual installation, download the prebuilt archive and its checksum, verify the download and copy the extracted `onespace/` directory into your Nextcloud apps path. Start with a test group. Follow the [installation guide](docs/installation.md) for package signatures, access controls and upgrades.
 
 OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office require their corresponding apps or services. The core works independently of any assistant. See [how optional panels work](docs/extensions.md).
 
