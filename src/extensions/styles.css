@@ -1,0 +1,199 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#onespace-extensions {
+  --osx-ink: var(--color-main-text, #212832);
+  --osx-muted: var(--color-text-maxcontrast, #536477);
+  --osx-line: var(--color-border, #dce4ef);
+  --osx-paper: var(--color-main-background, #fff);
+  --osx-accent: var(--color-primary-element, #1765c2);
+  --osx-accent-ink: var(--color-primary-element-text, #fff);
+  --osx-link: color-mix(in srgb, var(--osx-accent) 72%, var(--osx-ink));
+  --osx-surface: color-mix(in srgb, var(--osx-ink) 3%, var(--osx-paper));
+  --osx-ok: var(--color-success-text, #187655);
+  --osx-danger: var(--color-error-text, #b52338);
+  color: var(--osx-ink);
+  padding: clamp(16px, 3vw, 36px);
+  /* Leave the native Nextcloud navigation toggle unobstructed. */
+  padding-block-start: max(48px, var(--default-clickable-area, 44px));
+  width: min(810px, 100%);
+  container-type: inline-size;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+#onespace-extensions :is(h2,h3,p,fieldset,legend) {padding: 0; margin: 0; border: 0; min-width: 0}
+#onespace-extensions h2 { font-size: 24px; font-weight: 650; line-height: 1.35; }
+#onespace-extensions h3 { font-size: 18px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+#onespace-extensions h3:focus { outline: none; }
+#onespace-extensions p { overflow-wrap: anywhere; color: var(--osx-muted); }
+#onespace-extensions :is(.osx-heading,.osx-summary,.osx-links,.osx-actions,.osx-selected) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#onespace-extensions .osx-heading { justify-content: space-between; }
+#onespace-extensions .osx-subtitle { margin: 5px 0 24px; }
+#onespace-extensions .osx-extension {
+  background: var(--osx-paper);
+  border: 1px solid var(--osx-line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+#onespace-extensions .osx-summary { padding: 22px 24px 12px; gap: 14px; }
+#onespace-extensions .osx-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  color: var(--osx-accent);
+  background: color-mix(in srgb, var(--osx-accent) 10%, var(--osx-paper));
+  position: relative;
+}
+#onespace-extensions .osx-mark svg:last-child {
+  position: absolute;
+  inset-inline-start: 4px;
+  top: 4px;
+  background: inherit;
+  color: var(--osx-accent);
+  fill: var(--osx-paper);
+}
+#onespace-extensions .osx-identity { flex: 1 1 180px; }
+#onespace-extensions .osx-status { color: var(--osx-muted); margin-top: 3px; font-size: 13px; }
+#onespace-extensions .osx-status::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 1px;
+  margin-inline-end: 6px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+#onespace-extensions .osx-enabled { color: var(--osx-ok); }
+#onespace-extensions .osx-details { padding: 0 24px 13px; padding-inline-start: 86px; }
+#onespace-extensions :is(.osx-access,.osx-verification) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--osx-ink);
+  font-weight: 550;
+  margin: 10px 0 5px;
+}
+#onespace-extensions svg { flex-shrink: 0; }
+#onespace-extensions .osx-access svg { color: var(--osx-ok); }
+#onespace-extensions .osx-verification svg { color: var(--osx-accent); }
+#onespace-extensions .osx-hint { margin-top: 12px; }
+#onespace-extensions .osx-links { column-gap: 18px; row-gap: 0; margin-top: 8px; }
+#onespace-extensions :is(.osx-button,.osx-link,a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 550;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  box-shadow: none;
+  color: var(--osx-link);
+  overflow-wrap: anywhere;
+}
+#onespace-extensions .osx-links a { color: var(--osx-muted); font-weight: normal; font-size: 13px; }
+#onespace-extensions :is(.osx-link,a):hover { text-decoration: underline; }
+#onespace-extensions .osx-button {
+  background: var(--osx-paper);
+  color: var(--osx-ink);
+  border: 1px solid var(--osx-line);
+  padding: 6px 14px;
+  border-radius: 9px;
+}
+#onespace-extensions .osx-button:hover { background: var(--osx-surface); }
+#onespace-extensions .osx-primary {
+  background: var(--osx-accent);
+  color: var(--osx-accent-ink);
+  border-color: transparent;
+}
+#onespace-extensions .osx-danger { background: var(--color-error, #b52338); color: white; }
+#onespace-extensions .osx-primary:hover { background: color-mix(in srgb, var(--osx-accent), black 12%); }
+#onespace-extensions .osx-danger:hover { background: #972332; }
+#onespace-extensions button:disabled { opacity: .56; cursor: default; }
+#onespace-extensions :is(button,input,a):focus-visible {
+  outline: 2px solid var(--osx-accent);
+  outline-offset: 2px;
+}
+#onespace-extensions :is(.osx-feedback,.osx-form) {
+  padding: 16px 24px;
+  border-top: 1px solid var(--osx-line);
+  background: var(--osx-surface);
+  color: var(--osx-ink);
+}
+#onespace-extensions .osx-error { color: var(--osx-danger); }
+#onespace-extensions .osx-verification { margin-top: 0; }
+#onespace-extensions .osx-audience { margin-top: 14px; }
+#onespace-extensions .osx-audience:first-child { margin-top: 0; }
+#onespace-extensions legend { font-weight: 600; margin-bottom: 4px; }
+#onespace-extensions .osx-form .osx-actions { justify-content: flex-end; margin-top: 14px; }
+#onespace-extensions .osx-option {
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+#onespace-extensions input:is([type=checkbox],[type=radio]) {
+  display: inline-block;
+  appearance: auto;
+  accent-color: var(--osx-accent);
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  position: static;
+  opacity: 1;
+}
+#onespace-extensions .osx-groups {
+  max-width: 480px;
+  margin-block: 4px 8px;
+  margin-inline-start: 26px;
+  background: var(--osx-paper);
+  border: 1px solid var(--osx-line);
+  border-radius: 10px;
+  padding: 0 12px 6px;
+}
+#onespace-extensions .osx-selected { padding-top: 10px; gap: 6px; }
+#onespace-extensions .osx-selected button { min-height: 30px; padding: 2px 9px; font-size: 13px; background: var(--osx-surface); }
+#onespace-extensions .osx-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--osx-line);
+  min-height: 41px;
+}
+#onespace-extensions .osx-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: inherit;
+}
+#onespace-extensions .osx-choices { max-height: 145px; overflow-y: auto; padding: 4px; }
+#onespace-extensions .osx-choices label:hover { background: var(--osx-surface); }
+@container (max-width: 540px) {
+  #onespace-extensions .osx-summary { padding: 16px 16px 10px; }
+  #onespace-extensions .osx-details { padding: 0 16px 10px; }
+  #onespace-extensions .osx-summary .osx-actions { flex-basis: 100%; }
+  #onespace-extensions .osx-summary button { width: 100%; }
+  #onespace-extensions :is(.osx-form,.osx-feedback) { padding: 16px; }
+  #onespace-extensions .osx-groups { margin-inline-start: 0; }
+}

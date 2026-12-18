@@ -1,8 +1,8 @@
 <script setup>
 import { reactive, ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { X } from '@lucide/vue'
+import { ExternalLink, Puzzle, X } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
-import { appUrl, request } from '../shared/nextcloud.js'
+import { appUrl, home, request } from '../shared/nextcloud.js'
 import { openResource } from '../shared/navigate.js'
 import { create, openFile } from './files.js'
 
@@ -148,6 +148,15 @@ defineExpose({ show, copy })
         <p v-else>
           {{ t('Wissel via de vaste appbalk tussen je geopende apps. Je keuze geldt alleen voor jouw account.') }}
         </p>
+        <a
+          v-if="home.extensionsUrl"
+          class="wp-extensions-link"
+          :href="home.extensionsUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Puzzle :size="17" /> {{ t('Extensies beheren') }} <ExternalLink :size="14" />
+        </a>
       </template>
       <template v-else>
         <label for="wp-name">{{ mode === 'copy' ? t('Alleen voor mensen met toegang') : t('Naam') }}</label>

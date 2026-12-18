@@ -8,6 +8,7 @@ python3 scripts/package_contents.py
 npm run i18n -- check en
 npm run build
 mkdir -p "$app/licenses"
+cp node_modules/@nextcloud/password-confirmation/LICENSES/MIT.txt "$app/licenses/Nextcloud-Password.txt"
 cp node_modules/semver/LICENSE "$app/licenses/semver.txt"
 cp node_modules/ical.js/LICENSE "$app/licenses/ical.js.txt"
 cp node_modules/luxon/LICENSE.md "$app/licenses/Luxon.txt"
@@ -34,7 +35,7 @@ if not version or not (xml.findtext('version') == version == lock['version'] == 
     raise SystemExit('App and package versions must match.')
 for f in app.glob('img/*.svg'):
     ET.parse(f)
-for file in ['appinfo/info.xml', 'js/home.js', 'js/layout.js', 'js/bookings-public.js',
+for file in ['appinfo/info.xml', 'js/extensions.js', 'css/extensions.css', 'templates/extensions.php', 'js/home.js', 'js/layout.js', 'js/bookings-public.js',
              'lib/AppInfo/Application.php', 'lib/Event/RegisterPanelEvent.php', 'translations/en.json']:
     if not (app/file).is_file() or (app/file).stat().st_size == 0:
         raise SystemExit(f'Missing or empty file. {file}')

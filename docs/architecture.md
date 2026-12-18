@@ -8,6 +8,7 @@ Edit the sources for the feature you are changing. The installable Nextcloud app
 | --- | --- |
 | The header, launcher, routes, native app panes or optional panel | [layout.js](../src/layout.js) starts [the shell](../src/shell/workspace.js). Each subsystem owns its event handlers and state. |
 | Which Vue screen opens for a route | [home.js](../src/home.js) mounts [WorkspaceSuite.vue](../src/WorkspaceSuite.vue). It keeps previously opened views mounted and passes their active state. |
+| Extension settings | [The settings entry point](../src/extensions.js) loads [admin components](../src/extensions/) only on the settings page. [ExtensionController](../onespace/lib/Controller/ExtensionController.php) delegates to [the extension services](../onespace/lib/Service/Extensions/). |
 | Recent files, favorites, file actions or uploads | [home/](../src/home/) separates file loading and uploads from the table, recent cards and dialogs. |
 | Booking links and availability | [bookings/](../src/bookings/) contains the list, editor, preview, schedule and booking rules. The public booking page also has a standalone script. |
 | CalDAV tasks and assigned cards | [tasks/](../src/tasks/) separates DAV and iCalendar data, view filters, task actions, access checks and screen lifecycle. |
@@ -35,6 +36,7 @@ Match the PHP namespace and class name to the path under `onespace/lib/`. Regist
 | Edit | Rebuilt output |
 | --- | --- |
 | [Shell styles](../src/shell/styles/) | `onespace/css/apps.css` |
+| [Extension settings](../src/extensions/) and [entry point](../src/extensions.js) | `onespace/css/extensions.css` and `onespace/js/extensions.js` |
 | [Home styles](../src/home/styles/) | `onespace/css/home.css` |
 | [Planner styles](../src/planner/styles/) | `onespace/css/planner.css` |
 | [layout.js](../src/layout.js), [home.js](../src/home.js) and their imports | `onespace/js/layout.js` and `onespace/js/home.js` |

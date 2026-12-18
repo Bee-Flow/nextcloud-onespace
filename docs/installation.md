@@ -46,6 +46,10 @@ For development builds, download the **onespace-nextcloud-35** artifact from a s
 3. In a separate session, check that a user outside the group has no OneSpace navigation or access to the workspace.
 4. Open **Appearance** to choose a personal start page, shared app bar and preloading preferences.
 
+## Optional extensions
+
+On OneSpace 2.7 or later, open **Administration settings → OneSpace → Extensions** to [install Bee Flow from GitHub and select groups](extensions.md#install-bee-flow-from-onespace). OneSpace can run on its own. Each extension is managed separately from the OneSpace package.
+
 ## Upgrade an existing installation
 
 The earlier 0.1.0 shortcut page installed directly from the repository root. The full workspace uses the nested `onespace/` directory. Keep the Git checkout outside the web root, including when upgrading an installation that used `git clone` inside `custom_apps`.
@@ -76,6 +80,7 @@ Follow [Build and test](../README.md#build-and-test) from the repository root. T
 | `npm test` | Task dates, booking rules, workspace navigation, optional panels, keyboard operation and automated accessibility checks in sample layouts. |
 | `npm run test:packages` | Archive contents, rejected symlinks, excluded files and Nextcloud installation in a container without networking. |
 | `npm run test:groups` | Sign-in, group access, anonymous requests, restart and app deactivation. |
+| `npm run test:extensions` | Admin permissions, signed test packages, rollback, access changes and removal in disposable Nextcloud. |
 | `npm run test:planner` | Visits from multiple accounts, permissions, concurrent uploads, migrations and reuse of deleted account and group identifiers on SQLite. |
 
 Chromium is the default browser. Install other engines with `npx playwright install --with-deps firefox webkit`, then run `BROWSER=firefox npm test` or `BROWSER=webkit npm test`. The integration suites use Docker, Bash, curl and OpenSSL. Run them on a local Docker host where loopback ports and bind mounts point to the same machine.

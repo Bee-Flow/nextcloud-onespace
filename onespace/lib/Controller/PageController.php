@@ -16,6 +16,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Config\IUserConfig;
 use OCP\Files\Template\ITemplateManager;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\IURLGenerator;
@@ -29,7 +30,7 @@ final class PageController extends Controller {
     #[NoAdminRequired]
     #[NoCSRFRequired]
     #[FrontpageRoute(verb: 'GET', url: '/')]
-    public function index(IInitialState $state, ITemplateManager $templates, IURLGenerator $urls): TemplateResponse|DataResponse {
+    public function index(IInitialState $state, ITemplateManager $templates, IURLGenerator $urls, IGroupManager $groups): TemplateResponse|DataResponse {
         $user = $this->session->getUser();
         if ($user === null) {
             return new DataResponse([], 401);
@@ -44,6 +45,8 @@ final class PageController extends Controller {
             'hasEmail' => (bool)$user->getEMailAddress(),
             'user' => $user->getUID(),
             'creators' => $types,
+            'extensionsUrl' => $groups->isAdmin($user->getUID())
+                ? $urls->linkToRoute('settings.AdminSettings.index', ['section' => Application::ID]) : null,
             'templates' => trim($templates->getTemplatePath(), '/'),
             'compact' => $this->preferences->getValueBool($user->getUID(), Application::ID, 'compact'),
             'resume' => $this->preferences->getValueBool($user->getUID(), Application::ID, 'resume', true),

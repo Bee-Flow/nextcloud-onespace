@@ -34,7 +34,7 @@ Select a range in a workbook and ask which costs are over budget. Open a Planner
 
 [![The optional Bee Flow panel beside an open budget, showing the selected range on the Studio sheet and an example question](docs/images/bee-flow/excel.png)](docs/bee-flow.md#check-the-budget)
 
-[Explore seven English screenshots and example prompts](docs/bee-flow.md) for Planner, Calendar, Excel, Word and PowerPoint. The examples use fictional data and unsent prompts. Bee Flow requires a separate extension and service. Live Office editing also requires the matching editor plug-in.
+[Explore seven English screenshots and example prompts](docs/bee-flow.md) for Planner, Calendar, Excel, Word and PowerPoint. The examples use fictional data and unsent prompts. Starting with OneSpace 2.7, administrators can [install the optional panel directly from GitHub](docs/extensions.md#install-bee-flow-from-onespace) and choose who can use it. The Bee Flow service and connector are required separately. Live Office editing also requires the matching editor plug-in.
 
 ## Install on Nextcloud 35
 

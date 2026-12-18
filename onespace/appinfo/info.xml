@@ -24,7 +24,7 @@ Set your availability in **Calendar** and share a booking link. Guests can pick 
 Ask Bee Flow to add a checklist to a Planner card or find time for a review while you keep your work in view. You choose what to share and when to approve changes. [See the assistant in action](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/bee-flow.md)
 
 OneSpace runs on **Nextcloud 35** and uses your existing permissions. Mail, Calendar, Talk and Office features depend on the apps installed on your server. Bee Flow requires a separate extension and service.</description>
-  <version>2.6.5</version>
+  <version>2.7.0</version>
   <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>
@@ -50,6 +50,10 @@ OneSpace runs on **Nextcloud 35** and uses your existing permissions. Mail, Cale
   <dependencies>
     <nextcloud min-version="35" max-version="35"/>
   </dependencies>
+  <settings>
+    <admin>OCA\OneSpace\Settings\Extensions</admin>
+    <admin-section>OCA\OneSpace\Settings\Section</admin-section>
+  </settings>
   <navigations>
     <navigation>
       <name>OneSpace</name>
