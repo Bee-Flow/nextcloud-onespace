@@ -128,6 +128,9 @@ try {
     await confirm.press('Enter')
   }
   await button('Manage access').waitFor()
+  await button('Remove extension').waitFor()
+  await root.getByText('Extension installed.', { exact: true }).waitFor()
+  await root.getByText('Check that the selected users have access to the Bee Flow connector through AppAPI.').waitFor()
   await snap(page, 'installed')
   quota('403-limited')
   await button('Check for updates').click()

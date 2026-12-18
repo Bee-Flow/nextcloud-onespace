@@ -26,7 +26,7 @@ For the panel to appear, the user must also have access to OneSpace, AppAPI and 
 | **Check for updates** | Shows the available version. Select **Install update** to replace the files and keep the current access and enabled state. |
 | **Manage access** | Changes the groups that may use the panel. Existing OneSpace and service permissions still apply. |
 | **Disable** | Hides the panel and blocks its document endpoints. Its files stay in place. |
-| **Remove** | Removes the managed panel files and its registration. The service, connector and conversations stay in place. OneSpace remembers the installed version to prevent downgrades. |
+| **Remove extension** | Removes the managed panel files and its registration. The service, connector and conversations stay in place. OneSpace remembers the installed version to prevent downgrades. |
 
 If a server administrator installed the extension manually or changed its files, OneSpace leaves those files alone. You can still disable an active panel. To switch to managed installation, record the allowed groups, back up the existing files, disable the app and move its directory outside the apps path. Reinstall through OneSpace, then verify access with an allowed account and an excluded account.
 

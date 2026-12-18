@@ -29,7 +29,7 @@ const labels = {
   remove: t('Extensie verwijderen'),
 }
 const completed = {
-  install: t('Geïnstalleerd. Vernieuw open OneSpace-tabbladen om de extensie te gebruiken.'),
+  install: t('De extensie is geïnstalleerd.'),
   update: t('Bijgewerkt. De toegangsinstellingen zijn behouden.'),
   access: t('Toegang opgeslagen.'),
   enable: t('De extensie is ingeschakeld.'),
@@ -96,6 +96,12 @@ async function submit() {
     if (!Array.isArray(result)) throw new Error('Invalid response')
     emit('changed', result)
     notice.value = completed[action.value]
+    if (
+      action.value === 'install' &&
+      result.some((item) => item.id === props.item.id && item.dependency === 'listed')
+    ) {
+      notice.value += ' ' + t('Vernieuw open OneSpace-tabbladen om de extensie te gebruiken.')
+    }
     action.value = ''
     await nextTick()
     heading.value?.focus({ preventScroll: true })
@@ -163,7 +169,9 @@ async function submit() {
         {{
           item.dependency === 'app_api'
             ? t('Activeer AppAPI om de assistent te gebruiken.')
-            : t('{service} is voor jouw account nog niet zichtbaar in AppAPI.', { service: item.service })
+            : t('Controleer of de gekozen gebruikers via AppAPI toegang hebben tot de {service}-connector.', {
+                service: item.service,
+              })
         }}
         <a :href="generateUrl('/settings/apps')" target="_blank" rel="noopener noreferrer"
           >{{ t('Apps beheren') }} <ArrowUpRight :size="14"
@@ -187,7 +195,7 @@ async function submit() {
             {{ t('Uitschakelen') }}
           </button>
           <button v-if="item.managed" type="button" class="osx-link" :disabled="busy" @click="open('remove')">
-            {{ t('Verwijderen') }}
+            {{ labels.remove }}
           </button>
         </template>
       </div>

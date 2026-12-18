@@ -1192,7 +1192,8 @@
     "Gebruik {service} naast je werk in OneSpace. Je kiest per gesprek wat je deelt.": "Use {service} alongside your work in OneSpace. You choose what to share in each conversation.",
     "Geen groepen gevonden": "No groups found",
     "Geselecteerde groepen": "Selected groups",
-    "Geïnstalleerd. Vernieuw open OneSpace-tabbladen om de extensie te gebruiken.": "Installed. Reload open OneSpace tabs to use the extension.",
+    "De extensie is geïnstalleerd.": "Extension installed.",
+    "Vernieuw open OneSpace-tabbladen om de extensie te gebruiken.": "Reload open OneSpace tabs to use the extension.",
     "Groep {name} verwijderen": "Remove group {name}",
     "Groepen laden mislukt. Probeer opnieuw te zoeken.": "Could not load groups. Try searching again.",
     "Groepen laden…": "Loading groups…",
@@ -1219,6 +1220,6 @@
     "Versie {version}": "Version {version}",
     "Voeg functies toe aan OneSpace en kies wie ze mag gebruiken.": "Add features to OneSpace and choose who can use them.",
     "Wie mag deze extensie gebruiken?": "Who can use this extension?",
-    "{service} is voor jouw account nog niet zichtbaar in AppAPI.": "Your account cannot see {service} in AppAPI yet."
+    "Controleer of de gekozen gebruikers via AppAPI toegang hebben tot de {service}-connector.": "Check that the selected users have access to the {service} connector through AppAPI."
   }
 }
