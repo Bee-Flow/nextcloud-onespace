@@ -16,6 +16,10 @@ final class FixtureClient {
         }
         file_put_contents('/tmp/fixture-requests', $url . "\n", FILE_APPEND);
         if ($url === 'https://api.github.com/repos/Bee-Flow/Bee-Flow/git/matching-refs/tags/onespace-extension-v') {
+            if (is_file('/tmp/fixture-status')) {
+                $status = trim(file_get_contents('/tmp/fixture-status'));
+                return $this->response('', '', (int)$status, $status === '403-limited');
+            }
             $refs = ['v999.0.0', 'onespace-extension-v2.0.0-rc', 'onespace-extension-v1.1.1',
                 'onespace-extension-v' . trim(file_get_contents('/tmp/fixture-version'))];
             return $this->response(json_encode(array_map(fn ($ref) => ['ref' => 'refs/tags/' . $ref], $refs)));
@@ -30,9 +34,11 @@ final class FixtureClient {
         throw new \LogicException('Unexpected URL');
     }
 
-    private function response(string $data, string $redirect = ''): object {
-        return new class($data, $redirect) {
-            public function __construct(private string $data, private string $redirect) {}
+    private function response(string $data, string $redirect = '', int $status = 200, bool $limited = false): object {
+        return new class($data, $redirect, $status, $limited) {
+            public function __construct(
+                private string $data, private string $redirect, private int $status, private bool $limited,
+            ) {}
             public function getBody() {
                 $stream = fopen('php://temp', 'w+');
                 fwrite($stream, $this->data);
@@ -40,10 +46,15 @@ final class FixtureClient {
                 return $stream;
             }
             public function getStatusCode(): int {
-                return $this->redirect ? 302 : 200;
+                return $this->redirect ? 302 : $this->status;
             }
             public function getHeader(string $name): string {
-                return $name === 'Location' ? $this->redirect : (string)strlen($this->data);
+                return match ($name) {
+                    'Location' => $this->redirect,
+                    'Content-Length' => (string)strlen($this->data),
+                    'X-RateLimit-Remaining' => $this->limited ? '0' : '',
+                    default => '',
+                };
             }
         };
     }

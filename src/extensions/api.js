@@ -10,7 +10,7 @@ const base = generateUrl('/apps/onespace/extensions')
 const url = (item) => base + '/' + encodeURIComponent(item.id)
 export const listExtensions = async () => (await axios.get(base)).data
 export const findGroups = async (search) => (await axios.get(base + '/groups', { params: { search } })).data
-export const checkRelease = async (item) => (await axios.post(url(item) + '/check')).data.version
+export const checkRelease = async (item) => (await axios.post(url(item) + '/check')).data
 
 export async function changeExtension(item, action, settings) {
   return withStrictPasswordConfirmation(async (client) => {
@@ -26,6 +26,7 @@ export function failure(error) {
     admin: t('Alleen beheerders kunnen extensies beheren.'),
     groups: t('Kies minstens één bestaande groep.'),
     source: t('De download van GitHub is niet gelukt. Controleer de verbinding en probeer het opnieuw.'),
+    rate_limit: t('GitHub beperkt tijdelijk het aantal verzoeken. Probeer het later opnieuw.'),
     offline: t('Deze server staat geen downloads van extensies toe.'),
     signature: t('De handtekening van het pakket is ongeldig. De installatie is gestopt.'),
     package: t('De inhoud van het pakket klopt niet. De installatie is gestopt.'),

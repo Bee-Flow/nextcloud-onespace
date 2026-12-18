@@ -34,6 +34,8 @@ If a server administrator installed the extension manually or changed its files,
 
 Use Nextcloud 35 with PHP Zip and Sodium, a writable Nextcloud apps directory and HTTPS access to `api.github.com`, `github.com`, `release-assets.githubusercontent.com` and `objects.githubusercontent.com`. Opening or refreshing the settings checks local state only. The server contacts GitHub when the administrator requests a version or downloads an install or update. No GitHub token is required.
 
+If GitHub temporarily limits version checks, a new installation can use the version listed in the OneSpace catalogue. The installer shows a notice and verifies the same signature before installing. Existing installations must wait for a fresh update check. OneSpace never offers a version older than one it previously installed.
+
 To block downloads, set `'onespace.extensions.enabled' => false,` in Nextcloud's `config/config.php`. OneSpace also respects `'has_internet_connection' => false`. Use the same settings page to disable or remove an existing managed extension while downloads are off. For read-only deployments or instances with separate app directories on multiple nodes, distribute the extension as part of your server deployment.
 
 ### Package verification

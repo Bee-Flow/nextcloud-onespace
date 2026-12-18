@@ -68,6 +68,9 @@ final class ReleaseFeed {
             $body = $response->getBody();
             try {
                 $status = $response->getStatusCode();
+                if ($status === 429 || ($status === 403 && $response->getHeader('X-RateLimit-Remaining') === '0')) {
+                    throw new ExtensionError('rate_limit', 429);
+                }
                 if ($asset && in_array($status, [301, 302, 303, 307, 308], true)) {
                     $next = $response->getHeader('Location');
                     $parts = parse_url($next);

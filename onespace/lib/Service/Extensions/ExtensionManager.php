@@ -45,8 +45,20 @@ final class ExtensionManager {
 
     public function check(string $id): array {
         $this->requireDownloads();
-        $version = $this->feed->latest($id);
-        if ($version !== null && version_compare($version, $this->record($id)['version'] ?? '0', '<')) {
+        $catalogue = Catalog::lookup($id);
+        $floor = $this->record($id)['version'] ?? '0';
+        try {
+            $version = $this->feed->latest($id);
+        } catch (ExtensionError $error) {
+            // Shared networks can exhaust GitHub's anonymous API quota. The reviewed
+            // catalogue release still downloads via GitHub's separate asset host.
+            if ($error->getMessage() !== 'rate_limit' || $this->status($id)['version'] !== null
+                || version_compare($catalogue['minimum'], $floor, '<')) {
+                throw $error;
+            }
+            return ['version' => $catalogue['minimum'], 'limited' => true];
+        }
+        if ($version !== null && version_compare($version, $floor, '<')) {
             throw new ExtensionError('version', 409);
         }
         return ['version' => $version];

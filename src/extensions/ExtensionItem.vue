@@ -11,6 +11,7 @@ const action = ref('')
 const error = ref('')
 const notice = ref('')
 const version = ref('')
+const limited = ref(false)
 const updating = ref(false)
 const checking = ref(false)
 const audience = ref('groups')
@@ -50,6 +51,7 @@ async function open(mode) {
   error.value = ''
   notice.value = ''
   version.value = ''
+  limited.value = false
   action.value = mode
   const item = props.item
   groups.value = [...(item.enabled ? item.groups : item.previousGroups.length ? item.previousGroups : item.suggested)]
@@ -58,7 +60,8 @@ async function open(mode) {
     checking.value = true
     emit('busy', true)
     try {
-      const latest = await checkRelease(item)
+      const { version: latest, limited: quotaReached } = await checkRelease(item)
+      limited.value = Boolean(quotaReached)
       if (!latest || latest === item.version) {
         notice.value = latest ? t('Je gebruikt de nieuwste versie.') : t('Er is nog geen stabiele versie gepubliceerd.')
         action.value = ''
@@ -194,6 +197,13 @@ async function submit() {
       <fieldset :disabled="busy">
         <template v-if="release">
           <p class="osx-verification"><ShieldCheck :size="19" />{{ t('Versie {version}', { version }) }}</p>
+          <p v-if="limited" class="osx-hint" role="status">
+            {{
+              t(
+                'GitHub beperkt tijdelijk de versiecontrole. Je kunt deze versie uit de OneSpace-catalogus nu installeren en later op updates controleren.',
+              )
+            }}
+          </p>
           <p>
             {{
               t(

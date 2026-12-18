@@ -1161,6 +1161,8 @@
     "Alleen beheerders kunnen extensies beheren.": "Only administrators can manage extensions.",
     "Apps beheren": "Manage apps",
     "Beschikbare versies op GitHub ophalen…": "Checking GitHub for releases…",
+    "GitHub beperkt tijdelijk het aantal verzoeken. Probeer het later opnieuw.": "GitHub is temporarily limiting requests. Please try again later.",
+    "GitHub beperkt tijdelijk de versiecontrole. Je kunt deze versie uit de OneSpace-catalogus nu installeren en later op updates controleren.": "GitHub is temporarily limiting version checks. You can install this version from the OneSpace catalogue now and check for updates later.",
     "Bijgewerkt. De toegangsinstellingen zijn behouden.": "Updated. Access settings have been preserved.",
     "Controleer de herstelmap in het Nextcloud-logboek voordat je verdergaat.": "Check the recovery directory listed in the Nextcloud log before continuing.",
     "De actie is niet bevestigd. Vernieuw de status en controleer het Nextcloud-logboek.": "We could not confirm the change. Refresh the status and check the Nextcloud log.",
