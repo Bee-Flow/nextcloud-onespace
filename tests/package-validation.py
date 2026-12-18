@@ -39,6 +39,10 @@ class PackageTests(unittest.TestCase):
         for field in ('summary', 'description'):
             self.assertEqual([item.get('lang') for item in info.findall(field)], ['en'])
             self.assertTrue(info.findtext(field, '').strip())
+        for guide in ('screenshots.md', 'bee-flow.md'):
+            url = f'https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/{guide}'
+            self.assertIn(f']({url})', info.findtext('description'))
+            self.assertTrue((ROOT / 'docs' / guide).is_file())
         shots = [element.text for element in info.findall('screenshot')]
         self.assertTrue(1 <= len(shots) <= 10)
         self.assertEqual(len(shots), len(set(shots)))
