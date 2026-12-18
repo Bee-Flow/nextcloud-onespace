@@ -2,7 +2,9 @@
 
 # Installing OneSpace on Nextcloud 35
 
-OneSpace is an unsigned app for manual installation. [Download the prebuilt app and checksum](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest) from the release assets. No source build is needed. Use a test instance first. The technical app ID and the directory inside your Nextcloud apps path are both `onespace`.
+When OneSpace is available in your server's **Apps** menu, install it there. Nextcloud verifies the downloaded archive against its App Store signature. The technical app ID and the directory inside your Nextcloud apps path are both `onespace`.
+
+For manual installation, [download the prebuilt app and its matching checksum](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest). No source build is needed. The reproducible `onespace.tar.gz` build has no embedded signature. When a release also includes `onespace-signed.tar.gz`, it adds a file integrity manifest to the same app. Substitute that filename throughout the commands below and run `php occ integrity:check-app onespace` after installation. Use a test instance first.
 
 | Repository path | Contents |
 | --- | --- |
@@ -23,7 +25,7 @@ sudo -u www-data php "$nc/occ" group:info "$group"
 test -d "$nc/custom_apps"
 test ! -e "$nc/custom_apps/onespace"
 test ! -L "$nc/custom_apps/onespace"
-release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.2
+release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2.6.3
 curl -fSLO "$release/onespace.tar.gz"
 curl -fSLO "$release/onespace.tar.gz.sha256"
 sha256sum --check onespace.tar.gz.sha256

@@ -1,4 +1,4 @@
-# OneSpace 2.6.2 for Nextcloud 35
+# OneSpace 2.6.3 for Nextcloud 35
 
 Open **OneSpace** from the app menu. The workspace follows your account's access to apps and files. Use **All apps** to pin shortcuts and **Appearance** to choose your start page and navigation settings.
 
@@ -9,7 +9,7 @@ Open **OneSpace** from the app menu. The workspace follows your account's access
 
 ## Administration
 
-This unsigned build belongs in `custom_apps/onespace`. Test it with a group before enabling it more widely. Read the [installation and upgrade guide](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/installation.md) before upgrading. Replace the entire app directory so old routes and scripts cannot remain active. Only one app should manage the workspace navigation for each account.
+For manual installation, place the app in `custom_apps/onespace`. Test it with a group before enabling it more widely. Read the [installation and upgrade guide](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/installation.md) before upgrading. Replace the entire app directory so old routes and scripts cannot remain active. Only one app should manage the workspace navigation for each account.
 
 Planner uses three tables with the configured Nextcloud prefix, `onespace_boards`, `onespace_access` and `onespace_retired`. Attachments live in app data. Back up the database, configuration, app code and data directory together. A board export omits the attachment contents. Check permissions manually if accounts or groups were removed outside Nextcloud or while OneSpace was disabled.
 

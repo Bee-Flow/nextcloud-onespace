@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Check the install archive without extracting untrusted entries."""
 import hashlib
+import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'onespace'
@@ -15,6 +19,36 @@ from pakketcontrole import validate
 
 
 class PackageTests(unittest.TestCase):
+    def test_repack_rejects_an_existing_signature(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'scripts').mkdir()
+            script = shutil.copy(ROOT / 'scripts/archive.sh', root / 'scripts')
+            shutil.copytree(APP, root / 'onespace')
+            (root / 'onespace/appinfo/signature.json').write_text('{}')
+            result = subprocess.run(['bash', script], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Sign a clean copy', result.stderr)
+            self.assertFalse((root / ARCHIVE.name).exists())
+
+    def test_store_listing(self):
+        info = ET.parse(APP / 'appinfo/info.xml')
+        metadata = json.loads((ROOT / 'package.json').read_text())
+        self.assertEqual(info.findtext('licence'), metadata['license'])
+        for field in ('summary', 'description'):
+            for language in ('en', 'nl'):
+                self.assertTrue(info.findtext(f"{field}[@lang='{language}']", '').strip())
+        shots = [element.text for element in info.findall('screenshot')]
+        self.assertTrue(1 <= len(shots) <= 10)
+        self.assertEqual(len(shots), len(set(shots)))
+        for url in shots:
+            with self.subTest(screenshot=url):
+                self.assertRegex(url, r'^https://raw\.githubusercontent\.com/Bee-Flow/'
+                                      r'nextcloud-onespace/[0-9a-f]{40}/docs/screenshots/[a-z0-9-]+\.png$')
+                image = ROOT / 'docs/screenshots' / Path(url).name
+                self.assertLessEqual(image.stat().st_size, 2 * 1024 * 1024)
+                self.assertTrue(image.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+
     def test_archive_contains_only_the_installable_app(self):
         validate(APP)
         checksum = (ROOT / 'onespace.tar.gz.sha256').read_text().split()

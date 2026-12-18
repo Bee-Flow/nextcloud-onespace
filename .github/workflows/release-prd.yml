@@ -81,7 +81,7 @@ jobs:
           [Download OneSpace]($base/releases/download/$tag/onespace.tar.gz) · [SHA-256]($base/releases/download/$tag/onespace.tar.gz.sha256) · [Installation and upgrades]($base/blob/$tag/docs/installation.md)
 
           Use **onespace.tar.gz** under Assets. It contains compiled files and needs no source build.
-          This is an unsigned app for manual installation. Start with a test group on a supported Nextcloud version.
+          This reproducible archive has no embedded signature. See the installation guide for signed packages. Start with a test group on a supported Nextcloud version.
           Download both files, run \`sha256sum --check onespace.tar.gz.sha256\`, then follow the installation guide.
 
           [Tested build]($base/actions/runs/$BUILD_ID) · SHA-256 \`$CHECKSUM\`
