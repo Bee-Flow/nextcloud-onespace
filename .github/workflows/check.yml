@@ -31,7 +31,10 @@ jobs:
       - name: Scan for secrets and lint workflows
         run: bash scripts/check-ci.sh
       - name: Test release safeguards
-        run: python3 tests/release.py
+        run: |
+          python3 tests/release.py
+          python3 tests/appstore.py
+          bash -n scripts/appstore-sign.sh
       - name: Check PHP and app metadata
         run: |
           find onespace -name '*.php' -print0 | xargs -0 -n1 php -l
