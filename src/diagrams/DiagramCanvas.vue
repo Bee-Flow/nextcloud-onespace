@@ -1,11 +1,11 @@
 <script setup>
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
 import { t } from '../shared/i18n.js'
 import { glyphs } from './icons.js'
 import { canHaveIcon, symbols } from './catalog.js'
 import DiagramScene from './DiagramScene.vue'
 import { center, handles, handlePoint } from './geometry.js'
-import { dragType, drop, useGestures } from './gestures.js'
+import { choose, dragType, drop, nextObject, resizeTarget, useGestures } from './gestures.js'
 import { pageRoutes } from './routing.js'
 import { useViewport } from './viewport.js'
 
@@ -27,6 +27,25 @@ const {
   wheel,
 } = useViewport(editor, svg, viewport)
 const { scene, area, guides, line, panning, start, progress, end, cancel, pending } = useGestures(editor, svg, viewport)
+const candidate = shallowRef(null)
+watch([() => editor.tool, () => editor.selection, () => editor.editable, pending], () => {
+  candidate.value = null
+  if (!editor.editable && editor.tool === 'connect') editor.tool = 'select'
+})
+function browse(direction) {
+  if (pending.value) return
+  const item = nextObject(editor, direction, candidate.value)
+  if (!item) return
+  if (editor.tool === 'connect') candidate.value = item
+  else editor.select([item.id])
+  svg.value
+    .querySelector('[data-item="' + CSS.escape(item.id) + '"]')
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+function confirmShape() {
+  if (!candidate.value) browse(1)
+  else choose(editor, candidate.value.id)
+}
 const busy = computed(() => Boolean(editing.value || pending.value))
 const marked = computed(() => {
   const chosen = new Set(editor.selection)
@@ -34,6 +53,15 @@ const marked = computed(() => {
 })
 const single = computed(() => editor.editable && editor.single?.type && marked.value[0])
 const scale = computed(() => Math.min(3, 1 / zoom.value))
+const origin = computed(() => {
+  const shape = single.value
+  const right = shape.x + shape.w
+  const left = (scene.value.width - right) * zoom.value < 40 && shape.x * zoom.value >= 40
+  const x = left ? shape.x - 27 / zoom.value : right + 27 / zoom.value
+  return (
+    'translate(' + x + ' ' + center(shape).y + ') scale(' + (left ? -1 : 1) / zoom.value + ' ' + 1 / zoom.value + ')'
+  )
+})
 const bend = computed(() => {
   if (!editor.editable || editor.tool !== 'select' || !editor.single || editor.single.type) return null
   const link = scene.value.connectors.find((item) => item.id === editor.single.id)
@@ -89,7 +117,21 @@ watch(
     if (!editor.editable || editing.value?.id !== editor.single?.id) editing.value = null
   },
 )
-defineExpose({ busy, center: viewportCenter, zoom, fitted, fit, zoomBy, zoomSelection, focus, edit, cancel })
+defineExpose({
+  busy,
+  center: viewportCenter,
+  zoom,
+  fitted,
+  fit,
+  zoomBy,
+  zoomSelection,
+  focus,
+  edit,
+  cancel,
+  candidate,
+  browse,
+  confirmShape,
+})
 </script>
 <template>
   <div
@@ -130,6 +172,21 @@ defineExpose({ busy, center: viewportCenter, zoom, fitted, fit, zoomBy, zoomSele
           </defs>
           <rect v-if="editor.grid && zoom > 0.28" width="100%" height="100%" :fill="'url(#' + id + '-dots)'" />
           <DiagramScene :page="scene" :selection="editor.selection" interactive />
+          <rect
+            v-if="candidate"
+            :data-candidate="candidate.id"
+            :x="candidate.x - 4 / zoom"
+            :y="candidate.y - 4 / zoom"
+            :width="candidate.w + 8 / zoom"
+            :height="candidate.h + 8 / zoom"
+            :rx="5 / zoom"
+            pointer-events="none"
+            fill="none"
+            stroke="#7534b9"
+            stroke-width="2.5"
+            stroke-dasharray="6 3"
+            vector-effect="non-scaling-stroke"
+          />
           <g v-for="item in marked" :key="item.id" pointer-events="none">
             <rect
               :x="item.x - 2"
@@ -142,28 +199,29 @@ defineExpose({ busy, center: viewportCenter, zoom, fitted, fit, zoomBy, zoomSele
             />
           </g>
           <g v-if="single && editor.tool === 'select'">
-            <rect
+            <g
               v-for="dir in handles"
               :key="dir"
               :data-handle="dir"
               :style="{ cursor: dir + '-resize' }"
-              :x="handlePoint(single, dir).x - 5 * scale"
-              :y="handlePoint(single, dir).y - 5 * scale"
-              :width="10 * scale"
-              :height="10 * scale"
-              :rx="2 * scale"
-              fill="#fff"
-              stroke="#1468d7"
-              :stroke-width="1.5 * scale"
-            />
-            <g
-              :transform="
-                'translate(' + (single.x + single.w + 23 * scale) + ' ' + center(single).y + ') scale(' + scale + ')'
-              "
-              :data-origin="single.id"
-              style="cursor: crosshair"
+              :transform="'translate(' + handlePoint(single, dir).x + ' ' + handlePoint(single, dir).y + ')'"
             >
+              <rect v-bind="resizeTarget(single, dir, zoom)" fill="transparent" />
+              <rect
+                :x="-5 * scale"
+                :y="-5 * scale"
+                :width="10 * scale"
+                :height="10 * scale"
+                :rx="2 * scale"
+                fill="#fff"
+                stroke="#1468d7"
+                :stroke-width="1.5 * scale"
+                pointer-events="none"
+              />
+            </g>
+            <g :transform="origin" :data-origin="single.id" style="cursor: crosshair">
               <title>{{ t('Sleep naar een andere vorm om te verbinden') }}</title>
+              <circle r="13" fill="transparent" />
               <circle r="10" fill="#145fc3" />
               <path d="M-5 0H5 M1 -4L5 0L1 4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" />
             </g>
@@ -229,9 +287,21 @@ defineExpose({ busy, center: viewportCenter, zoom, fitted, fit, zoomBy, zoomSele
           @keydown.enter="enter"
           @keydown.esc.stop.prevent="finish(true)"
         />
-        <span :id="id + '-hint'" class="od-sr">{{
-          t('Gebruik [ en ] om objecten te kiezen, Enter om tekst te bewerken en de pijltjestoetsen om te verplaatsen.')
-        }}</span>
+        <span :id="id + '-hint'" class="od-sr">
+          <template v-if="editor.editable">
+            {{
+              t(
+                'Gebruik [ en ] om objecten te kiezen, Enter om tekst te bewerken en de pijltjestoetsen om te verplaatsen.',
+              )
+            }}
+            {{
+              t(
+                'Druk op C om te verbinden. Kies een vorm met de pijltjestoetsen, bevestig met Enter of annuleer met Escape.',
+              )
+            }}
+          </template>
+          <template v-else>{{ t('Gebruik [ en ] om objecten te kiezen.') }}</template>
+        </span>
       </div>
     </div>
   </div>

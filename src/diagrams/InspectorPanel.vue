@@ -5,6 +5,7 @@ import { t } from '../shared/i18n.js'
 import { symbols } from './catalog.js'
 import { glyphs } from './icons.js'
 import { hierarchy, isContainer } from './containers.js'
+import { connectionName } from './connectorLabels.js'
 import { choose } from './gestures.js'
 import PageSettings from './PageSettings.vue'
 import ItemSettings from './ItemSettings.vue'
@@ -36,10 +37,8 @@ const list = computed(() => {
     for (const child of children.get(item.id) || []) addShape(child, depth + 1)
   }
   for (const root of roots) addShape(root)
-  for (const item of connectors) {
-    const link = label(byId.get(item.from)) + ' → ' + label(byId.get(item.to))
-    add(item, 'connector', item.label ? item.label + ' · ' + link : link)
-  }
+  const endpoint = (id) => label(byId.get(id))
+  for (const item of connectors) add(item, 'connector', connectionName(item, endpoint))
   return rows
 })
 function pick(item, event) {

@@ -48,7 +48,8 @@ const view = useViewport()
 const { stage, screen, camera, wheel, grid } = view
 const board = useBoard(props, emit, view)
 const { items, selected, draft, panel, tool, ready, message, safely } = board
-const { viewport, follow } = useFacilitation(props, emit, board, view)
+view.trackPanels(board)
+const { viewport, follow, unfollow } = useFacilitation(props, emit, board, view)
 const discussion = useDiscussion(props, board, view)
 const { openCount, canWrite, hasDrafts } = discussion
 watch(
@@ -57,7 +58,7 @@ watch(
 )
 const show = useFrames(board, view)
 const { active: presenting } = show
-const gestures = useGestures(props, emit, board, view, discussion)
+const gestures = useGestures(props, emit, board, view, discussion, unfollow)
 const { transform, target, scene, box, cursor, space, moving, marquee } = gestures
 const actions = boardActions(props, board, view)
 watch(
@@ -67,7 +68,8 @@ watch(
   },
 )
 const keydown = makeKeyboard(props, board, view, gestures, actions, discussion)
-const external = boardCommands(props, board, view)
+const { cutting } = actions
+const external = boardCommands(props, board, view, cutting)
 const handles = computed(() => {
   if (
     !box.value ||
@@ -85,6 +87,15 @@ const handles = computed(() => {
     ['se', x + w, y + h],
   ]
 })
+const selectionLabel = computed(() => {
+  if (selected.value.length !== 1)
+    return selected.value.length ? t('Geselecteerd: {count}', { count: selected.value.length }) : ''
+  const [item] = selected.value
+  const label = item.text?.trim().slice(0, 100)
+  const number = board.sorted.value.findIndex(({ id }) => id === item.id) + 1
+  const name = [tools[item.type].label, label, number + ' / ' + board.sorted.value.length].filter(Boolean).join(' · ')
+  return t('{name} geselecteerd', { name })
+})
 const region = ({ x, y, w, h }) => ({ x, y, width: w, height: h })
 const online = computed(() =>
   props.peers.filter((peer) => Number.isFinite(peer.x) && Number.isFinite(peer.y)).slice(0, 100),
@@ -95,6 +106,10 @@ const cursorStyle = (peer) => {
     transform: 'translate(' + x + 'px,' + y + 'px)',
     '--wb-peer': validColor(peer.color) ? peer.color : '#175ab8',
   }
+}
+function cancelMove() {
+  actions.cancelCut()
+  stage.value.focus({ preventScroll: true })
 }
 function task(event, id) {
   if (!event?.isTrusted || event.type !== 'click' || !(event.currentTarget instanceof HTMLButtonElement)) return
@@ -131,8 +146,10 @@ defineExpose({
       tabindex="0"
       role="application"
       :aria-label="t('Tekenbord')"
+      :aria-description="t('Gebruik [ en ] om objecten te kiezen.')"
       :style="{ ...grid, cursor }"
       @pointerdown="gestures.down"
+      @pointerdown.capture="panel && view.keepPosition()"
       @pointermove="gestures.move"
       @pointerup="gestures.up"
       @pointercancel="gestures.cancel"
@@ -150,7 +167,9 @@ defineExpose({
             :key="item.id"
             :item="item"
             :editing="draft?.base.id === item.id"
+            :voted="!!actor && Object.hasOwn(item.votes, actor)"
             :data-item="item.id"
+            :class="{ 'wb-cut': cutting?.has(item.id) }"
             :aria-label="item.text || tools[item.type].label"
             role="img"
           />
@@ -160,10 +179,11 @@ defineExpose({
             :data-link="selected[0].id"
             class="wb-anchor"
             :transform="
-              'translate(' + [box.x + box.w + 21 / camera.zoom, box.y + box.h / 2] + ') scale(' + 1 / camera.zoom + ')'
+              'translate(' + [box.x + box.w + 30 / camera.zoom, box.y + box.h / 2] + ') scale(' + 1 / camera.zoom + ')'
             "
           >
             <title>{{ t('Sleep om te verbinden of klik om een object toe te voegen.') }}</title>
+            <circle r="16" class="wb-touch" />
             <circle r="10.5" />
             <path d="M-5 0H5M0 -5V5" stroke="white" stroke-width="1.8" stroke-linecap="round" />
           </g>
@@ -175,7 +195,12 @@ defineExpose({
             :data-corner="corner"
             :style="{ cursor: corner + '-resize' }"
           >
-            <circle :cx="x" :cy="y" :r="10 / camera.zoom" fill="transparent" />
+            <circle
+              :cx="x + (corner.endsWith('w') ? -4 : 4) / camera.zoom"
+              :cy="y + (corner.startsWith('n') ? -4 : 4) / camera.zoom"
+              :r="15 / camera.zoom"
+              fill="transparent"
+            />
             <circle :cx="x" :cy="y" :r="4.3 / camera.zoom" class="wb-handle" vector-effect="non-scaling-stroke" />
           </g>
         </g>
@@ -249,11 +274,14 @@ defineExpose({
           @run="actions.run"
         />
         <BoardDraft v-if="draft" :board="board" :view="view" :read-only="readOnly" />
-        <p v-if="selected.length" class="wb-sr" aria-live="polite">
-          {{ t('Geselecteerd: {count}', { count: selected.length }) }}
-        </p>
+        <p class="wb-sr" aria-live="polite" aria-atomic="true">{{ selectionLabel }}</p>
       </template>
       <p v-if="message" class="wb-toast" role="status">{{ message }}</p>
+      <div v-else-if="cutting && !presenting && !draft && !panel" class="wb-toast wb-cut-actions">
+        <span role="status">{{ t('Plak om te verplaatsen') }}</span>
+        <button type="button" @click="safely(actions.moveHere)">{{ t('Hier plaatsen') }}</button>
+        <button type="button" @click="cancelMove">{{ t('Annuleren') }}</button>
+      </div>
     </template>
   </section>
 </template>

@@ -56,6 +56,54 @@ export async function imports({ mount, state, item, xml }) {
     <mxCell id="edge" edge="1" source="check" target="text" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;"/>
     <mxCell id="hidden" vertex="1" visible="0" value="Hidden"/>
   </root></mxGraphModel>`
+  // The label offset must not move an edge's waypoint, even in a nested group.
+  const nested = graph.replace(
+    '<mxCell id="edge" edge="1" source="check" target="text" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;"/>',
+    `<mxCell id="sub" parent="group" vertex="1" style="group"><mxGeometry x="15" y="12"/></mxCell>
+    <mxCell id="edge" parent="sub" edge="1" source="check" target="text" style="edgeStyle=orthogonalEdgeStyle;">
+      <mxGeometry relative="1" x="0.8" y="27"><Array as="points"><mxPoint x="150" y="-62"/></Array></mxGeometry>
+    </mxCell>`,
+  )
+  assert.deepEqual(await mount(nested, 'grouped.drawio'), ['converted', 'ready'])
+  for (let pass = 0; pass < 2; pass++) {
+    const link = await item('edge')
+    assert.deepEqual([link.bendX, link.bendY], [195, 0])
+    assert.equal((await item('check')).y, 58)
+    if (!pass) assert.deepEqual(await mount(await xml()), ['ready'])
+  }
+  // Child labels carry offsets along the edge, including negative values.
+  // Preserve the original value first and merge visible captions in file order.
+  const labeled = nested
+    .replace(
+      '<mxCell id="edge" parent="sub"',
+      `<mxCell id="protocol" parent="edge" vertex="1" value="TLS &amp;amp; HTTPS" style="edgeLabel;html=1;">
+      <mxGeometry relative="1" x="-0.4" y="-180"/>
+    </mxCell>
+    <mxCell id="edge" value="Gateway" parent="sub"`,
+    )
+    .replace(
+      '</root>',
+      `<mxCell id="port" parent="edge" vertex="1" value="443" style="edgeLabel;">
+      <mxGeometry relative="1" x="0.5" y="46"/>
+    </mxCell>
+    <mxCell id="unused" parent="edge" vertex="1" value="Hidden" style="edgeLabel;" visible="0"/>
+  </root>`,
+    )
+  for (const [source, expected] of [
+    [labeled, 'Gateway\nTLS & HTTPS\n443'],
+    [labeled.replace('value="Gateway"', ''), 'TLS & HTTPS\n443'],
+  ]) {
+    assert.deepEqual(await mount(source, 'labels.drawio'), ['converted', 'ready'])
+    for (let pass = 0; pass < 2; pass++) {
+      const { shapeCount, connectorCount } = await state()
+      assert.deepEqual([shapeCount, connectorCount], [2, 1])
+      const link = await item('edge')
+      assert.equal(link.label, expected)
+      assert.deepEqual([link.bendX, link.bendY], [195, 0])
+      assert.equal((await item('check')).y, 58)
+      if (!pass) assert.deepEqual(await mount(await xml()), ['ready'])
+    }
+  }
   const reused = graph.replaceAll('check', 'item1')
   assert.deepEqual(await mount(reused), ['converted', 'ready'])
   const rewritten = await xml()

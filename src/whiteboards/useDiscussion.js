@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { t } from '../shared/i18n.js'
 import { check, createItem, safeId } from './model.js'
+
+import { midpoint, revealPin } from './workspace.js'
 
 export function discussionThreads(items) {
   const comments = items.filter((item) => item.type === 'comment').sort((a, b) => a.at - b.at)
@@ -54,12 +56,11 @@ export function useDiscussion(props, board, view) {
     board.panel.value = 'comments'
     if (item) resolved.value = item.resolved
     if (jump && point.value) {
-      const room = view.size.width > 600 ? 320 : 0
-      view.place(
-        point.value,
-        { x: (view.size.width - room) / 2, y: view.size.height / 2 },
-        Math.max(view.camera.zoom, 0.65),
-      )
+      nextTick(() => {
+        if (point.value && current.value === id) {
+          view.place(point.value, midpoint(view.workspace()), Math.max(view.camera.zoom, 0.65))
+        }
+      })
     }
   }
   function back() {
@@ -104,6 +105,13 @@ export function useDiscussion(props, board, view) {
     (value) => {
       if (value !== 'comments') back()
     },
+  )
+  watch(
+    [point, () => view.workspace()],
+    () => {
+      if (point.value && board.panel.value === 'comments') revealPin(point.value, view)
+    },
+    { flush: 'post' },
   )
   watch([pending, board.panel], () => {
     board.commenting.value = board.panel.value === 'comments' && pending.value

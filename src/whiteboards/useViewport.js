@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { computed, onMounted, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { bounds, centerOf, clamp, coordinate } from './geometry.js'
+
+import { midpoint, useDock, workspace as areaFor } from './workspace.js'
 
 export function useViewport() {
   const stage = ref(null)
   const size = reactive({ width: 0, height: 0 })
+  const { dock, track } = useDock(stage, size)
+  const workspace = (mode = 'artwork') => areaFor(size, dock.value, mode)
   const camera = reactive({ x: 0, y: 0, zoom: 1 })
   const middle = () => ({ x: size.width / 2, y: size.height / 2 })
   const local = (event) => {
@@ -56,6 +60,10 @@ export function useViewport() {
     zoom(camera.zoom * Math.exp(clamp(change, -0.75, 0.75)), local(event))
   }
   let pending = null
+  let fitted
+  const keepPosition = () => {
+    fitted = null
+  }
   function fit(items, maxZoom = 1, mode = 'artwork') {
     if (!size.width || !size.height) {
       pending = () => fit(items, maxZoom, mode)
@@ -63,20 +71,31 @@ export function useViewport() {
     }
     pending = null
     if (!items.length) {
+      keepPosition()
       place({ x: 0, y: 0 }, middle(), 1)
       return
     }
     const box = bounds(items, 14)
-    // On compact screens the zoom controls sit above the horizontal tool rail.
-    const bottomRail = mode !== 'presentation' && (size.width <= 760 || size.height <= 580)
-    const horizontal = size.width <= 760 || bottomRail ? 38 : 186
-    const w = Math.max(100, size.width - horizontal)
-    const top = mode === 'selection' ? 146 : bottomRail ? 78 : 92
-    const bottom = bottomRail ? 126 : 92
-    const h = Math.max(100, size.height - top - bottom)
-    const target = middle()
-    target.y += (top - bottom) / 2
-    place(centerOf(box), target, Math.min(maxZoom, w / box.w, h / box.h))
+    // A jump closes the old panel before Vue removes it. Only a whole-board
+    // fit should run again when the panel finishes closing.
+    const jumping = mode === 'selection' || mode === 'focus'
+    const area = jumping ? areaFor(size, {}, mode) : workspace(mode)
+    place(centerOf(box), midpoint(area), Math.min(maxZoom, area.width / box.w, area.height / box.h))
+    fitted = mode === 'artwork' ? { ...camera, maxZoom } : null
+  }
+  function trackPanels(board) {
+    track(board.panel, board.presenting)
+    watch(
+      [dock, size],
+      () => {
+        // Only refit a fitted board. Preserve a manual pan, a close-up and a live presentation.
+        if (!fitted || !size.width || !size.height || board.presenting.value || board.draft.value) return
+        if (camera.x === fitted.x && camera.y === fitted.y && camera.zoom === fitted.zoom) {
+          fit(board.sorted.value, fitted.maxZoom)
+        }
+      },
+      { flush: 'post' },
+    )
   }
   let observer
   onMounted(() => {
@@ -90,5 +109,23 @@ export function useViewport() {
     measure()
   })
   onBeforeUnmount(() => observer?.disconnect())
-  return { stage, size, camera, middle, local, world, screen, transform, grid, visible, place, zoom, wheel, fit }
+  return {
+    stage,
+    size,
+    camera,
+    middle,
+    local,
+    world,
+    screen,
+    transform,
+    grid,
+    visible,
+    place,
+    zoom,
+    wheel,
+    fit,
+    workspace,
+    trackPanels,
+    keepPosition,
+  }
 }

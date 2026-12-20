@@ -67,7 +67,10 @@ export function useBoard(props, emit, view) {
   }
   function reverse(redo = false, external = false) {
     writable()
+    const available = redo ? history.canRedo : history.canUndo
     const result = redo ? history.redo(external) : history.undo(external)
+    if (!result && available && !external)
+      notice(t('Het object is intussen gewijzigd. De eerdere stappen blijven behouden.'))
     return refresh(result)
   }
   function applyRemote(incoming) {
@@ -127,7 +130,7 @@ export function useBoard(props, emit, view) {
   function focus(item) {
     check(item)
     select([item])
-    view.fit([resolveLink(item, index.value)], 1.4, props.readOnly ? 'artwork' : 'selection')
+    view.fit([resolveLink(item, index.value)], 1.4, props.readOnly ? 'focus' : 'selection')
     view.stage.value.focus({ preventScroll: true })
   }
   function edit(item, fresh = false) {

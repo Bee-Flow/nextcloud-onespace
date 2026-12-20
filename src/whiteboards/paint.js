@@ -53,14 +53,21 @@ function linesFor(text, width, max, size, bold, typeface) {
   return { lines, clipped: false }
 }
 
-export function textLayout({ type, text, w, h, fontSize, bold }, typeface = font) {
-  if (!text || ['pen', 'arrow'].includes(type)) return null
+function textArea(type, w, h, votes) {
   const frame = type === 'frame'
   const left = frame || type === 'text'
   const ratio = type === 'diamond' ? 0.49 : type === 'ellipse' ? 0.72 : 1
   const margin = type === 'text' ? 0 : ratio < 1 ? 3 : 14
   const width = w * ratio - (frame ? 54 : margin * 2)
-  const height = frame ? Math.min(h, 59) : h * ratio - margin * 2
+  const footer = type === 'note' && h >= 80 && votes && Object.keys(votes).length ? 22 : 0
+  const padding = type === 'rectangle' && h <= 50 ? 6 : margin
+  const height = frame ? Math.min(h, 59) : h * ratio - padding * 2 - footer
+  return { frame, left, margin, width, height, footer }
+}
+
+export function textLayout({ type, text, w, h, fontSize, bold, votes }, typeface = font) {
+  if (!text || ['pen', 'arrow'].includes(type)) return null
+  const { frame, left, margin, width, height, footer } = textArea(type, w, h, votes)
   if (width < 10 || height < 10) return null
   let size = Math.min(fontSize, Math.floor(height / 1.22))
   let layout
@@ -75,7 +82,7 @@ export function textLayout({ type, text, w, h, fontSize, bold }, typeface = font
     layout.lines[last] = Array.from(layout.lines[last]).slice(0, -2).join('') + '…'
   }
   const step = size * 1.22
-  const mid = frame ? height / 2 : h / 2
+  const mid = frame ? height / 2 : (h - footer) / 2
   return {
     lines: layout.lines,
     x: frame ? 38 : left ? margin : w / 2,

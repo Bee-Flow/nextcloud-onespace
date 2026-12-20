@@ -209,10 +209,12 @@ watch(panel, async (value) => {
           >
           <BoardButton
             v-if="row.sticky && canCreateTask && !readOnly"
+            class="wb-create-task"
             :icon="ListPlus"
             :label="t('Taak maken van {idea}', { idea: row.title })"
             @click="emit('task', $event, row.id)"
-          />
+            ><span>{{ t('Taak maken') }}</span></BoardButton
+          >
         </li>
       </ol>
       <BoardButton v-if="limit < results.rows.length" :label="t('Meer tonen')" @click="showMore">{{

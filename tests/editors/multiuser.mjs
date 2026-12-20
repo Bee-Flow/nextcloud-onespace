@@ -80,11 +80,42 @@ await testWorkspace(['designer', 'analyst', 'viewer'], async ({ designer, analys
       async () => (await members(page).getAttribute('aria-label')) === '3 participants',
       'Everyone sees the other participants',
     )
+  const desktop = c.viewportSize()
+  for (const width of [390, 720]) {
+    await c.setViewportSize({ width, height: 800 })
+    const face = members(c).locator('svg:visible, .oe-peers > span:visible').first()
+    await face.waitFor()
+    assert.ok(
+      await face.evaluate((entry) => {
+        const rect = entry.getBoundingClientRect()
+        const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        return rect.width >= 14 && rect.height >= 14 && entry.closest('button').contains(hit)
+      }),
+      'The participant icon is visible and clickable at ' + width + 'px',
+    )
+  }
+  await c.setViewportSize(desktop)
   console.log('Share dialog added an editor. Three sessions joined with separate edit and view roles.')
   await surface(b)
     .locator('.wb-stage')
     .hover({ position: { x: 540, y: 373 } })
   await surface(a).locator('.wb-peer').filter({ hasText: 'analyst' }).first().waitFor()
+  await members(a).click()
+  const guests = a.locator('.oe-guest strong')
+  assert.deepEqual(await guests.allTextContents(), ['analyst', 'viewer'])
+  await button(a, 'Hide other cursors').click()
+  await surface(a).locator('.wb-peer').first().waitFor({ state: 'hidden' })
+  await surface(c).locator('.wb-peer').filter({ hasText: 'analyst' }).first().waitFor()
+  await surface(a)
+    .locator('.wb-stage')
+    .hover({ position: { x: 510, y: 430 } })
+  await surface(c).locator('.wb-peer').filter({ hasText: 'designer' }).first().waitFor()
+  assert.equal(await surface(a).locator('.wb-peer').count(), 0)
+  assert.equal(await members(a).getAttribute('aria-label'), '3 participants')
+  assert.deepEqual(await guests.allTextContents(), ['analyst', 'viewer'])
+  await button(a, 'Show other cursors').click()
+  await surface(a).locator('.wb-peer').filter({ hasText: 'analyst' }).first().waitFor()
+  await a.keyboard.press('Escape')
   await members(b).click()
   await button(b, 'Hide my cursor').click()
   await b.keyboard.press('Escape')
@@ -136,6 +167,42 @@ await testWorkspace(['designer', 'analyst', 'viewer'], async ({ designer, analys
   await button(a, 'Present my view').click()
   await button(c.locator('.oe-workshop'), 'Follow').click()
   await waitFor(async () => (await members(c).getAttribute('aria-label')) === 'Following designer', 'Follow indicator')
+  await members(b).click()
+  await button(b.locator('.oe-workshop'), 'Follow').click()
+  assert.equal(await members(b).getAttribute('aria-label'), 'Following designer')
+  const target = surface(b).locator('[data-item][aria-label="Fewer steps"]')
+  const atRest = await target.boundingBox()
+  const original = await items(c).first().boundingBox()
+  await target.hover()
+  await b.mouse.down()
+  try {
+    await waitFor(
+      async () => (await members(b).getAttribute('aria-label')) === '3 participants',
+      'Editing stops following',
+    )
+    await button(surface(a), 'Zoom in').click()
+    await waitFor(
+      async () => (await items(c).first().boundingBox()).width > original.width * 1.1,
+      'Viewer follows zoom',
+    )
+  } finally {
+    await b.mouse.up()
+  }
+  assert.deepEqual(await target.boundingBox(), atRest, 'A presentation change must not drag a note')
+  await b.keyboard.press('Escape')
+  await button(surface(a), 'Zoom out').click()
+  await waitFor(
+    async () => Math.abs((await items(c).first().boundingBox()).width - original.width) < 1,
+    'Viewer follows zoom reset',
+  )
+  await c.setViewportSize({ width: 390, height: 800 })
+  await waitFor(async () => {
+    const stage = await surface(c).locator('.wb-stage').boundingBox()
+    const cards = await items(c).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()))
+    return cards.length === 4 && cards.every((rect) => rect.left >= stage.x && rect.right <= stage.x + stage.width)
+  }, 'All presented notes fit on the narrow screen')
+  assert.equal(await members(c).getAttribute('aria-label'), 'Following designer')
+  await c.setViewportSize(desktop)
   await analyst.capture('session')
   await timer(b).click()
   await button(b.locator('.oe-workshop'), 'Pause').click()

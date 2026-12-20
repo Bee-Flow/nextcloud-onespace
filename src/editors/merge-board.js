@@ -16,7 +16,13 @@ export function applyCommit(items, { upserts, deletes }) {
 // concurrent resize and move can't create a position neither editor chose.
 function combine(original, ours, theirs) {
   if (!original || !ours || !theirs || ours.type !== original.type || theirs.type !== original.type) return null
-  if (theirs.locked !== ours.locked && (ours.locked || theirs.locked)) return null
+  if (theirs.locked !== ours.locked) {
+    // A vote is independent of a lock. A simultaneous change to text,
+    // appearance or position still requires a decision from the editor.
+    const unchangedLock = original.locked === ours.locked ? ours : theirs
+    const fields = new Set([...Object.keys(original), ...Object.keys(unchangedLock)])
+    for (const key of fields) if (key !== 'votes' && !same(original[key], unchangedLock[key])) return null
+  }
   const merged = { ...theirs, votes: { ...theirs.votes } }
   const changed = (a, b) => geometry.some((key) => !same(a[key], b[key]))
   if (changed(ours, original) && changed(theirs, original) && changed(ours, theirs)) return null

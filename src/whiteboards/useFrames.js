@@ -22,7 +22,7 @@ export function useFrames(board, view) {
   let previous
   function fit() {
     if (!active.value) return
-    view.fit(frame.value ? [frame.value] : sorted.value, 3, 'presentation')
+    view.fit(frame.value ? [frame.value] : sorted.value, 3, 'slideshow')
   }
   async function start(item) {
     previous = { ...view.camera }

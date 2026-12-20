@@ -70,7 +70,8 @@
 #wp-workspace .oe-bar .oe-workshop .oe-presets .oe-btn {flex:1;font-size:14px;padding:4px;background:var(--wp-soft)}
 .oe-workshop .oe-actions {margin:14px 0 4px;flex-wrap:wrap}
 @container editors (max-width:750px){
- .oe-bar .oe-people>span {display:none}
+ .oe-bar .oe-people>span:not(.oe-peers) {display:none}
+ .oe-bar .oe-people {min-width:36px}
  .oe-bar .oe-session {position:static;flex-shrink:0}
  .oe-bar .oe-session .oe-workshop,.oe-bar .oe-clock-notice {inset-inline-end:10px;top:calc(100% + 6px)}
 }

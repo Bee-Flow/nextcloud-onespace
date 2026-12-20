@@ -169,6 +169,21 @@
   box-shadow:var(--wb-shadow);
   pointer-events:none;
 }
+.os-whiteboard .wb-cut {opacity:.48}
+.os-whiteboard .wb-cut-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px;
+  padding:6px;
+  pointer-events:auto;
+  border-radius:14px;
+}
+.os-whiteboard .wb-cut-actions span {padding:3px 9px;font-size:14px}
+.os-whiteboard .wb-cut-actions button {color:inherit;min-height:34px;padding:0 10px;border-radius:9px;font-weight:600}
+.os-whiteboard .wb-cut-actions button:first-of-type {color:var(--wb-ink);background:var(--wb-paper)}
+.os-whiteboard .wb-cut-actions button:hover {text-decoration:underline}
 .os-whiteboard .wb-sr {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .os-whiteboard .wb-empty {
   position:absolute;
@@ -196,4 +211,5 @@
 .os-whiteboard .wb-tip svg {color:var(--wb-accent)}
 .os-whiteboard .wb-anchor {cursor:crosshair;fill:#2864db}
 .os-whiteboard .wb-anchor circle {stroke:white;stroke-width:1.75}
+.os-whiteboard .wb-anchor circle.wb-touch {stroke:none;fill:transparent}
 .os-whiteboard .wb-anchor:hover {fill:#0c4eb5}

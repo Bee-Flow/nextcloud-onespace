@@ -13,6 +13,7 @@ import { readDiagram } from './import.js'
 import { VisioSizeError } from './visioExport.js'
 import { download, xmlBlob } from './export.js'
 import { diagramContext, executeDiagram } from './commands.js'
+import { connectionName } from './connectorLabels.js'
 import { visibleDiagramContext, pendingInput } from './visible.js'
 import { useEditor } from './editor.js'
 import { shortcut } from './shortcuts.js'
@@ -21,6 +22,7 @@ import './panels.css'
 import './canvas.css'
 import './library.css'
 import { glyphs } from './icons.js'
+import { symbols } from './catalog.js'
 
 defineOptions({ name: 'DiagramEditor' })
 
@@ -37,13 +39,45 @@ const canvas = ref(null)
 const shelf = ref(true)
 const panel = ref(true)
 const mobile = ref(false)
+const typing = ref(false)
 const dismissed = ref('')
 const failed = ref('')
 const showTemplates = computed(
   () => editor.editable && !editor.page.shapes.length && dismissed.value !== editor.page.id,
 )
+const connecting = computed(() => editor.editable && editor.tool === 'connect')
+function shapeName(item) {
+  const label = item.label.trim().replace(/\s+/g, ' ')
+  return label || symbols.get(item.type).name
+}
+function describe(item) {
+  if (item.type) {
+    const type = symbols.get(item.type).name
+    const name = shapeName(item)
+    return name === type ? type : name + ' · ' + type
+  }
+  const endpoint = (id) => shapeName(editor.page.shapes.find((shape) => shape.id === id))
+  return t('Verbinding') + ' · ' + connectionName(item, endpoint)
+}
+const position = computed(() => {
+  const item = connecting.value ? canvas.value?.candidate : editor.single
+  if (!item) return ''
+  const { shapes, connectors } = editor.page
+  const index = item.type ? shapes.indexOf(item) : shapes.length + connectors.indexOf(item)
+  return t('Object {index} van {total}', {
+    index: index + 1,
+    total: shapes.length + (connecting.value ? 0 : connectors.length),
+  })
+})
 const summary = computed(() => {
-  if (editor.tool === 'connect') return editor.single?.type ? t('Kies een doelvorm') : t('Kies een beginvorm')
+  if (connecting.value) {
+    if (editor.page.shapes.length < 2) return t('Je hebt minstens twee vormen nodig.')
+    const source = editor.single?.type && shapeName(editor.single)
+    const candidate = canvas.value?.candidate
+    const prompt = source ? t('Kies een doelvorm') : t('Kies een beginvorm')
+    return [candidate ? shapeName(candidate) : prompt, source && t('Van') + ' ' + source].filter(Boolean).join(' · ')
+  }
+  if (editor.single) return t('{name} geselecteerd', { name: describe(editor.single) })
   if (editor.selection.length) return t('{number} geselecteerd', { number: editor.selection.length })
   return t('{shapes} vormen · {links} verbindingen', {
     shapes: editor.page.shapes.length,
@@ -76,6 +110,11 @@ function closePanels() {
 function focus() {
   if (mobile.value) closePanels()
   canvas.value?.focus()
+}
+function cancelConnection() {
+  canvas.value?.cancel()
+  editor.tool = 'select'
+  focus()
 }
 function insert(type, icon) {
   const fields = glyphs.has(icon) ? { icon, label: glyphs.get(icon).name } : {}
@@ -148,7 +187,14 @@ defineExpose({
 })
 </script>
 <template>
-  <section ref="root" class="os-diagrams" :aria-label="t('Diagrameditor')" @keydown="key">
+  <section
+    ref="root"
+    class="os-diagrams"
+    :aria-label="t('Diagrameditor')"
+    @keydown="key"
+    @focusin="typing = $event.target.matches('input,textarea')"
+    @focusout="typing = false"
+  >
     <template v-if="editor.ready">
       <DiagramToolbar
         :editor="editor"
@@ -177,7 +223,7 @@ defineExpose({
         </div>
         <InspectorPanel v-if="panel" :editor="editor" @close="panel = false" />
       </div>
-      <div class="od-foot">
+      <div class="od-foot" :class="{ 'od-connecting': connecting }">
         <div class="od-tabs" role="group" :aria-label="t('Pagina’s')">
           <button
             v-for="page in editor.pages"
@@ -190,8 +236,28 @@ defineExpose({
             <span>{{ page.name }}</span>
           </button>
         </div>
-        <ToolButton v-if="editor.editable" :icon="Plus" :name="t('Pagina toevoegen')" @click="editor.addPage()" />
-        <div class="od-summary" role="status">{{ summary }}</div>
+        <ToolButton
+          v-if="editor.editable"
+          class="od-add-page"
+          :icon="Plus"
+          :name="t('Pagina toevoegen')"
+          @click="editor.addPage()"
+        />
+        <div
+          class="od-summary"
+          role="status"
+          :aria-live="typing ? 'off' : 'polite'"
+          aria-atomic="true"
+          :title="summary"
+        >
+          {{ summary }}<span v-if="position" class="od-sr"> · {{ position }}</span>
+        </div>
+        <template v-if="connecting">
+          <span v-if="editor.page.shapes.length >= 2" class="od-connect-keys" aria-hidden="true"
+            >← → · {{ t('Enter') }}</span
+          >
+          <ToolButton :icon="X" :name="t('Annuleren')" @click="cancelConnection" />
+        </template>
         <div class="od-zoom">
           <ToolButton
             v-if="editor.selected.some((item) => item.type)"
@@ -201,12 +267,19 @@ defineExpose({
           />
           <ToolButton
             :icon="Minus"
+            class="od-zoom-step"
             :name="t('Uitzoomen')"
             :disabled="canvas?.zoom <= 0.02"
             @click="canvas.zoomBy(1 / 1.2)"
           />
           <output>{{ Math.round((canvas?.zoom || 1) * 100) }}%</output>
-          <ToolButton :icon="Plus" :name="t('Inzoomen')" :disabled="canvas?.zoom >= 4" @click="canvas.zoomBy(1.2)" />
+          <ToolButton
+            class="od-zoom-step"
+            :icon="Plus"
+            :name="t('Inzoomen')"
+            :disabled="canvas?.zoom >= 4"
+            @click="canvas.zoomBy(1.2)"
+          />
           <ToolButton
             :icon="Maximize"
             :name="t('Pagina passend maken')"

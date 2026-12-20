@@ -45,9 +45,21 @@ function port(context, id, point, linkId, begin) {
   )
 }
 
-function connectorPath(points, start, dx, dy) {
-  function coordinate(key, delta, span, field) {
-    const formula = span ? field + '*' + number(delta / span) : ''
+function connectorPath(points, start, dx, dy, automatic) {
+  // The canvas removes coincident elbows. Keep both in the ShapeSheet so
+  // moving either card off axis opens an orthogonal dogleg in Visio.
+  const within = (value, extent) => value >= Math.min(0, extent) && value <= Math.max(0, extent)
+  const aligned =
+    automatic &&
+    Boolean(dx) !== Boolean(dy) &&
+    points.every((p) => within(p.x - start.x, dx) && within(start.y - p.y, dy))
+  if (aligned) {
+    const middle = { x: start.x + dx / 2, y: start.y - dy / 2 }
+    points = [start, middle, middle, points.at(-1)]
+  } else if (points.length === 1) points = [start, start]
+  function coordinate(key, delta, span, field, i) {
+    const fraction = span ? delta / span : aligned ? Number(i >= 2) : Number(i === points.length - 1)
+    const formula = span || !delta ? field + '*' + number(fraction) : ''
     return cell(key, inches(delta), formula)
   }
   const lines = points.map(
@@ -57,8 +69,8 @@ function connectorPath(points, start, dx, dy) {
       '" IX="' +
       (i + 1) +
       '">' +
-      coordinate('X', x - start.x, dx, 'Width') +
-      coordinate('Y', start.y - y, dy, 'Height') +
+      coordinate('X', x - start.x, dx, 'Width', i) +
+      coordinate('Y', start.y - y, dy, 'Height', i) +
       '</Row>',
   )
   return '<Section N="Geometry" IX="0">' + cells({ NoFill: 1, NoLine: 0, NoShow: 0 }) + lines.join('') + '</Section>'
@@ -116,7 +128,7 @@ export function visioEdge(item, index, context) {
     labelPosition(item, points, label) +
     userFields({ Route: item.route, BendX: item.bendX, BendY: item.bendY }) +
     typography(content) +
-    connectorPath(points, start, dx, dy) +
+    connectorPath(points, start, dx, dy, item.route === 'orthogonal' && item.bendX == null) +
     (item.label ? text(content) : '') +
     '</Shape>'
   )

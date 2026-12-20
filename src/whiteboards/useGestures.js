@@ -23,7 +23,7 @@ function sameBox(item, latest) {
   return latest && !latest.locked && ['x', 'y', 'w', 'h'].every((key) => latest[key] === item[key])
 }
 
-export function useGestures(props, emit, board, view, discussion) {
+export function useGestures(props, emit, board, view, discussion, unfollow) {
   const space = ref(false)
   const marquee = shallowRef(null)
   const preview = shallowRef([])
@@ -70,6 +70,16 @@ export function useGestures(props, emit, board, view, discussion) {
     reset()
   }
   watch(() => [props.active, props.readOnly], cancel)
+  const editing = () => gesture && ['move', 'resize', 'draw', 'comment'].includes(gesture.kind)
+  // A resize, wheel zoom or incoming camera jump can move the world under
+  // a stationary pointer. Never commit that distance as a local edit.
+  watch(
+    [view.camera, view.size],
+    () => {
+      if (editing()) cancel()
+    },
+    { flush: 'sync' },
+  )
   function pinch() {
     const pair = [...pointers.values()].slice(0, 2)
     return { point: centerOf(bounds(pair)), length: Math.max(distance(...pair), 1) }
@@ -124,6 +134,7 @@ export function useGestures(props, emit, board, view, discussion) {
           : null
       gesture = { kind: 'draw', start, tool, points: [start], from, anchor }
     }
+    if (editing()) unfollow()
   }
   function draw(point, click) {
     const { start, points, tool } = gesture

@@ -2,6 +2,7 @@
 import { t } from '../shared/i18n.js'
 import { automatic, translatedBend } from './bends.js'
 import { palette, symbols } from './catalog.js'
+import { isContainer, movingIds } from './containers.js'
 import { encodedGlyph } from './icons.js'
 
 export const LIMITS = {
@@ -186,30 +187,71 @@ export function changeItems(page, ids, patch) {
 }
 
 export function copyItems(page, ids) {
-  const chosen = new Set(ids)
+  const chosen = movingIds(page, ids)
   const shapes = page.shapes.filter((item) => chosen.has(item.id))
   const connectors = page.connectors.filter((link) => chosen.has(link.from) && chosen.has(link.to))
-  return { shapes, connectors }
+  return { shapes, connectors, selection: [...ids] }
 }
 
-export function pasteItems(page, { shapes, connectors }, offset = 30) {
-  const result = { ...page, shapes: [...page.shapes], connectors: [...page.connectors] }
+function placement(page, shapes, connectors, offset) {
+  const bends = connectors.filter((item) => item.bendX != null)
+  const x = Math.min(...shapes.map((item) => item.x), ...bends.map((item) => item.bendX))
+  const y = Math.min(...shapes.map((item) => item.y), ...bends.map((item) => item.bendY))
+  const w = Math.max(...shapes.map((item) => item.x + item.w), ...bends.map((item) => item.bendX)) - x
+  const h = Math.max(...shapes.map((item) => item.y + item.h), ...bends.map((item) => item.bendY)) - y
+  const width = Math.max(page.width, w)
+  const height = Math.max(page.height, h)
+  const left = clamp(x + offset, 0, width - w)
+  const top = clamp(y + offset, 0, height - h)
+  const fallback = { dx: left - x, dy: top - y, width, height }
+  if (!shapes.some(isContainer)) return fallback
+
+  // Overlapping frames would adopt the original children on their next drag.
+  // Prefer empty space on the page, then expand it in the cheaper direction.
+  const right = Math.max(0, ...page.shapes.map((item) => item.x + item.w))
+  const bottom = Math.max(0, ...page.shapes.map((item) => item.y + item.h))
+  const positions = [
+    [left, top],
+    [x + w + 30, y],
+    [x, y + h + 30],
+    [x - w - 30, y],
+    [x, y - h - 30],
+    [right + 30, y],
+    [x, bottom + 30],
+    [right + 30, 0],
+    [0, bottom + 30],
+  ]
+  const extend = (size, end) => (end > size ? Math.min(LIMITS.side, end + 24) : size)
+  let best
+  for (const [px, py] of positions) {
+    if (px < 0 || py < 0 || px + w > LIMITS.side || py + h > LIMITS.side) continue
+    if (page.shapes.some((item) => intersects(item, { x: px, y: py, w, h }))) continue
+    const candidate = { dx: px - x, dy: py - y, width: extend(width, px + w), height: extend(height, py + h) }
+    if (!best || candidate.width * candidate.height < best.width * best.height) best = candidate
+  }
+  return best || fallback
+}
+
+export function pasteItems(page, { shapes, connectors, selection }, offset = 30) {
+  if (!shapes.length) return { page, selection: [] }
+  const { dx, dy, width, height } = placement(page, shapes, connectors, offset)
+  const result = { ...page, width, height, shapes: [...page.shapes], connectors: [...page.connectors] }
   const ids = new Map()
   for (const shape of shapes) {
     const id = nextId(items(result), 's')
     ids.set(shape.id, id)
-    result.shapes.push(fitShape({ ...shape, id, x: shape.x + offset, y: shape.y + offset }, page))
+    result.shapes.push({ ...shape, id, x: shape.x + dx, y: shape.y + dy })
   }
   for (const link of connectors) {
     const from = ids.get(link.from)
     const to = ids.get(link.to)
     if (from && to)
       result.connectors.push({
-        ...translatedBend(link, page, offset, offset),
+        ...translatedBend(link, result, dx, dy),
         id: nextId(items(result), 'c'),
         from,
         to,
       })
   }
-  return { page: result, selection: [...ids.values()] }
+  return { page: result, selection: selection ? selection.map((id) => ids.get(id)).filter(Boolean) : [...ids.values()] }
 }

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { pageRoutes, route } from '../../src/diagrams/routing.js'
+import { connectionName } from '../../src/diagrams/connectorLabels.js'
 import { fromTemplate } from '../../src/diagrams/templates.js'
 import { changeItems, createPage, makeConnector, makeShape, intersects } from '../../src/diagrams/model.js'
 import { isContainer } from '../../src/diagrams/containers.js'
@@ -10,6 +11,12 @@ import { detour } from '../../src/diagrams/detour.js'
 const card = (id, x, y, w = 120, h = 70) => makeShape(id, 'system', { x, y, w, h })
 const link = (options = {}) => makeConnector('ab', 'a', 'b', options)
 const drawing = (shapes, connectors = [link()]) => ({ ...createPage(), shapes, connectors })
+test('connector names preserve labels and distinguish directed, bidirectional and undirected links', () => {
+  const endpoint = (id) => (id === 'a' ? 'Internet' : 'Firewall')
+  assert.equal(connectionName(link(), endpoint), 'Internet → Firewall')
+  assert.equal(connectionName(link({ arrows: 'both', label: 'TLS' }), endpoint), 'TLS · Internet ↔ Firewall')
+  assert.equal(connectionName(link({ arrows: 'none' }), endpoint), 'Internet — Firewall')
+})
 const box = ({ label, caption }) => ({
   x: label.x - caption.width / 2 - 5,
   y: label.y - caption.height / 2 - 2,
@@ -112,6 +119,73 @@ test('parallel straight links move labels apart while retaining the same handle 
     assert.deepEqual(line.bend, lines[0].bend)
     assert.ok(!lines.slice(0, i).some((other) => intersects(box(other), box(line))))
     assert.equal(line.caption.x, line.label.x)
+  }
+})
+
+test('parallel and opposite automatic links have separate ports, labels, and selectable tracks', () => {
+  for (const target of [card('b', 500, 60), card('b', 40, 430), card('b', 500, 430)]) {
+    const shapes = [card('a', 40, 60), target]
+    const links = [link({ label: 'API' }), makeConnector('ba', 'b', 'a', { label: 'Ack' })]
+    const page = drawing(shapes, links)
+    const [first, second] = [...pageRoutes(page).values()]
+    clear(first.points, [], page)
+    clear(second.points, [], page)
+    assert.notDeepEqual(first.points[0], second.points.at(-1))
+    assert.notDeepEqual(first.points.at(-1), second.points[0])
+    assert.notDeepEqual(first.bend, second.bend)
+    assert.ok(!intersects(box(first), box(second)))
+    assert.deepEqual(pageRoutes({ ...page }), pageRoutes(page))
+    assert.deepEqual(
+      pageRoutes(drawing(shapes, [links[0]])).get('ab'),
+      route(links[0], new Map(shapes.map((item) => [item.id, item]))),
+    )
+    const many = [link(), makeConnector('ab2', 'a', 'b'), makeConnector('ba', 'b', 'a')]
+    const lines = [...pageRoutes(drawing(shapes, many)).values()]
+    assert.equal(new Set(lines.map((line) => JSON.stringify(line.bend))).size, 3)
+  }
+})
+
+test('parallel automatic detours keep their obstacle clearance and leave explicit paths alone', () => {
+  const shapes = [card('a', 25, 200), card('b', 945, 200), card('wall', 395, 150, 180, 210)]
+  const explicit = [
+    makeConnector('straight', 'a', 'b', { route: 'straight' }),
+    makeConnector('manual', 'b', 'a', { bendX: 500, bendY: 100 }),
+  ]
+  const page = drawing(shapes, [link(), makeConnector('ba', 'b', 'a'), ...explicit])
+  const lines = pageRoutes(page)
+  for (const id of ['ab', 'ba']) clear(lines.get(id).points, [shapes[2]], page)
+  assert.notDeepEqual(lines.get('ab').points, lines.get('ba').points.toReversed())
+  for (const item of explicit) assert.deepEqual(lines.get(item.id), pageRoutes(drawing(shapes, [item])).get(item.id))
+})
+
+test('long protocol labels leave both vertical tracks readable in a short gap', () => {
+  const shapes = [card('a', 420, 180), card('b', 420, 342)]
+  const links = [link({ label: 'Request' }), makeConnector('ba', 'b', 'a', { label: 'Response' })]
+  const page = drawing(shapes, links)
+  const [first, second] = [...pageRoutes(page).values()]
+  assert.ok(!intersects(box(first), box(second)))
+  clear(first.points, [box(second)], page)
+  clear(second.points, [box(first)], page)
+})
+
+test('parallel ports follow the actual diamond and ellipse sides after moving a target', () => {
+  const shapes = [
+    makeShape('a', 'decision', { x: 25, y: 25, w: 150, h: 150 }),
+    makeShape('b', 'ellipse', { x: 740, y: 50, w: 180, h: 100 }),
+  ]
+  const page = drawing(shapes, [link(), makeConnector('ba', 'b', 'a')])
+  for (const target of [page, changeItems(page, ['b'], { x: 10, y: 610 })]) {
+    for (const [id, line] of pageRoutes(target)) {
+      clear(line.points, [], target)
+      const points = id === 'ab' ? line.points : line.points.toReversed()
+      const a = points[0],
+        b = points.at(-1),
+        ellipse = target.shapes[1]
+      assert.equal(Math.abs(a.x - 100) + Math.abs(a.y - 100), 75)
+      const relativeX = (b.x - ellipse.x - 90) / 90
+      const relativeY = (b.y - ellipse.y - 50) / 50
+      assert.ok(Math.abs(Math.hypot(relativeX, relativeY) - 1) < 1e-8)
+    }
   }
 })
 

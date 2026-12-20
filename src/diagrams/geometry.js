@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { translatedBend } from './bends.js'
+import { encloses, hierarchy, isContainer } from './containers.js'
 import { clamp, minSize, snap } from './model.js'
 
 export const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
@@ -89,15 +90,50 @@ function distribute(shapes, box, field, size) {
   })
 }
 
+// Derive membership before changing any coordinates. Only outer selected
+// frames own a translation, even when their children were selected too.
+export function carryContents(page, next, roots) {
+  const frames = roots.filter(isContainer)
+  if (!frames.length) return next
+  const positions = new Map(next.shapes.map((item) => [item.id, item]))
+  const anchored = new Set(frames.map((item) => item.id))
+  const shifts = new Map()
+  for (const frame of frames) {
+    const target = positions.get(frame.id)
+    const delta = { x: target.x - frame.x, y: target.y - frame.y }
+    if (!delta.x && !delta.y) continue
+    for (const item of page.shapes) {
+      if (item === frame || encloses(frame, item)) shifts.set(item.id, delta)
+    }
+  }
+  if (!shifts.size) return next
+  const shapes = next.shapes.map((item) => {
+    const delta = shifts.get(item.id)
+    if (!delta || anchored.has(item.id)) return item
+    return {
+      ...item,
+      x: clamp(item.x + delta.x, 0, page.width - item.w),
+      y: clamp(item.y + delta.y, 0, page.height - item.h),
+    }
+  })
+  const connectors = next.connectors.map((item) => {
+    const delta = shifts.get(item.from)
+    return delta && delta === shifts.get(item.to) ? translatedBend(item, page, delta.x, delta.y) : item
+  })
+  return { ...next, shapes, connectors }
+}
+
 export function arrange(page, ids, operation) {
   const chosen = new Set(ids)
-  const shapes = page.shapes.filter(({ id }) => chosen.has(id))
-  const box = bounds(shapes)
-  if (!box) return page
+  const selected = page.shapes.filter(({ id }) => chosen.has(id))
+  if (!selected.length) return page
   if (['back', 'front'].includes(operation)) {
     const rest = page.shapes.filter(({ id }) => !chosen.has(id))
-    return { ...page, shapes: operation === 'back' ? [...shapes, ...rest] : [...rest, ...shapes] }
+    return { ...page, shapes: operation === 'back' ? [...selected, ...rest] : [...rest, ...selected] }
   }
+  const { roots: shapes } = hierarchy(selected)
+  if (shapes.length < 2) return page
+  const box = bounds(shapes)
   const { x, y, w, h } = box
   const actions = {
     left: (item) => ({ ...item, x }),
@@ -112,5 +148,11 @@ export function arrange(page, ids, operation) {
     actions.vertical = distribute(shapes, box, 'y', 'h')
   }
   if (!Object.hasOwn(actions, operation)) return page
-  return { ...page, shapes: page.shapes.map((item) => (chosen.has(item.id) ? actions[operation](item) : item)) }
+  const roots = new Set(shapes)
+  const moved = page.shapes.map((item) => {
+    if (!roots.has(item)) return item
+    const placed = actions[operation](item)
+    return placed.x === item.x && placed.y === item.y ? item : placed
+  })
+  return carryContents(page, { ...page, shapes: moved }, shapes)
 }

@@ -2,7 +2,7 @@
 .os-whiteboard .wb-zoom button.wb-voting-small {display:none}
 .os-whiteboard .wb-box.wb-pop.wb-voting {
   width:min(418px,100% - 2*var(--wb-gap));
-  max-height:min(710px,100% - var(--wb-gap)*2 - var(--wb-size) - 20px);
+  max-height:min(710px,100% - var(--wb-gap)*2 - var(--wb-size) - 29px);
   gap:0;
   padding:0;
   border-radius:17px;
@@ -124,7 +124,8 @@
 .os-whiteboard .wb-ballots button.wb-score {border:1px solid var(--wb-line)}
 .os-whiteboard .wb-ballots .wb-score svg {width:16px;height:16px}
 .os-whiteboard .wb-score[aria-pressed=true] svg {fill:currentColor}
-.os-whiteboard .wb-ballots .wb-icon-only {min-width:31px;height:32px;color:var(--wb-sub)}
+.os-whiteboard .wb-ballots .wb-create-task {min-width:34px;height:34px;padding:0;color:var(--wb-sub)}
+.os-whiteboard .wb-create-task span {display:none}
 .os-whiteboard .wb-voting .wb-no-results {padding:18px 18px 25px;color:var(--wb-sub);text-align:center}
 .os-whiteboard .wb-vote-foot {display:flex;align-items:center;gap:14px;padding:13px 16px;border-top:1px solid var(--wb-line)}
 .os-whiteboard .wb-vote-foot p {flex:1;font-size:13px;color:var(--wb-sub)}
@@ -150,7 +151,9 @@
   .os-whiteboard .wb-vote-foot {padding:10px;display:grid;gap:7px}
 }
 @container whiteboard (max-width:329px) {
-  .os-whiteboard .wb-ballots .wb-icon-only {display:none}
+  .os-whiteboard .wb-ballots li:has(.wb-create-task) {display:grid;grid-template-columns:32px minmax(0,1fr) auto}
+  .os-whiteboard .wb-ballots .wb-create-task {grid-column:2/-1;justify-self:start;padding:0 7px;color:var(--wb-accent);font-size:13px}
+  .os-whiteboard .wb-create-task span {display:inline}
   .os-whiteboard .wb-vote-filter .wb-search {padding-left:6px}
   .os-whiteboard .wb-vote-filter .wb-search svg {display:none}
 }

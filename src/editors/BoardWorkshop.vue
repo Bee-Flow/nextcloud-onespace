@@ -23,7 +23,7 @@ const props = defineProps({
   file: { type: Object, required: true },
   active: Boolean,
 })
-const { peers, presenting, following, broadcast, clock, available } = props.session
+const { peers, presenting, following, broadcast, showCursors, clock, available } = props.session
 const root = ref(null)
 const view = ref('')
 const minutes = ref(5)
@@ -261,6 +261,10 @@ onBeforeUnmount(() => {
         <p v-else>{{ t('Deel het whiteboard om samen te werken.') }}</p>
         <button type="button" class="oe-btn oe-session-action" @click="broadcast = !broadcast">
           <EyeOff v-if="broadcast" /><MousePointer2 v-else />{{ toggleText }}
+        </button>
+        <button type="button" class="oe-btn oe-session-action" @click="showCursors = !showCursors">
+          <EyeOff v-if="showCursors" /><Eye v-else />
+          {{ showCursors ? t('Cursors van anderen verbergen') : t('Cursors van anderen tonen') }}
         </button>
       </template>
     </section>

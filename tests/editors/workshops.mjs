@@ -35,6 +35,17 @@ try {
   const room = await state(owner, { snapshot: true, since: initial.revision })
   assert.ok(room.peers.every((peer) => peer.view === null))
   assert.equal(room.content, undefined)
+  const sized = { ...position, width: 1350, height: 720 }
+  await state(editor, { present: { ...sized, other: 'ignored' } })
+  await state(viewer, { present: sized })
+  const roster = (await state(owner)).peers
+  assert.deepEqual(roster.find((p) => p.name === editor.user).view, { ...sized, x: 83.3 })
+  assert.equal(roster.find((p) => p.name === viewer.user).view, null)
+  for (const invalid of [{ width: 800 }, { width: 65537, height: 600 }, { width: 800, height: -8 }]) {
+    await state(editor, { present: { ...position, ...invalid } })
+    const seen = (await state(viewer)).peers.find((p) => p.name === editor.user)
+    assert.deepEqual(seen.view, { ...position, x: 83.3 })
+  }
   const timer = (user, action, seconds = 0, revision = '') =>
     user.client.post(user.route(id) + '/timer', { data: { action, seconds, revision }, headers: user.headers })
   for (const [member, expected] of [

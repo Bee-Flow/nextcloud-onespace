@@ -19,6 +19,8 @@ export function useBoardSync({ active, file, surface, dirty, busy, revoked, susp
   const presenting = ref(false)
   const following = ref('')
   const broadcast = ref(true)
+  const showCursors = ref(true)
+  const cursors = computed(() => (showCursors.value ? peers.value : []))
   let view = null
   function viewport(value) {
     view = value
@@ -135,7 +137,13 @@ export function useBoardSync({ active, file, surface, dirty, busy, revoked, susp
   }
   function updatePresence(others, sharedTimer, enabled, editable, changed) {
     available.value = !!enabled
-    if (timing.received(others || [], changed)) peers.value = others || []
+    if (timing.received(others || [], changed)) {
+      // Heartbeats arrive in arbitrary order. A moving cursor should never
+      // swap two participants under a Follow button.
+      peers.value = (others || []).toSorted(
+        (a, b) => Number(!!b.view) - Number(!!a.view) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+      )
+    }
     clock.value = sharedTimer ? { ...sharedTimer, received: Date.now() } : null
     if (!editable) presenting.value = false
     if (following.value) {
@@ -283,6 +291,8 @@ export function useBoardSync({ active, file, surface, dirty, busy, revoked, susp
     presenting,
     following,
     broadcast,
+    showCursors,
+    cursors,
     viewport,
     follow,
     present,

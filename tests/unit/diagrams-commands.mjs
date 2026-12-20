@@ -5,6 +5,7 @@ import { reactive } from 'vue'
 import { diagramContext, executeDiagram } from '../../src/diagrams/commands.js'
 import { useEditor } from '../../src/diagrams/editor.js'
 import { createPage } from '../../src/diagrams/model.js'
+import { shortcut } from '../../src/diagrams/shortcuts.js'
 import { drawio } from '../../src/diagrams/write.js'
 
 function setup() {
@@ -15,6 +16,38 @@ function setup() {
   const execute = (command, args) => executeDiagram(editor, 'diagram.' + command, args)
   return { editor, execute, events, props }
 }
+
+test('cut keeps uncopyable connectors, selection and the previous clipboard, including mixed selections', () => {
+  const { editor } = setup()
+  editor.template('flowchart')
+  const page = editor.page
+  const press = (key) =>
+    shortcut(editor, null, { key, ctrlKey: true, target: { closest: () => false }, preventDefault() {} })
+  editor.select(['a'])
+  press('c')
+  for (const selection of [['link0'], ['a', 'link0'], ['f', 'link0']]) {
+    editor.select(selection)
+    press('x')
+    assert.equal(editor.page, page)
+    assert.deepEqual(editor.selection, selection)
+    assert.ok(editor.notice)
+  }
+  press('v')
+  assert.equal(editor.single.label, page.shapes.find((item) => item.id === 'a').label)
+  editor.history()
+  assert.equal(editor.page, page)
+  editor.select(['a', 'b', 'link0'])
+  press('x')
+  assert.equal(editor.page.shapes.length, page.shapes.length - 2)
+  assert.ok(!editor.page.connectors.some((item) => item.id === 'link0'))
+  press('v')
+  assert.equal(editor.page.shapes.length, page.shapes.length)
+  const { from, to } = editor.page.connectors.at(-1)
+  assert.deepEqual([from, to], editor.selection)
+  editor.history()
+  editor.history()
+  assert.equal(editor.page, page)
+})
 
 test('editor groups typing, tracks the saved checkpoint and discards redo on a branch', async () => {
   const { editor, events, execute } = setup()
@@ -184,6 +217,79 @@ test('nested groups move together, page duplication is independent, and frame se
   assert.deepEqual(editor.page.shapes, start.shapes)
   editor.history()
   assert.equal(editor.page, start)
+})
+
+test('moving a nested frame by its position fields or alignment carries its children and internal bends once', async () => {
+  const { editor, execute } = setup()
+  editor.template('network')
+  await execute('updateConnector', { id: 'link7', bendX: 887, bendY: 210 })
+  const start = editor.page
+  const at = (page, id) => page.shapes.find((item) => item.id === id)
+  editor.select(['private'])
+  editor.nudge({ x: -40, y: 25 })
+  const expected = editor.page
+  editor.history()
+  const frame = at(start, 'private')
+  editor.update({ x: frame.x - 40 })
+  editor.update({ y: frame.y + 25 })
+  assert.deepEqual(editor.page, expected)
+  editor.history()
+  editor.history()
+  assert.equal(editor.page, start)
+  editor.select(['private', 'servers', 'a', 'internet'])
+  editor.arrange('left')
+  const dx = at(start, 'internet').x - frame.x
+  for (const id of ['private', 'servers', 'wall', 'a', 'c']) assert.equal(at(editor.page, id).x, at(start, id).x + dx)
+  assert.equal(editor.page.connectors[7].bendX, 887 + dx)
+  assert.equal(at(editor.page, 'internet'), at(start, 'internet'))
+  editor.history()
+  assert.equal(editor.page, start)
+})
+
+test('duplicating a nested frame copies children and internal links exactly once and keeps the copy independent', () => {
+  const { editor } = setup()
+  editor.template('network')
+  editor.update({ bendX: 887, bendY: 210 }, ['link7'])
+  const start = editor.page
+  editor.select(['private', 'servers', 'a'])
+  editor.paste(true)
+  const added = editor.page.shapes.slice(start.shapes.length)
+  const links = editor.page.connectors.slice(start.connectors.length)
+  assert.equal(added.length, 9)
+  assert.equal(links.length, 7)
+  const originals = new Map(start.shapes.map((item) => [item.label, item]))
+  assert.deepEqual(
+    editor.selected.map((item) => originals.get(item.label).id),
+    ['private', 'servers', 'a'],
+  )
+  const dx = added[0].x - start.shapes[1].x
+  const dy = added[0].y - start.shapes[1].y
+  for (const item of added) {
+    const source = originals.get(item.label)
+    assert.ok(source)
+    assert.equal(item.x, source.x + dx)
+    assert.equal(item.y, source.y + dy)
+    assert.ok(
+      item.x >= 0 && item.y >= 0 && item.x + item.w <= editor.page.width && item.y + item.h <= editor.page.height,
+    )
+  }
+  for (const link of links) {
+    assert.ok(added.some((item) => item.id === link.from))
+    assert.ok(added.some((item) => item.id === link.to))
+  }
+  assert.equal(links.find((link) => link.bendX != null).bendX, 887 + dx)
+  editor.nudge({ x: -10, y: -10 })
+  assert.deepEqual(editor.page.shapes.slice(0, start.shapes.length), start.shapes)
+  editor.history()
+  editor.history()
+  assert.equal(editor.page, start)
+  editor.select(['servers'])
+  editor.copy()
+  editor.addPage('Spare')
+  editor.paste()
+  assert.equal(editor.single.type, 'zone')
+  assert.equal(editor.page.shapes.length, 5)
+  assert.equal(editor.page.connectors.length, 3)
 })
 
 test('manual connector routes require complete, in-bounds waypoints, move with both endpoints and reset as a pair', async () => {

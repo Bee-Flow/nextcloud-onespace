@@ -32,6 +32,9 @@ function restoreFields(current, from, to) {
   const sameGeometry = geometry.every((key) => same(current[key], to[key]))
   for (const key of new Set([...Object.keys(to), ...Object.keys(from)])) {
     if (key === 'votes' || same(from[key], to[key])) continue
+    // A participant can still vote on a locked note. Never use that to
+    // restore geometry or text after someone else has locked it.
+    if (current.locked && key !== 'locked') continue
     if (geometry.includes(key) ? sameGeometry : same(current[key], to[key])) {
       if (Object.hasOwn(from, key)) result[key] = from[key]
       else delete result[key]
@@ -54,7 +57,7 @@ function inverse(items, edits) {
     if (same(current, to)) {
       if (from) patch.upserts.push(from)
       else if (!parents.has(id)) patch.deletes.push(id)
-    } else if (current && from && to && current.type === to.type && !current.locked) {
+    } else if (current && from && to && current.type === to.type) {
       patch.upserts.push(restoreFields(current, from, to))
     }
   }
@@ -89,13 +92,12 @@ export function createHistory(initial = []) {
   }
   const artwork = (stack) => stack.at(-1)?.edits.every(({ from, to }) => (to ?? from).type !== 'comment') ?? false
   function reverse(source, target, external) {
-    while (source.length) {
-      if (external && !artwork(source)) return null
-      const result = change(items, inverse(items, source.at(-1).edits))
-      source.pop()
-      if (result) return apply(result, target)
-    }
-    return null
+    if (!source.length || (external && !artwork(source))) return null
+    // A stale change is one history step. Never let a single Undo reach
+    // through it and delete an unrelated object on a shared board.
+    const result = change(items, inverse(items, source.at(-1).edits))
+    source.pop()
+    return apply(result, target)
   }
   return {
     get items() {

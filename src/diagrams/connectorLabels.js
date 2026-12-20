@@ -2,6 +2,12 @@
 import { intersects } from './model.js'
 import { textLines } from './labels.js'
 
+export function connectionName(item, endpoint) {
+  const direction = item.arrows === 'both' ? ' ↔ ' : item.arrows === 'none' ? ' — ' : ' → '
+  const link = endpoint(item.from) + direction + endpoint(item.to)
+  return item.label ? item.label + ' · ' + link : link
+}
+
 function segments(points) {
   return points
     .slice(1)
@@ -44,7 +50,7 @@ function measure(text, points, middle) {
 
 // Keep captions in the middle when possible, then try another part of the same
 // line before placing text beside it. Never move a waypoint to move a caption.
-export function connectorLabel(text, points, middle, page) {
+export function connectorLabel(text, points, middle, page, outside) {
   if (!text) return { label: middle }
   const lines = measure(text, points, middle)
   const w = lines.width + 16
@@ -61,7 +67,13 @@ export function connectorLabel(text, points, middle, page) {
     )
   }
   let label = middle
-  if (!free(middle)) {
+  // Wide captions must not obscure the neighboring parallel line. Try
+  // the outer side first when the gap is too narrow for both captions.
+  if (outside && (outside.x ? w : h) > outside.step) {
+    const candidate = { x: middle.x + outside.x * (w / 2 + 5), y: middle.y + outside.y * (h / 2 + 5) }
+    if (free(candidate)) label = candidate
+  }
+  if (!free(label)) {
     for (const point of candidates(points, w, h)) {
       if (free(point)) {
         label = point

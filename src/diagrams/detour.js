@@ -18,7 +18,7 @@ function hits(a, b, box) {
   )
 }
 
-function crosses(path, box) {
+export function crosses(path, box) {
   for (let i = 1; i < path.length; i++) {
     if (hits(path[i - 1], path[i], box)) return true
   }

@@ -68,7 +68,7 @@ const copyName = computed(() => {
 })
 const state = { active: engaged, file, surface: editor, dirty, busy, revoked, suspended, signal }
 const sync = useBoardSync(state)
-const { peers, saving, conflict } = sync
+const { cursors, saving, conflict } = sync
 const verify = useFileAccess({ ...state, board, archived, problem })
 const readOnly = computed(() => !!file.value && !file.value.editable)
 const path = computed(() => file.value?.id || props.opened.history || 'new')
@@ -309,7 +309,7 @@ defineExpose({ path, unsaved, busy })
         v-bind="
           board
             ? {
-                peers,
+                peers: cursors,
                 actor: home.editors?.actor,
                 displayName: home.name,
                 canCreateTask: alive && !!file,

@@ -15,8 +15,8 @@ import {
   place,
   removeItems,
 } from './model.js'
-import { movingIds } from './containers.js'
-import { arrange, bounds, move } from './geometry.js'
+import { isContainer, movingIds } from './containers.js'
+import { arrange, bounds, carryContents, move } from './geometry.js'
 import { fromTemplate } from './templates.js'
 
 export function useEditor(props, emit) {
@@ -154,7 +154,12 @@ export function useEditor(props, emit) {
   }
 
   function update(patch, ids = selection.value, group = '') {
-    return replace(changeItems(page.value, ids, patch), ids, group)
+    const next = changeItems(page.value, ids, patch)
+    if (ids.length === 1 && (patch.x != null || patch.y != null)) {
+      const frame = page.value.shapes.find((item) => item.id === ids[0] && isContainer(item))
+      if (frame) return replace(carryContents(page.value, next, [frame]), ids, group)
+    }
+    return replace(next, ids, group)
   }
 
   function label(item, text) {
@@ -162,9 +167,23 @@ export function useEditor(props, emit) {
     return value !== item.label && update({ label: value }, [item.id], 'label-' + item.id)
   }
 
-  function copy() {
-    clipboard = copyItems(page.value, selection.value)
+  function copy(cut = false) {
+    if (!editable.value || !selection.value.length) return false
+    const source = copyItems(page.value, selection.value)
+    if (cut) {
+      // The clipboard only carries connections between two copied shapes.
+      // Reject a partial cut before changing the page or the previous clipboard.
+      const copied = new Set(items(source).map((item) => item.id))
+      if (selection.value.some((id) => !copied.has(id))) {
+        notice.value = t('Selecteer beide uiteinden van de verbinding om te knippen.')
+        return false
+      }
+      if (!replace(removeItems(page.value, [...copied]), [])) return false
+    }
+    if (!source.shapes.length) return false
+    clipboard = source
     copies = 0
+    return true
   }
 
   function paste(duplicate = false) {
@@ -212,7 +231,8 @@ export function useEditor(props, emit) {
     connect,
     update,
     label,
-    copy,
+    copy: () => copy(),
+    cut: () => copy(true),
     paste,
     remove,
     nudge,

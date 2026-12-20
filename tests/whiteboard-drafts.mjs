@@ -93,6 +93,28 @@ async function comments(page) {
   assert.equal(await draft(page), false)
   await page.close()
 }
+async function commentLayout(page) {
+  const { width, height } = page.viewportSize()
+  await button(page, 'Comment').click()
+  await page.mouse.click(width - 49, height - 157)
+  const editor = box(page, 'Comment')
+  await editor.fill('Visible discussion')
+  const pane = page.locator('.wb-comments')
+  const marker = page.locator('.wb-pin')
+  const assertClear = async () => {
+    const popup = await pane.boundingBox()
+    const pin = await marker.boundingBox()
+    assert.ok(pin && pin.x >= 0 && pin.y >= 0 && pin.x + pin.width < width)
+    if (width < 620) assert.ok(pin.y + pin.height < popup.y)
+    else assert.ok(pin.x + pin.width < popup.x)
+  }
+  await assertClear()
+  await button(page, 'Post').click()
+  await assertClear()
+  await button(page, 'Close').click()
+  assert.equal((await state(page)).items[0].text, 'Visible discussion')
+  await page.close()
+}
 async function timer(page) {
   await command(page, 'add', { type: 'frame', text: 'Workshop' })
   await button(page, 'Timer').click()
@@ -115,5 +137,7 @@ async function timer(page) {
 export async function drafts(browser) {
   await labels(await fixture(browser))
   await comments(await fixture(browser))
+  await commentLayout(await fixture(browser))
+  await commentLayout(await fixture(browser, { width: 390, height: 720 }))
   await timer(await fixture(browser))
 }

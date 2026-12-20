@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict'
 import { button, command, fixture, state } from './whiteboard-harness.mjs'
+import { createItem } from '../src/whiteboards/model.js'
 
 const clipboard = (page, source) =>
   page.locator('.wb-stage').evaluate((node, source) => {
@@ -88,7 +89,36 @@ async function organize(page) {
   assert.equal((await view(page)).canArrange, false)
   await page.close()
 }
+async function viewerJump(browser) {
+  const idea = createItem('note', { x: 4800, y: 120, text: 'Prepare a pilot' })
+  const distant = createItem('note', { x: -4800, y: -120, text: 'Other topic' })
+  const source = JSON.stringify({ version: 1, items: [idea, distant] })
+  const page = await fixture(browser, { source, readOnly: true })
+  const viewport = () => page.evaluate(() => window.testBoard.api.viewport())
+  const overview = await viewport()
+  await button(page, 'Voting').click()
+  await page.waitForFunction((width) => window.testBoard.api.viewport().width < width, overview.width)
+  await button(page, 'Go to Prepare a pilot').click()
+  await page.waitForFunction((width) => window.testBoard.api.viewport().width === width, overview.width)
+  const focused = await viewport()
+  assert.ok(Math.abs(focused.x - (idea.x + idea.w / 2)) < 0.1)
+  assert.ok(Math.abs(focused.y - (idea.y + idea.h / 2)) < 0.1)
+  assert.ok(focused.zoom >= 1)
+  assert.deepEqual(
+    (await view(page)).items.map((item) => item.id),
+    [idea.id],
+  )
+  await button(page, 'Zoom in').click()
+  const manual = await viewport()
+  assert.ok(manual.zoom > focused.zoom)
+  await button(page, 'Voting').click()
+  await button(page, 'Close').click()
+  assert.deepEqual(await viewport(), manual)
+  assert.deepEqual(await state(page), JSON.parse(source))
+  await page.close()
+}
 export async function layout(browser) {
+  await viewerJump(browser)
   await paste(await fixture(browser, { width: 360, height: 640 }))
   await organize(await fixture(browser))
   await compactTools(await fixture(browser, { width: 280, height: 640 }))

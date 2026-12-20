@@ -43,6 +43,12 @@ Copy a list from your meeting notes or spreadsheet. Focus the canvas and paste w
 
 To tidy existing ideas, select two or more unlocked notes, shapes or text objects and choose **Arrange in grid**. The grid preserves each item's size and leaves space between rows and columns. Undo a paste or an arrangement in a single step.
 
+### Move a selection without losing votes
+
+Select the objects and press **Ctrl + X** or **⌘ + X**. Pan to the destination on the same board. Press **Ctrl + V** or **⌘ + V**, or choose **Move here**. The originals stay in place until you paste. **Esc** cancels the move.
+
+The first paste moves the objects in one step and keeps their votes and connections. Later pastes make independent copies without votes. If someone changes a label or votes before you paste, the updates travel with the object. If a selected object moves, disappears or becomes locked, select again. A new idea entering a selected frame also cancels the move so you can review it. To move an attached arrow, include a connected object.
+
 ### Connect ideas
 
 Select a note, text object or shape. Click the **+** handle on its right to add a similar object and an arrow, then type the next step. To connect two existing objects, drag the handle to the target or draw an arrow from one object to another.
@@ -53,13 +59,13 @@ An attached arrow follows its endpoints when you move or resize them. Select it 
 
 1. Open **Frames** to see the presentation order. Click a thumbnail to focus that area or its play button to present from there. **Present** starts with a selected frame, the first frame or the entire board if there are no frames.
 2. Use **←** and **→**, **Page Up** and **Page Down**, or the on-screen arrows to step through the frames. **Esc** returns to the previous view.
-3. To let others follow you on a saved board with live collaboration, open the participant menu in the document header and choose **Present my view**. Colleagues can choose **Follow** beside your name. They can stop following in the same menu or move their own view. Frame presentation and broadcasting are separate controls. Stop broadcasting in the participant menu when finished.
+3. To let others follow you on a saved board with live collaboration, open the participant menu in the document header and choose **Present my view**. Colleagues can choose **Follow** beside your name. The shared view fits their screen, including the space left beside open panels. They can stop following in the same menu, move their own view or start editing. Choose **Hide other cursors** to hide pointers on your own screen. Your pointer stays visible to others. Frame presentation and broadcasting are separate controls. Stop broadcasting in the participant menu when finished.
 4. Use the **Shared timer** in the header to set a countdown of 1–90 minutes for everyone on the board. Editors can pause, resume or stop it. An unsaved board or a session without live controls has a local **Timer** instead. Saving the board does not publish an existing local countdown.
 5. Open **Voting** to review ideas and collect votes. On a narrow screen, look for the bar chart in the zoom controls. Anyone with view access can see the results.
 
 ### Collect votes and share the outcome
 
-- Ask editors to use the thumbs-up beside an idea, or select an object on the board and choose **Vote**. Each account has one vote per object. Click again to remove it. Counts update as edits arrive. Votes remain in the board until removed.
+- Ask editors to use the thumbs-up beside an idea, or select an object on the board and choose **Vote**. A blue badge with a filled thumb includes your vote. An outlined thumb shows votes from other people. Each account has one vote per object. Click again to remove it. Counts update as edits arrive. You can undo your vote on a locked note without changing anyone else's vote. Votes remain in the board until removed.
 - The panel lists sticky notes containing text, plus other objects that have received votes. Click an idea to find it on the canvas. For other items, use **Search board** and **Sort by votes**.
 - Use **Filter by frame** to choose the entire board, a particular frame or ideas outside frames. A frame includes objects fully within its bounds. Select a frame before opening **Voting** to start there. If a colleague removes the chosen frame, choose another scope to continue.
 - Equal scores share a rank. With two ideas tied for first, the next idea ranks third. Ideas without votes have no rank. **Find an idea** and **With votes** narrow the list while keeping ranks within the chosen scope. Totals reflect the filtered rows.
@@ -97,7 +103,7 @@ Use **Templates → Import Excalidraw** for a local `.excalidraw` JSON drawing. 
 
 The conversion approximates appearance. Arrows become straight lines between endpoints. Rotation, custom fonts, bindings, exact strokes, linked content and embedded images are omitted. Unsupported object types are skipped with a count. Keep the original file if you need to preserve the original appearance.
 
-Use **Export** to download the whole board or the current selection as SVG or PNG. These images include artwork and vote totals. Text can wrap differently because standalone images use a system font. Exports exclude discussions, cursors, controls and selection outlines. The PNG is limited to 4,096 pixels on the longest side. Export smaller selections for detail. Keep the `.osboard` file for editing.
+Use **Export** to download the whole board or the current selection as SVG or PNG. These images include artwork and vote totals. The badges in an exported image show totals without marking your own votes. Text can wrap differently because standalone images use a system font. Exports exclude discussions, cursors, controls and selection outlines. The PNG is limited to 4,096 pixels on the longest side. Export smaller selections for detail. Keep the `.osboard` file for editing.
 
 The editor reads version 1 JSON boards up to 4 MiB and 2,000 objects, including posted comments and replies. It accepts up to 4,000 UTF-16 code units per label or message, 4,096 points per stroke and 1,000 votes per object. An object can be up to 20,000 board units wide or tall. Positions are bounded at ±1,000,000 units. The same file size and element count limits apply to an Excalidraw import. Native Miro archives and Nextcloud Whiteboard files use different formats.
 
@@ -112,6 +118,7 @@ Focus the drawing canvas before using shortcuts. On macOS, use **⌘** in place 
 | Rectangle, ellipse or diamond | R, O or D |
 | Arrow or pen | A or P |
 | Place the chosen object in the center, or edit the selection | Enter |
+| Select the previous or next object | `[` or `]` |
 | Move the selection, with a larger step when holding Shift | Arrow keys |
 | Select all or search | Ctrl + A or Ctrl + F |
 | Copy, cut or paste | Ctrl + C, Ctrl + X or Ctrl + V |

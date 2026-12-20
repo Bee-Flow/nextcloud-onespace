@@ -101,6 +101,29 @@ test('conflicting notes stay readable even if another note occupies the adjacent
   assert.equal(copy.x, a.x)
   assert.equal(copy.y, a.y + a.h + 20)
 })
+test('locks can be merged with votes in either order without copying the note', () => {
+  for (const locked of [false, true]) {
+    const original = { ...a, locked }
+    const ballot = { ...original, votes: { alice: true, bob: true } }
+    const change = { ...original, locked: !locked }
+    for (const [ours, theirs] of [
+      [ballot, change],
+      [change, ballot],
+    ]) {
+      const result = mergeBoard([original], [ours], [theirs])
+      assert.deepEqual(result.conflicts, [])
+      assert.deepEqual(result.items, [{ ...change, votes: ballot.votes }])
+    }
+    for (const concurrent of [
+      { ...ballot, text: 'Other label' },
+      { ...ballot, x: 348 },
+    ]) {
+      assert.deepEqual(mergeBoard([original], [concurrent], [change]).conflicts, [a.id])
+      assert.deepEqual(mergeBoard([original], [change], [concurrent]).conflicts, [a.id])
+    }
+  }
+})
+
 test('protects against deletion, new locks, overlapping coordinates and colliding ids', () => {
   for (const [base, ours, theirs] of [
     [[a], [], [withText]],

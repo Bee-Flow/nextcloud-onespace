@@ -121,6 +121,32 @@ test('undo and redo reverse only local properties and preserve other actors’ v
   assert.deepEqual(history.redo(), patch({ ...again, votes: { alice: true, bob: true } }))
 })
 
+test('undo and redo of a vote on a locked note leave the other voters and earlier work alone', () => {
+  const locked = { ...note, locked: true }
+  const history = createHistory([locked])
+  history.commit(patch(other))
+  history.commit(patch({ ...locked, votes: { alice: true } }))
+  const together = { ...locked, votes: { alice: true, bob: true } }
+  history.applyPatch(patch(together))
+  const theirs = { ...locked, votes: { bob: true } }
+  assert.deepEqual(history.undo(), patch(theirs))
+  assert.deepEqual(history.items, [theirs, other])
+  assert.deepEqual(history.redo(), patch(together))
+  assert.deepEqual(history.items, [together, other])
+})
+
+test('one undo stops at a remote lock instead of deleting a previous unrelated insertion', () => {
+  const history = createHistory([note])
+  history.commit(patch(other))
+  history.commit(patch({ ...note, text: 'Changed' }))
+  const locked = { ...note, text: 'Changed', locked: true }
+  history.applyPatch(patch(locked))
+  assert.equal(history.undo(), null)
+  assert.deepEqual(history.items, [locked, other])
+  assert.equal(history.canUndo, true)
+  assert.deepEqual(history.undo().deletes, [other.id])
+})
+
 test('stale undo cannot delete someone’s changes or recreate a remotely deleted item', () => {
   const history = createHistory()
   history.commit(patch(note))

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { clipboard } from './whiteboard-clipboard.mjs'
 import { results } from './whiteboard-results.mjs'
 import { layout } from './whiteboard-layout.mjs'
 import { drafts } from './whiteboard-drafts.mjs'
@@ -290,6 +291,7 @@ try {
   await workshops(browser)
   await drafts(browser)
   await layout(browser)
+  await clipboard(browser)
   await results(browser)
   assert.deepEqual(errors, [])
   console.log(

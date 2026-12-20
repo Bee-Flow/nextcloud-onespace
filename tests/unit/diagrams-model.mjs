@@ -98,6 +98,24 @@ test('copy and paste duplicate only internal connectors and deleting a node remo
   assert.deepEqual(restored, page)
 })
 
+test('pasting on a smaller page keeps relative positions, spacing and off-center waypoints', () => {
+  const page = createPage()
+  page.shapes = [
+    makeShape('a', 'process', { x: 550, y: 430, w: 160, h: 80 }),
+    makeShape('b', 'process', { x: 1040, y: 720, w: 160, h: 80 }),
+  ]
+  page.connectors = [makeConnector('ab', 'a', 'b', { bendX: 450, bendY: 400 })]
+  const small = { ...createPage(), width: 200, height: 200 }
+  const { page: pasted } = pasteItems(small, copyItems(page, ['a', 'b']))
+  assert.equal(pasted.width, 750)
+  assert.equal(pasted.height, 400)
+  assert.equal(pasted.shapes[1].x - pasted.shapes[0].x, 490)
+  assert.equal(pasted.shapes[1].y - pasted.shapes[0].y, 290)
+  assert.equal(pasted.connectors[0].bendX, pasted.shapes[0].x - 100)
+  assert.equal(pasted.connectors[0].bendY, pasted.shapes[0].y - 30)
+  assert.equal(small.width, 200)
+})
+
 test('routes follow moved endpoints and never emit invalid numbers for overlapping shapes', () => {
   const a = makeShape('a', 'decision', { x: 0, y: 0, w: 100, h: 100 })
   const b = makeShape('b', 'ellipse', { x: 300, y: 0, w: 100, h: 100 })

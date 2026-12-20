@@ -24,7 +24,7 @@ function summary(item) {
 }
 
 // Keep the integration's view small. Never expose voter IDs or mutable references.
-export function boardCommands(props, board, view) {
+export function boardCommands(props, board, view, cutting) {
   function list({ offset = 0, limit = 20 } = {}) {
     check(Number.isSafeInteger(offset) && offset >= 0 && Number.isInteger(limit) && limit >= 1 && limit <= 50)
     const items = board.sorted.value.slice(offset, offset + limit).map(summary)
@@ -45,7 +45,11 @@ export function boardCommands(props, board, view) {
       readOnly: props.readOnly,
       ready: board.ready.value,
       pending: Boolean(
-        board.draft.value || board.commenting.value || board.presenting.value || board.panel.value === 'paste',
+        cutting?.value ||
+        board.draft.value ||
+        board.commenting.value ||
+        board.presenting.value ||
+        board.panel.value === 'paste',
       ),
       canArrange: canArrange(),
       canUndo: board.canReverse(false),
@@ -97,6 +101,7 @@ export function boardCommands(props, board, view) {
   async function execute(command, args = {}) {
     check(board.ready.value && props.active && record(args))
     if (command === 'board.list') return list(args)
+    if (cutting?.value) throw Error(t('Plak de selectie of annuleer het knippen.'))
     if (flags().pending) throw Error(t('Rond eerst de tekstbewerking af.'))
     if (command === 'board.focus') {
       board.focus(board.index.value.get(args.id))

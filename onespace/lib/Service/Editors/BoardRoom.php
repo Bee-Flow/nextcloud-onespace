@@ -83,7 +83,15 @@ final class BoardRoom {
         if ($x === null || $y === null || !(is_int($zoom) || is_float($zoom)) || $zoom < 0.00005 || $zoom > 5) {
             return null;
         }
-        return ['x' => $x, 'y' => $y, 'zoom' => $zoom];
+        $position = ['x' => $x, 'y' => $y, 'zoom' => $zoom];
+        // An older or incomplete view still carries a usable center and zoom.
+        $width = $view['width'] ?? null;
+        $height = $view['height'] ?? null;
+        if (is_int($width) && is_int($height) && $width > 0 && $height > 0 && max($width, $height) <= 65536) {
+            $position['width'] = $width;
+            $position['height'] = $height;
+        }
+        return $position;
     }
 
     private function coordinate(mixed $value): ?float {

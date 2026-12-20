@@ -1,11 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, shallowRef } from 'vue'
 import { atPoint } from './bends.js'
-import { center, move, resize } from './geometry.js'
+import { center, handlePoint, move, resize } from './geometry.js'
 import { isContainer, encloses, movingIds } from './containers.js'
 import { changeItems, intersects, items, snap } from './model.js'
 
 export const dragType = 'application/x-onespace-shape'
+export function resizeTarget(shape, direction, zoom) {
+  // Keep the outside easy to grab. Clip the inner edges at the midpoint
+  // between handles so that even a small shape still has a draggable centre.
+  const radius = 13 / zoom
+  const x = Math.min(radius, shape.w / 4)
+  const y = Math.min(radius, shape.h / 4)
+  const left = direction.includes('w') ? radius : x
+  const top = direction.includes('n') ? radius : y
+  return {
+    x: -left,
+    y: -top,
+    width: left + (direction.includes('e') ? radius : x),
+    height: top + (direction.includes('s') ? radius : y),
+  }
+}
 export function sheetPoint(svg, clientX, clientY) {
   const box = svg.getBoundingClientRect()
   return {
@@ -121,7 +136,9 @@ export function useGestures(editor, svg, viewport) {
       const y = snap(drag.bend.y + end.y - drag.start.y, grid)
       preview.value = changeItems(drag.page, [drag.item.id], atPoint(drag.page, x, y))
     } else if (drag.kind === 'resize') {
-      const dimensions = resize(drag.item, drag.handle, end, drag.page, grid)
+      const origin = handlePoint(drag.item, drag.handle)
+      const corner = { x: origin.x + end.x - drag.start.x, y: origin.y + end.y - drag.start.y }
+      const dimensions = resize(drag.item, drag.handle, corner, drag.page, grid)
       preview.value = changeItems(drag.page, [drag.item.id], dimensions)
     } else if (drag.kind === 'link') {
       line.value = { start: center(drag.item), end }
@@ -175,9 +192,17 @@ export function drop(editor, svg, event, stencil, fields = {}) {
   svg.focus()
 }
 
-export function cycle(editor, direction) {
-  const all = items(editor.page)
-  if (!all.length) return
-  const index = all.findIndex((item) => editor.selection.includes(item.id))
-  editor.select([all[(index + direction + all.length) % all.length].id])
+export function nextObject(editor, direction, candidate) {
+  // Browsing targets must leave the source selected until the user confirms.
+  const connecting = editor.tool === 'connect'
+  const all = connecting ? editor.page.shapes : items(editor.page)
+  const source = connecting && editor.single?.type ? editor.single : null
+  const current = connecting ? candidate || source : editor.selected[0]
+  let index = all.indexOf(current)
+  if (index < 0 && direction < 0) index = 0
+  for (let step = 0; step < all.length; step++) {
+    index = (index + direction + all.length) % all.length
+    if (all[index] !== source) return all[index]
+  }
+  return null
 }

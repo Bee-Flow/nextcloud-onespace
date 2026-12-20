@@ -56,11 +56,15 @@ async function voting(page) {
   assert.deepEqual(await total(), ['4', '5', '0'])
   assert.deepEqual(await ranks(), ['1', '1', '3', '—'])
   const demo = button(panel, 'Vote for Record a demo · 2')
+  const badge = page.locator('[data-item="' + b.id + '"]')
+  assert.equal(await badge.getAttribute('aria-description'), 'Votes: 2')
   await demo.press('Enter')
+  assert.equal(await badge.getAttribute('aria-description'), 'Votes: 3, including yours')
   assert.equal(await rows.first().locator('.wb-jump').innerText(), b.text)
   const remove = button(panel, 'Remove vote for Record a demo · 3')
   assert.equal(await remove.evaluate((node) => document.activeElement === node), true)
   await remove.press('Space')
+  assert.equal(await badge.getAttribute('aria-description'), 'Votes: 2')
   assert.equal(await demo.evaluate((node) => document.activeElement === node), true)
   await button(panel, 'Vote for Send invitations · 0').click()
   assert.equal(await button(panel, 'Remove vote for Send invitations · 1').getAttribute('aria-pressed'), 'true')
@@ -122,6 +126,22 @@ async function handoff(page) {
   await assert.rejects(command(page, 'task', { id: a.id }))
   await page.close()
 }
+async function narrowHandoff(page) {
+  const panel = await show(page)
+  const create = button(panel, 'Create task from Record a demo')
+  assert.equal(await create.isVisible(), true)
+  assert.equal(await create.innerText(), 'Create task')
+  assert.equal(
+    await panel.evaluate((node) =>
+      [node, node.querySelector('.wb-ballots')].every((el) => el.scrollWidth <= el.clientWidth),
+    ),
+    true,
+  )
+  await create.click()
+  assert.deepEqual(await tasks(page), [b.text])
+  assert.deepEqual(await state(page), JSON.parse(source))
+  await page.close()
+}
 async function viewer(page) {
   await command(page, 'focus', { id: frame.id })
   const panel = await show(page)
@@ -155,6 +175,7 @@ async function longList(browser) {
   await page.close()
 }
 export async function results(browser) {
+  await narrowHandoff(await fixture(browser, { source, width: 320, height: 585, canCreateTask: true }))
   await longList(browser)
   await voting(await fixture(browser, { source, canCreateTask: true }))
   await handoff(await fixture(browser, { source }))

@@ -173,17 +173,35 @@ section.os-diagrams {
 .os-diagrams .od-tabs button { padding:4px 12px;min-width:40px;max-width:180px;flex-shrink:0 }
 .os-diagrams .od-tabs span { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 .os-diagrams .od-tabs button[aria-current=page] { background:var(--od-active);color:var(--od-accent);font-weight:620 }
-.os-diagrams .od-summary { color:var(--od-muted);margin-inline-start:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.os-diagrams .od-summary { color:var(--od-muted);margin-inline-start:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.os-diagrams .od-connecting { background:var(--od-tone) }
+.os-diagrams .od-connecting .od-tabs { max-width:28% }
+.os-diagrams .od-connecting .od-summary { font-size:14px;font-weight:600;color:var(--od-ink) }
+.os-diagrams .od-connect-keys { flex-shrink:0;margin-inline-start:8px;color:var(--od-muted) }
 .os-diagrams .od-zoom { margin-inline-start:auto;flex-shrink:0 }
 .os-diagrams .od-zoom output { min-width:38px;text-align:center }
 @container diagrams (max-width:900px) {
   .os-diagrams .od-toolbar .od-caption { display:none }
   .os-diagrams .od-toolbar,.os-diagrams .od-foot { padding-inline:7px }
+  .os-diagrams .od-connecting :is(.od-tabs,.od-add-page) { display:none }
+  .os-diagrams .od-connecting .od-summary { margin-inline-start:6px }
 }
 @container diagrams (max-width:680px) {
-  .os-diagrams .od-summary { display:none }
+  .os-diagrams .od-foot:not(.od-connecting) .od-summary {
+    position:absolute;
+    width:1px;
+    height:1px;
+    clip-path:inset(50%);
+  }
   .os-diagrams .od-tools { gap:2px }
   .os-diagrams .od-separator { margin-inline:2px }
+}
+@container diagrams (max-width:530px) {
+  .os-diagrams .od-connecting .od-zoom>:not(.od-zoom-step) { display:none }
+  .os-diagrams .od-connecting .od-summary { flex:1 }
+}
+@media (hover:none) and (pointer:coarse) {
+  .os-diagrams .od-connecting .od-connect-keys { display:none }
 }
 @container diagrams (max-width:430px) {
   .os-diagrams .od-toolbar .od-button { min-height:37px }

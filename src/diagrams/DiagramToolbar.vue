@@ -80,6 +80,7 @@ function hide() {
         class="od-active"
         :icon="Waypoints"
         :name="t('Verbinden')"
+        aria-keyshortcuts="C"
         :aria-pressed="editor.tool === 'connect'"
         caption
         @click="tool(editor.tool === 'connect' ? 'select' : 'connect')"

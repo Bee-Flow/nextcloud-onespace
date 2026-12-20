@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { cycle } from './gestures.js'
 import { items } from './model.js'
 
 function moveKey(editor, event) {
@@ -17,10 +16,7 @@ function command(editor, event, key) {
     a: () => editor.select(items(editor.page).map((item) => item.id)),
     d: () => editor.paste(true),
     c: () => editor.copy(),
-    x: () => {
-      editor.copy()
-      editor.remove()
-    },
+    x: () => editor.cut(),
     v: () => editor.paste(),
     y: () => editor.history(true),
     z: () => editor.history(event.shiftKey),
@@ -31,14 +27,29 @@ function command(editor, event, key) {
   event.preventDefault()
 }
 
+function editKey(editor, canvas, event, key) {
+  if (!editor.editable) return false
+  if (key === 'c') editor.tool = 'connect'
+  else if (key === 'v') editor.tool = 'select'
+  else if (editor.tool === 'connect') {
+    if (key.startsWith('arrow')) canvas.browse(key === 'arrowleft' || key === 'arrowup' ? -1 : 1)
+    else if (key === 'enter' && !event.repeat) canvas.confirmShape()
+    else return false
+  } else if (key === 'enter' || key === 'f2') {
+    if (!event.repeat) canvas.edit()
+  } else if (key === 'delete' || key === 'backspace') editor.remove()
+  else return moveKey(editor, event)
+  return true
+}
+
 export function shortcut(editor, canvas, event) {
   if (event.defaultPrevented || event.isComposing || event.target.closest('input,textarea,select,[contenteditable]'))
     return
   const key = event.key.toLowerCase()
   if (key === 'escape') {
     canvas.cancel()
+    if (editor.tool !== 'connect') editor.select([])
     editor.tool = 'select'
-    editor.select([])
     return
   }
   if (event.altKey) return
@@ -47,15 +58,10 @@ export function shortcut(editor, canvas, event) {
     return
   }
   if (event.target.closest('button')) return
-  if (key === '[' || key === ']') cycle(editor, key === '[' ? -1 : 1)
+  if (key === '[' || key === ']') canvas.browse(key === '[' ? -1 : 1)
   else if (key === '0') canvas.fit()
   else if (key === '+' || key === '=') canvas.zoomBy(1.2)
   else if (key === '-') canvas.zoomBy(1 / 1.2)
-  else if (!editor.editable) return
-  else if (key === 'enter' || key === 'f2') canvas.edit()
-  else if (key === 'delete' || key === 'backspace') editor.remove()
-  else if (key === 'c') editor.tool = 'connect'
-  else if (key === 'v') editor.tool = 'select'
-  else if (!moveKey(editor, event)) return
+  else if (!editKey(editor, canvas, event, key)) return
   event.preventDefault()
 }

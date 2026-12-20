@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
+@container whiteboard (min-width:761px) and (min-height:581px) {
+  .os-whiteboard .wb-box.wb-pop:is(.wb-voting,.wb-comments) {max-height:min(710px,100% - 170px)}
+}
 @container whiteboard (max-width:860px) {
   .os-whiteboard .wb-label,.os-whiteboard .wb-badge {display:none}
   .os-whiteboard .wb-history .wb-button:has(.wb-label),.os-whiteboard .wb-secondary button {padding:0}
@@ -33,7 +36,8 @@
     gap:4px;
   }
   .os-whiteboard .wb-zoom {bottom:calc(var(--wb-gap) + var(--wb-size) + 20px);--wb-size:32px}
-  .os-whiteboard:has(.wb-tool-options) .wb-zoom {display:none}
+  .os-whiteboard:has(.wb-tool-options,.wb-voting,.wb-comments) .wb-zoom {display:none}
+  .os-whiteboard:has(.wb-voting,.wb-comments) .wb-tools {display:none}
   .os-whiteboard .wb-box.wb-selected {--wb-size:32px;max-width:100%}
   .os-whiteboard .wb-intro {top:46%}
   .os-whiteboard .wb-intro h3 {font-size:24px}
@@ -65,6 +69,19 @@
 }
 @container whiteboard (max-width:570px) or (max-height:451px) {
   .os-whiteboard .wb-starters {display:none}
+}
+@container whiteboard (max-width:620px) {
+  .os-whiteboard .wb-box.wb-pop.wb-comments {
+    top:auto;
+    bottom:10px;
+    left:10px;
+    width:auto;
+    max-height:min(420px,55%);
+    padding:10px;
+    gap:8px;
+  }
+  .os-whiteboard .wb-comments .wb-thread-list {min-height:62px}
+  .os-whiteboard .wb-comments .wb-reply textarea {min-height:48px}
 }
 @container whiteboard (max-width:570px) {
   .os-whiteboard .wb-box.wb-pop {--wb-gap:10px;max-width:calc(100% - 20px)}

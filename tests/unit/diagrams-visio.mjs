@@ -71,3 +71,50 @@ test('Visio exports the actual automatically routed corners without creating a m
   assert.doesNotMatch(edge, /OneSpaceBend/)
   assert.equal((xml.match(/<Connect FromSheet=/g) || []).length, 2)
 })
+
+test('Visio geometry keeps its endpoints glued when initially aligned cards move off axis', () => {
+  for (const [x, y] of [
+    [450, 75],
+    [75, 450],
+  ]) {
+    const horizontal = y === 75
+    for (const options of [{}, { route: 'straight' }, { bendX: 400, bendY: 400 }]) {
+      const page = createPage()
+      page.shapes = [makeShape('a', 'process', { x: 75, y: 75 }), makeShape('b', 'process', { x, y })]
+      page.connectors = [makeConnector('ab', 'a', 'b', options)]
+      const xml = visioParts(visioBytes([page])).get('visio/pages/page1.xml')
+      const geometry = xml.slice(xml.lastIndexOf('<Section N="Geometry"'), xml.lastIndexOf('</Section>'))
+      const lines = [...geometry.matchAll(/<Row T="LineTo"[^>]*>(.*?)<\/Row>/g)].map((match) => match[1])
+      assert.match(lines.at(-1), /N="X" [^>]*F="Width(?:\*1)?"/)
+      assert.match(lines.at(-1), /N="Y" [^>]*F="Height(?:\*1)?"/)
+      if (options.route === 'straight') assert.equal(lines.length, 1)
+      if (!options.route && !options.bendX) {
+        assert.equal(lines.length, 3)
+        const axis = horizontal ? 'Width' : 'Height'
+        const cross = horizontal ? 'Height' : 'Width'
+        assert.ok(lines[0].includes('F="' + axis + '*0.5"'))
+        assert.ok(lines[1].includes('F="' + axis + '*0.5"'))
+        assert.ok(lines[0].includes('F="' + cross + '*0"'))
+        assert.ok(lines[1].includes('F="' + cross + '*1"'))
+      }
+    }
+  }
+})
+
+test('Visio assigns separate editable connection points to opposite service calls', () => {
+  const page = createPage()
+  page.shapes = [makeShape('a', 'process', { x: 50, y: 50 }), makeShape('b', 'process', { x: 480, y: 50 })]
+  page.connectors = [makeConnector('ab', 'a', 'b'), makeConnector('ba', 'b', 'a')]
+  const xml = visioParts(visioBytes([page])).get('visio/pages/page1.xml')
+  const ports = [...xml.matchAll(/<Section N="Connection">(.*?)<\/Section>/g)]
+  assert.equal(ports.length, 2)
+  for (const [, section] of ports) {
+    const fractions = [...section.matchAll(/<Cell N="Y" [^>]+F="Height\*([0-9.]+)"/g)].map((match) => Number(match[1]))
+    assert.equal(fractions.length, 2)
+    assert.notEqual(fractions[0], fractions[1])
+    assert.ok(fractions.every((value) => value > 0 && value < 1))
+  }
+  assert.equal((xml.match(/ToCell="Connections.X1"/g) || []).length, 2)
+  assert.equal((xml.match(/ToCell="Connections.X2"/g) || []).length, 2)
+  assert.doesNotMatch(xml, /OneSpaceBend/)
+})

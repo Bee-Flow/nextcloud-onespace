@@ -100,7 +100,11 @@ function collect(model) {
 }
 
 function position(entry, entries) {
-  let { x, y, hidden } = entry
+  // Edge geometry describes its label. Its waypoints use the parent's coordinates.
+  const link = attr(entry.node, 'edge') === '1'
+  let x = link ? 0 : entry.x
+  let y = link ? 0 : entry.y
+  let hidden = entry.hidden
   let parent = entries.get(entry.parent)
   let depth = 0
   while (parent) {
@@ -147,13 +151,15 @@ function vertex(entry, point) {
   })
 }
 
-function bend(geometry) {
+function bend(geometry, offset) {
   const waypoints = children(geometry, 'Array').find((row) => attr(row, 'as') === 'points')
   if (!waypoints || waypoints.childElementCount !== 1) return {}
   const point = child(waypoints, 'mxPoint')
-  return readBend(attr(point, 'x'), attr(point, 'y'))
+  const bend = readBend(attr(point, 'x'), attr(point, 'y'))
+  if (bend.bendX == null) return {}
+  return { bendX: Math.round(bend.bendX + offset.x), bendY: Math.round(bend.bendY + offset.y) }
 }
-function edge({ node, id, style, label, geometry }, mapping) {
+function edge({ node, id, key, style, label, geometry, offset }, mapping, captions) {
   const from = mapping.get(attr(node, 'source'))
   const to = mapping.get(attr(node, 'target'))
   if (!from || !to || from === to) return null
@@ -161,19 +167,22 @@ function edge({ node, id, style, label, geometry }, mapping) {
   const arrowEnd = style.endArrow !== 'none'
   const reverse = arrowStart && !arrowEnd
   return makeConnector(id, reverse ? to : from, reverse ? from : to, {
-    label,
+    label: [label, ...(captions.get(key) || [])].filter(Boolean).join('\n').slice(0, LIMITS.label).toWellFormed(),
     ...lineStyle(style, '#506783'),
-    ...bend(geometry),
+    ...bend(geometry, offset),
     route: style.noEdgeStyle === '1' || !style.edgeStyle ? 'straight' : 'orthogonal',
     arrows: arrowStart && arrowEnd ? 'both' : arrowStart || arrowEnd ? 'end' : 'none',
   })
 }
 
 export function fitPage(page, width, height) {
-  const minX = Math.min(0, ...page.shapes.map((item) => item.x))
-  const minY = Math.min(0, ...page.shapes.map((item) => item.y))
-  const maxX = Math.max(0, ...page.shapes.map((item) => item.x + item.w))
-  const maxY = Math.max(0, ...page.shapes.map((item) => item.y + item.h))
+  const bends = page.connectors.filter((item) => item.bendX != null)
+  const xs = bends.map((item) => item.bendX)
+  const ys = bends.map((item) => item.bendY)
+  const minX = Math.min(0, ...xs, ...page.shapes.map((item) => item.x))
+  const minY = Math.min(0, ...ys, ...page.shapes.map((item) => item.y))
+  const maxX = Math.max(0, ...xs, ...page.shapes.map((item) => item.x + item.w))
+  const maxY = Math.max(0, ...ys, ...page.shapes.map((item) => item.y + item.h))
   if (maxX - minX > LIMITS.side || maxY - minY > LIMITS.side) tooLarge()
   page.width = clamp(Math.max(Math.round(width), maxX - minX), 200, LIMITS.side)
   page.height = clamp(Math.max(Math.round(height), maxY - minY), 200, LIMITS.side)
@@ -187,15 +196,23 @@ function parsePage(model, page) {
   const entries = collect(model)
   const mapping = new Map()
   const edges = []
+  const captions = new Map()
   for (const entry of entries.values()) {
     const point = position(entry, entries)
     if (point.hidden) continue
-    if (attr(entry.node, 'edge') === '1') edges.push(entry)
+    if (attr(entry.node, 'edge') === '1') edges.push({ ...entry, offset: point })
     if (attr(entry.node, 'vertex') !== '1' || entry.style.shape === 'group') continue
+    // Draw.io can store captions as relative child vertices before or after
+    // their edge. Their coordinates are label offsets, never page positions.
+    if (entry.style.shape === 'edgeLabel' && attr(entries.get(entry.parent)?.node, 'edge') === '1') {
+      if (!captions.has(entry.parent)) captions.set(entry.parent, [])
+      captions.get(entry.parent).push(entry.label)
+      continue
+    }
     page.shapes.push(vertex(entry, point))
     mapping.set(entry.key, entry.id)
   }
-  page.connectors = edges.map((row) => edge(row, mapping)).filter(Boolean)
+  page.connectors = edges.map((row) => edge(row, mapping, captions)).filter(Boolean)
   const width = numeric(attr(model, 'pageWidth'), page.width)
   const height = numeric(attr(model, 'pageHeight'), page.height)
   return fitPage(page, width, height)

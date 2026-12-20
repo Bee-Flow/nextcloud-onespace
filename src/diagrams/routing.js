@@ -3,6 +3,7 @@ import { center } from './geometry.js'
 import { isContainer } from './containers.js'
 import { connectorLabel } from './connectorLabels.js'
 import { detour } from './detour.js'
+import { parallelGroups, spread } from './tracks.js'
 
 function boundary(item, towards) {
   const { x, y } = center(item)
@@ -126,7 +127,11 @@ function automatic(a, b, page) {
   return other
 }
 
-export function route(link, nodes, page = space(nodes)) {
+function distinct(line) {
+  return line.filter((point, i) => i === 0 || point.x !== line[i - 1].x || point.y !== line[i - 1].y)
+}
+
+export function route(link, nodes, page = space(nodes), track) {
   const a = nodes.get(link.from)
   const b = nodes.get(link.to)
   const manual = link.bendX != null ? { x: link.bendX, y: link.bendY } : null
@@ -135,8 +140,8 @@ export function route(link, nodes, page = space(nodes)) {
     ? viaPoint(a, b, manual, straight)
     : straight
       ? [boundary(a, center(b)), boundary(b, center(a))]
-      : automatic(a, b, page)
-  const points = line.filter((point, i) => i === 0 || point.x !== line[i - 1].x || point.y !== line[i - 1].y)
+      : track?.points || automatic(a, b, page)
+  const points = distinct(line)
   const middle = midpoint(points)
   return {
     path: roundedPath(points),
@@ -144,7 +149,7 @@ export function route(link, nodes, page = space(nodes)) {
     arrows:
       (link.arrows === 'both' ? arrow(points[0], points[1], link.strokeWidth) : '') +
       (link.arrows !== 'none' ? arrow(points.at(-1), points.at(-2), link.strokeWidth) : ''),
-    ...connectorLabel(link.label, points, middle, page),
+    ...connectorLabel(link.label, points, middle, page, track?.outside),
     bend: manual || middle,
   }
 }
@@ -156,7 +161,18 @@ export function pageRoutes(page) {
   if (cache.has(page)) return cache.get(page)
   const nodes = new Map(page.shapes.map((item) => [item.id, item]))
   const context = space(nodes, page.width, page.height)
-  const lines = new Map(page.connectors.map((item) => [item.id, route(item, nodes, context)]))
+  const groups = parallelGroups(page.connectors)
+  const tracks = new Map()
+  const lines = new Map()
+  for (const item of page.connectors) {
+    const group = groups.get(item.id)
+    if (group) {
+      const a = nodes.get(item.from),
+        b = nodes.get(item.to)
+      spread(group, distinct(automatic(a, b, context)), a, b, context, tracks)
+    }
+    lines.set(item.id, route(item, nodes, context, tracks.get(item.id)))
+  }
   cache.set(page, lines)
   return lines
 }

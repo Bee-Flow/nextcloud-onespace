@@ -69,7 +69,7 @@
 .os-diagrams .od-icon-picker>svg { flex-shrink:0;border-radius:6px }
 .os-diagrams .od-icon-picker select { flex:1 }
 .os-diagrams .od-objects button { min-height:34px;padding-inline:4px 8px;gap:10px }
-.os-diagrams .od-objects button small { font-size:12px;max-width:82px }
+.os-diagrams .od-objects button small { font-size:12px;max-width:55% }
 .os-diagrams .od-objects .od-container { color:var(--od-ink);font-weight:630 }
 .os-diagrams .od-objects .od-child { padding-inline-start:20px }
 .os-diagrams .od-objects .od-connector { color:var(--od-muted);font-weight:460 }
