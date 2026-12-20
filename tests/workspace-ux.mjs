@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { engine, launch } from './launch.mjs'
 import { fileLookup } from './file-lookup.mjs'
 import { dailyWork } from './daily-work.mjs'
+import { unifiedPlanner } from './planner-unified.mjs'
+import { plannerLauncher } from './planner-launcher.mjs'
 import { build } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
@@ -26,7 +28,7 @@ async function bundle(name) {
 const [layout,home]=await Promise.all(['layout','home'].map(bundle))
 const browser=await launch()
 const errors=[]
-async function fixture(lang,width,dark,sample=false,time) {
+async function fixture(lang,width,dark,sample=false,time,pins) {
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:820},locale:lang,timezoneId:'Europe/Amsterdam',
     colorScheme:dark?'dark':'light',reducedMotion:'reduce'})
   if(time)await page.clock.setFixedTime(new Date(time))
@@ -118,6 +120,7 @@ async function fixture(lang,width,dark,sample=false,time) {
       actions:{file:'Voorbeeldactie voor bestanden'}}
     window.mock.opened=0
   })
+  if(pins)await page.evaluate(ids=>localStorage.setItem('wp-pinned::test',JSON.stringify(ids)),pins)
   await page.addScriptTag({content:layout})
   await page.addScriptTag({content:home})
   await page.locator('.wp-table').waitFor()
@@ -125,8 +128,12 @@ async function fixture(lang,width,dark,sample=false,time) {
 }
 
 try {
+  await plannerLauncher(fixture)
+  console.log('✓ '+engine+' · Planner shortcuts, old pins, draft resume and quick commands')
   await fileLookup(fixture)
   console.log('✓ '+engine+' · File lookup, cancellation, pagination and retry')
+  await unifiedPlanner(fixture)
+  console.log('✓ '+engine+' · Combined Planner, task links, permissions, My day and sprints')
   await dailyWork(fixture)
   console.log('✓ '+engine+' · My day, concurrent calendars, access changes, linked file drafts and keyboard filters')
   for(const [lang,width,dark] of [['nl',390,false],['en',320,true]]) {

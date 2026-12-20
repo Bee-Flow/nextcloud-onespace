@@ -10,6 +10,7 @@ const bundles = {
     feature: 'planner',
     parts: ['base', 'navigation', 'kanban', 'dialogs', 'cards', 'planning', 'poker', 'responsive'],
   },
+  tasks: { feature: 'tasks', parts: ['base', 'workspace', 'agenda'] },
 }
 
 const license = '/* SPDX-License-Identifier: AGPL-3.0-or-later */\n'

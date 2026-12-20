@@ -20,11 +20,10 @@ See your next meeting alongside recent documents, turn a file or email into a ta
 | [Photo editor](docs/photo-editor.md) | Crop and adjust a photo, select objects with Magic lasso, fill a background or redact private details. Save a separate copy. |
 | [My day](docs/workspace.md#plan-the-next-seven-days) | Choose a day to see meetings, personal tasks and assigned Planner cards next to your documents. |
 | [Home and Files](docs/workspace.md) | Press **/** to filter a list by name or folder. Choose **Create task** beside a file to keep a link to it. |
-| [My tasks](docs/tasks.md) | See personal CalDAV tasks and assigned Planner cards together. Turn a message into a task with a due date. |
-| [Planner](docs/planner.md) | Organise cards on a board, prioritise a backlog, run sprints and estimate work together in Planning Poker. |
+| [Planner](docs/planner.md) | See your personal tasks and assigned cards in [My tasks](docs/tasks.md). Switch to boards to prioritise the backlog, run sprints and estimate work with Planning Poker. |
 | [Calendar and booking links](docs/appointments.md) | Offer available times and let a guest book an appointment by email without a Nextcloud account. |
 
-[![Project Atlas sprint board with cards in To do, In progress, In review and Done](docs/screenshots/board.png)](docs/screenshots/board.png)
+[![Product launch sprint with the shared Planner sidebar and four columns](docs/screenshots/board.png)](docs/screenshots/board.png)
 
 | [Planning Poker](docs/planner.md#planning-poker) | [Guest booking](docs/appointments.md#what-the-guest-sees) |
 | --- | --- |

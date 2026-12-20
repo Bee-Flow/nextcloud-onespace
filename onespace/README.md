@@ -21,8 +21,7 @@ If your server keeps earlier versions, choose **More options → Version history
 ## Guides
 
 - [Workspace](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/workspace.md) covers recent documents, file actions, email, navigation and preloading.
-- [My tasks](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/tasks.md) combines CalDAV tasks with cards assigned to you.
-- [Planner](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/planner.md) covers boards, permissions, sprints, estimates and importing from Deck.
+- In [Planner](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/planner.md), choose [My tasks](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/tasks.md) for personal lists and assigned cards, or **Boards** and **Sprints** for team planning.
 - [Booking links](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/appointments.md) explains how to offer meeting times from Calendar.
 
 ## Administration

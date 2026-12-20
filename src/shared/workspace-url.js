@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Booking links live under Calendar in navigation and in new bookmarks.
-// Keep the original internal view key so old links and history still work.
+// The rail and new bookmarks use the parent app. Keep the original view
+// keys inside the workspace for old links, drafts and extension actions.
+const parents = new Map([
+  ['bookings', 'calendar'],
+  ['tasks', 'planner'],
+])
+
+export const workspaceParent = (app) => parents.get(app)
+
 export function readWorkspacePath(value) {
   const [first, ...parts] = value.split('/')
   let app = first
-  if (app === 'calendar' && parts[0] === 'bookings') app = parts.shift()
+  if (workspaceParent(parts[0]) === app) app = parts.shift()
   return { app, path: parts.join('/') }
 }
 
 export function workspacePath(app, path = '') {
-  return (app === 'bookings' ? 'calendar/bookings' : app) + (path ? '/' + path : '')
+  const parent = workspaceParent(app)
+  return (parent ? parent + '/' : '') + app + (path ? '/' + path : '')
 }
 
 // Native apps own their URLs. A workspace opened from the authenticated

@@ -22,7 +22,7 @@ Open a card and check its title above the chat. Here the shared context changes 
 
 [![The active Planner card, its checklist and the request to add a mobile test](images/bee-flow/card.png)](images/bee-flow/card.png)
 
-Bee Flow can work with the open OneSpace Planner card, including the description, priority and checklist. Planner and Nextcloud Deck have separate boards. For a personal follow-up, open **My tasks** and try “Create a task to review the pilot feedback. Add a note to check the mobile results and set the due date to Friday.”
+Bee Flow can work with the open OneSpace Planner card, including the description, priority and checklist. Planner and Nextcloud Deck have separate boards. For a personal follow-up, open **Planner → My tasks** and try “Create a task to review the pilot feedback. Add a note to check the mobile results and set the due date to Friday.”
 
 ## Make room for the review
 

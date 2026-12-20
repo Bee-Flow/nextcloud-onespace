@@ -5,13 +5,14 @@ import { navigation } from '../shared/nextcloud.js'
 import { navigate } from '../shared/navigate.js'
 import { t } from '../shared/i18n.js'
 import { failure } from './useTasks.js'
+import { useQuickDrafts } from './useQuickDrafts.js'
 import { useTaskAccess } from './useTaskAccess.js'
 import { useTaskFeedback } from './useTaskFeedback.js'
 
 export function useTaskActions(props, data, view) {
   const { tasks, loading, refreshing, busy, errors, save, saveList, erase } = data
   const { screen, assignedSource, defaults, parentOf, sourceMap, select, revealNew } = view
-  const newTitle = ref('')
+  const { newTitle, captureDraft } = useQuickDrafts(view)
   const editor = shallowRef(null)
   const saving = ref(false)
   const issue = ref('')
@@ -150,21 +151,22 @@ export function useTaskActions(props, data, view) {
   async function add(approvedTitle, request = {}) {
     const quickEntry = approvedTitle === undefined
     const title = (quickEntry ? newTitle.value : approvedTitle).trim()
-    if (!title || busy.has('new') || loading.value) return false
+    if (!title || busy.has('new') || loading.value || view.unavailable.value) return false
+    const finishDraft = quickEntry && captureDraft()
     try {
       const key = assignedSource.value,
         version = editorVersion,
-        view = screen.value,
+        origin = screen.value,
         patch = { title, ...defaults.value }
       const result = await save(null, patch, key)
-      if (quickEntry) {
-        if (newTitle.value.trim() === title) newTitle.value = ''
+      if (finishDraft) {
+        if (!finishDraft(result) || !props.active || version !== editorVersion) return true
       } else if (
         !canAddByTitle.value ||
         request.signal?.aborted ||
         version !== editorVersion ||
         assignedSource.value !== key ||
-        screen.value !== view
+        screen.value !== origin
       )
         return false
       revealNew(result)

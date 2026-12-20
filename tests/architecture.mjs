@@ -39,7 +39,9 @@ test('Features only use shared code or explicit public interfaces', () => {
       if (owner === 'editors.js' && ['editors', 'diagrams', 'photoeditor', 'whiteboards'].includes(target)) continue
       if (owner === 'editors' && path === 'src/whiteboards/model.js') continue
       if (owner === 'home.js' && target === 'WorkspaceSuite.vue') continue
-      if (owner === 'WorkspaceSuite.vue' && ['home', 'planner', 'tasks', 'bookings'].includes(target)) continue
+      if (owner === 'WorkspaceSuite.vue' && ['home', 'PlannerWorkspace.vue', 'tasks', 'bookings'].includes(target))
+        continue
+      if (owner === 'PlannerWorkspace.vue' && ['planner', 'tasks'].includes(target)) continue
       // Tasks displays assigned Planner cards alongside CalDAV tasks.
       if (owner === 'tasks' && path === 'src/planner/tasks.js') continue
       assert.fail('Unexpected feature dependency ' + file + ' -> ' + path)

@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The event rows use the same styles as My day on Home. Give the
+   schedule its own scroll area so a busy calendar never hides the tasks. */
+#wp-tasks .wt-agenda {
+  order:1;
+  display:flex;
+  flex-direction:column;
+  flex:0 0 clamp(280px,30cqi,380px);
+  align-self:flex-start;
+  min-width:0;
+  max-height:calc(100% - 24px);
+  margin-block-start:2px;
+  margin-inline-end:var(--wt-pad);
+  background:var(--wp-paper);
+  border:1px solid var(--wp-line);
+  border-radius:10px;
+  overflow:hidden;
+}
+#wp-tasks .wt-agenda-toggle {display:none}
+#wp-tasks .wt-agenda .wp-day-schedule {
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding:12px 16px;
+}
+#wp-tasks .wt-agenda a {text-decoration:none;color:inherit}
+#wp-tasks .wt-agenda .wp-day-label {margin-block:0 6px}
+#wp-tasks .wt-agenda .wp-day-label svg {width:16px;height:16px}
+#wp-tasks .wt-agenda .wp-appointment {margin-block:2px}
+#wp-tasks .wt-agenda .wp-day-copy strong {font-size:15px}
+
+/* Match the task heading's outer gutters without duplicating them between columns. */
+@media (min-width:1700px) {
+  #wp-tasks .wt-agenda {margin-inline-end:max(48px,calc((100% - 1300px)/2))}
+}
+@container taskbody (width > 800px) {
+  #wp-tasks .wt-agenda+.wt-scroll {padding-inline-end:20px}
+}
+@container taskbody (width <= 800px) {
+  #wp-tasks .wt-agenda {
+    order:0;
+    flex:0 1 auto;
+    align-self:stretch;
+    margin:2px var(--wt-pad) 8px;
+    min-height:44px;
+    max-height:min(55%,270px);
+  }
+  #wp-tasks .wt-agenda-toggle {
+    display:flex;
+    min-height:42px;
+    padding-inline:14px;
+    font-weight:600;
+    gap:10px;
+  }
+  #wp-tasks .wt-agenda-toggle svg:first-child {color:var(--wp-accent)}
+  #wp-tasks .wt-agenda-toggle span {
+    margin-inline-start:auto;
+    color:var(--wp-dim);
+    font-size:14px;
+    font-weight:450;
+    min-width:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #wp-tasks .wt-agenda-toggle[aria-expanded=false]+.wp-day-schedule {display:none}
+  #wp-tasks .wt-agenda .wp-day-schedule {border-top:1px solid var(--wp-line);padding-block:4px 8px}
+  #wp-tasks .wt-agenda .wp-day-label a:first-child {font-size:14px;color:var(--wp-accent)}
+  #wp-tasks .wt-agenda .wp-day-label {margin-bottom:0}
+  #wp-tasks .wt-agenda .wp-day-follow {width:40px;height:40px}
+}
+@container taskbody (width <= 570px) {
+  #wp-tasks .wt-agenda {margin-inline:12px}
+}

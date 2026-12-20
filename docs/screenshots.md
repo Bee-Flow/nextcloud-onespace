@@ -2,7 +2,7 @@
 
 # OneSpace in English
 
-These 39 screenshots show OneSpace running on Nextcloud 35.0.3 in English. Follow a sample team as they prepare a client portal, review its architecture and run a retrospective. The accounts, conversations, files and bookings are fictional.
+These 40 screenshots show OneSpace running on Nextcloud 35.0.3 in English. Follow a sample team as they prepare a client portal, review its architecture and run a retrospective. The accounts, conversations, files and bookings are fictional.
 
 [Workspace](#workspace) · [Editors](#diagrams-whiteboards-and-photo-editor) · [Messages and meetings](#messages-and-meetings) · [Tasks](#tasks) · [Planner](#planner) · [Planning Poker](#planning-poker) · [Smaller screens](#smaller-screens)
 
@@ -78,21 +78,25 @@ A visitor chooses a date, checks the time zone and selects an available slot. Th
 
 ## Tasks
 
+Open **Planner → My day** to see a day’s meetings alongside personal tasks and assigned cards. The same sidebar takes you to lists, boards and sprints.
+
+[![My day in Planner with personal tasks, team cards and three upcoming meetings](screenshots/planner-day.png)](screenshots/planner-day.png)
+
 | Personal and project work | Task details |
 | --- | --- |
-| [![Open and overdue tasks from different sources](screenshots/my-tasks.png)](screenshots/my-tasks.png) | [![A task with notes, due date and subtasks](screenshots/task-details.png)](screenshots/task-details.png) |
+| [![Open tasks and assigned cards grouped by due date](screenshots/my-tasks.png)](screenshots/my-tasks.png) | [![A task with notes, due date and subtasks](screenshots/task-details.png)](screenshots/task-details.png) |
 
 [Manage lists and assigned cards](tasks.md)
 
 ## Planner
 
-[![The active sprint for Project Atlas in a four-column kanban board](screenshots/board.png)](screenshots/board.png)
+[![The active sprint for Product launch on a four-column board](screenshots/board.png)](screenshots/board.png)
 
 | Card details | Backlog |
 | --- | --- |
 | [![The sign-in story with assignees, checklist, comments and a parent epic](screenshots/card.png)](screenshots/card.png) | [![Epics and stories grouped by sprint](screenshots/backlog.png)](screenshots/backlog.png) |
 | **Sprints** | **Timeline** |
-| [![Sprint goal with completed cards and story points](screenshots/sprints.png)](screenshots/sprints.png) | [![A two-week timeline of project work](screenshots/timeline.png)](screenshots/timeline.png) |
+| [![Sprint 12 with completed cards and story points](screenshots/sprints.png)](screenshots/sprints.png) | [![A two-week timeline of project work](screenshots/timeline.png)](screenshots/timeline.png) |
 
 ### Insights
 
@@ -116,9 +120,9 @@ On a tablet the navigation stays beside the document list. On phones the app bar
 
 [![Home on a tablet](screenshots/tablet.png)](screenshots/tablet.png)
 
-| Home | My tasks |
+| Home | My day in Planner |
 | --- | --- |
-| [![Recent documents on a phone](screenshots/mobile-home.png)](screenshots/mobile-home.png) | [![Due dates and priority on a phone](screenshots/mobile-tasks.png)](screenshots/mobile-tasks.png) |
+| [![Recent documents on a phone](screenshots/mobile-home.png)](screenshots/mobile-home.png) | [![My day with a compact calendar and tasks on a phone](screenshots/mobile-tasks.png)](screenshots/mobile-tasks.png) |
 | **Board** | **Guest booking** |
 | [![A board with horizontally scrollable columns](screenshots/mobile-board.png)](screenshots/mobile-board.png) | [![Booking page with a date picker and time zone selector](screenshots/mobile-booking.png)](screenshots/mobile-booking.png) |
 

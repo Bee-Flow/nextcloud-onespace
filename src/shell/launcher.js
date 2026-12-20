@@ -4,12 +4,22 @@ import { t } from '../shared/i18n.js'
 import { button, node } from './dom.js'
 import { createLauncherView, bindLauncher, link } from './launcher-view.js'
 
+const keywords = {
+  planner: 'deck kanban board bord sprint planning poker',
+  tasks: 'my tasks mijn taken todo to do taak',
+  diagrams: 'diagram visio vsdx drawio flowchart schema',
+  photoeditor: 'image photo editor photos foto bewerken',
+  whiteboards: 'whiteboard miro canvas brainstorm workshop',
+  calendar: 'kalender calendar afspraaklinks afspraken vergadering boekingen bookings meeting plannen',
+  spreed: 'chat gesprekken',
+}
+
 export function launcher(header, apps, user, go) {
   const view = createLauncherView(header, apps, go)
   const { currentLabel, rail, shortcuts, search, choices, reset } = view
   const assistant = [...apps.values()].find((app) => app.assistant)?.id
-  const defaults = ['files', 'mail', 'calendar', 'planner', 'tasks', 'spreed', 'contacts', 'notes', assistant].filter(
-    (id) => apps.has(id),
+  const defaults = ['files', 'mail', 'calendar', 'planner', 'spreed', 'contacts', 'notes', assistant].filter((id) =>
+    apps.has(id),
   )
   const storage = 'wp-pinned:' + location.pathname.split('/apps/')[0] + ':' + user
   let pins = defaults.slice()
@@ -67,28 +77,18 @@ export function launcher(header, apps, user, go) {
   }
   function draw() {
     const term = search.value.toLocaleLowerCase().trim()
-    const matches = [...apps.values()].filter(
-      (app) =>
-        !app.parent &&
-        (
-          app.name +
-          ' ' +
-          ({
-            planner: 'deck kanban sprint planning poker',
-            tasks: 'todo taken',
-            diagrams: 'diagram visio vsdx drawio flowchart schema',
-            photoeditor: 'image photo editor photos foto bewerken',
-            whiteboards: 'whiteboard miro canvas brainstorm workshop',
-            calendar: 'kalender calendar afspraaklinks afspraken vergadering boekingen bookings meeting plannen',
-            spreed: 'chat gesprekken',
-          }[app.id] || '')
-        )
-          .toLocaleLowerCase()
-          .includes(term),
-    )
-    const tiles = matches.map((entry) => {
+    // Keep a single tile and pin for the parent app. Searching specifically
+    // for a child such as "My tasks" opens that view directly.
+    const matches = new Map()
+    for (const app of apps.values()) {
+      if (!(app.name + ' ' + (keywords[app.id] || '')).toLocaleLowerCase().includes(term)) continue
+      const id = app.parent || app.id
+      if (apps.has(id) && (!app.parent || !matches.has(id))) matches.set(id, app)
+    }
+    const tiles = [...matches].map(([id, target]) => {
+      const entry = apps.get(id)
       const tile = node('div', 'wp-app-tile')
-      tile.append(link(entry))
+      tile.append(link(entry, target))
       if (entry.id !== 'home' && !entry.external) {
         const pinned = pins.includes(entry.id)
         const pin = button(

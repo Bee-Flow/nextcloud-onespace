@@ -2,7 +2,7 @@
 
 # Optional workspace panels
 
-OneSpace supplies navigation and a single optional panel slot. A separate Nextcloud app can provide the panel for selected users. Disabling that app leaves Home, Files, Calendar, My tasks and Planner available under their usual permissions.
+OneSpace supplies navigation and a single optional panel slot. A separate Nextcloud app can provide the panel for selected users. Disabling that app leaves Home, Files, Calendar and Planner (including My tasks) available under their usual permissions.
 
 The repository contains the workspace and the panel interface. An assistant provider is responsible for its own UI, authentication, user consent, tools, data handling and service connections. The Bee Flow assistant and its connector are distributed separately. The identifiers `beeflow_mail` and `beeflow_agenda` in the navigation code support existing mail and calendar apps.
 

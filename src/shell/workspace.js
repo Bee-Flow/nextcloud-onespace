@@ -2,6 +2,7 @@
 import { t } from '../shared/i18n.js'
 import { local } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
+import { resumeTaskPath } from '../shared/planner-path.js'
 import { node } from './dom.js'
 import { catalogue } from './catalogue.js'
 import { launcher } from './launcher.js'
@@ -31,10 +32,16 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
   const originalTitle = document.title
   const routes = createHistory(state, apps, provider)
   const { remember, rootApp } = routes
-  const controller = launcher(header, apps, user, (app, path, focus) =>
-    focus ? navigation.launch({ app, path }) : navigation.go({ app, path }),
-  )
-  const recordRecent = connectHeader(state, apps, (input) => navigation.launch(input))
+  // Only a click on the shared Planner shortcut resumes the last view.
+  // Explicit links, new-item commands, history and extensions pick their own.
+  let taskPath = null
+  function shortcut(input, focus = true) {
+    const resume = input.app === 'planner' && !input.path && taskPath !== null
+    const target = resume ? { app: 'tasks', path: taskPath } : input
+    return focus ? navigation.launch(target) : navigation.go(target)
+  }
+  const controller = launcher(header, apps, user, (app, path, focus) => shortcut({ app, path }, !!focus))
+  const recordRecent = connectHeader(state, apps, shortcut)
   const views = createPanes({ state, apps, session, mark, onResume: (doc) => panel.invoke('resume', doc) })
   const panel = createPanelHost({
     state,
@@ -57,12 +64,14 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
   function mark(view, fullPanel = false) {
     if (!fullPanel) panel.invoke('change', view.app)
     const primary = apps.get(view.app)?.parent || view.app
+    if (primary === 'planner') taskPath = view.app === 'tasks' ? resumeTaskPath(view.path) : null
     controller.setCurrent(primary)
     recordRecent(primary)
     document.body.dataset.wpView = view.app
-    if (current === moduleId || session.activeKey !== current)
-      document.title = view.app === 'home' ? 'OneSpace' : (apps.get(view.app)?.name || t('Start')) + ' · OneSpace'
-    else document.title = originalTitle
+    if (current === moduleId || session.activeKey !== current) {
+      const title = view.app === 'tasks' ? primary : view.app
+      document.title = view.app === 'home' ? 'OneSpace' : (apps.get(title)?.name || t('Start')) + ' · OneSpace'
+    } else document.title = originalTitle
   }
   const currentMail = (app, count, frame) => {
     controller.showUnread(count)

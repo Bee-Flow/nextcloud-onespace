@@ -57,9 +57,17 @@ test('A standalone workspace has no hidden routes for unavailable views', () => 
   const apps = new Map([
     ['home', {}],
     ['calendar', {}],
+    ['planner', {}],
   ])
   const urls = workspaceUrls({ initial: location.href, apps, root: 'home', workspace: true })
-  for (const hash of ['#/calendar/bookings', '#/bookings/nieuw', '#/help', '#/example_app']) {
+  for (const hash of [
+    '#/calendar/bookings',
+    '#/bookings/nieuw',
+    '#/planner/tasks',
+    '#/tasks/nieuw',
+    '#/help',
+    '#/example_app',
+  ]) {
     assert.equal(urls.read(hash).app, 'home')
   }
   assert.equal(urls.read('#/calendar').app, 'calendar')

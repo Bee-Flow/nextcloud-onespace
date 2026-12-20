@@ -72,7 +72,8 @@ export function bindLauncher(view, apps, go, draw) {
     event.preventDefault()
     const fromLauncher = panel.open
     if (fromLauncher) panel.close()
-    go(info.id, '', fromLauncher)
+    const target = apps.get(link.dataset.view)
+    go(target?.parent === info.id ? target.id : info.id, '', fromLauncher)
   }
   for (const root of [top, shortcuts, choices]) root.addEventListener('click', activate)
   function toggle() {
@@ -130,9 +131,9 @@ export function bindLauncher(view, apps, go, draw) {
   return toggle
 }
 
-export function link(entry) {
+export function link(entry, target = entry) {
   const a = node('a', 'wp-shortcut')
-  a.href = entry.href
+  a.href = target.href
   a.dataset.app = entry.id
   if (entry.external) {
     a.target = '_blank'
@@ -144,7 +145,13 @@ export function link(entry) {
     image.src = entry.icon
     image.alt = ''
   }
-  a.append(image, node('span', '', entry.name))
+  const label = node('span', '', entry.name)
+  a.append(image, label)
   a.title = entry.name
+  if (target !== entry) {
+    a.dataset.view = target.id
+    label.append(node('br'), node('small', '', target.name))
+    a.title += ' · ' + target.name
+  }
   return a
 }

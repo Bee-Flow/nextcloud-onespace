@@ -16,19 +16,22 @@ Edit the sources for the feature you are changing. The installable Nextcloud app
 | Concurrent board edits | [useBoardSync.js](../src/editors/useBoardSync.js) coordinates writes and [merge-board.js](../src/editors/merge-board.js) combines independent changes. [EditorController.php](../onespace/lib/Controller/EditorController.php) resolves the current user's file and delegates storage and ephemeral collaboration to [the editor services](../onespace/lib/Service/Editors/). See [operational notes](editors.md). |
 | Home schedule and daily work | [MyDay.vue](../src/tasks/MyDay.vue) uses the task collection owned by [WorkspaceSuite.vue](../src/WorkspaceSuite.vue). [useDaySchedule.js](../src/tasks/useDaySchedule.js) requests events for the selected local day. |
 | Booking links and availability | [bookings/](../src/bookings/) contains the list, editor, preview, schedule and booking rules. The public booking page also has a standalone script. |
+| Planner navigation | [PlannerWorkspace.vue](../src/PlannerWorkspace.vue) keeps visited task and board views mounted. [PlannerSidebar.vue](../src/planner/PlannerSidebar.vue) uses [usePlannerNavigation.js](../src/planner/usePlannerNavigation.js) to switch views. |
 | CalDAV tasks and assigned cards | [tasks/](../src/tasks/) separates DAV and iCalendar data, view filters, task actions, access checks and screen lifecycle. |
 | Planner boards, cards or sprints | [planner/](../src/planner/) groups board controls under `board/`, card editing under `cards/` and sprints, reports and poker under `planning/`. Use `components/` for controls shared inside Planner. |
 | Cross-feature UI, dates, translations and Nextcloud helpers | [shared/](../src/shared/) contains modules that can run without importing a feature. |
 
 Use PascalCase for Vue components, `useName.js` for Vue composables and kebab-case for other JavaScript modules. Give relative imports their file extension. Keep local helpers with the feature that owns them. Put a helper in `shared/` when features genuinely need the same behaviour.
 
-Feature code imports its own modules or `shared/`. My Tasks also consumes the [Planner task adapter](../src/planner/tasks.js). This is the only supported import from one feature into another. The workspace entry files compose the features. [Architecture tests](../tests/architecture.mjs) check static imports for boundary violations, cycles and unreachable modules.
+Feature code imports its own modules or `shared/`. My tasks also consumes the [Planner task adapter](../src/planner/tasks.js). This is the only supported import from one feature into another. The workspace entry files compose the features. [Architecture tests](../tests/architecture.mjs) check static imports for boundary violations, cycles and unreachable modules.
+
+Planner has one app bar entry. Keep the internal keys `tasks` and `planner` distinct for navigation and extensions. [workspace-url.js](../src/shared/workspace-url.js) writes `#/planner/tasks` or `#onespace/planner/tasks` and accepts the old `#/tasks` and `#onespace/tasks` links. Board and card paths stay unchanged. [planner-path.js](../src/shared/planner-path.js) maps task filters, list IDs and board IDs to routes. Keep draft content out of URLs.
 
 Use [the panel contract](extensions.md) for integrations. The provider owns its UI, branding, commands and network requests. OneSpace owns navigation, context and the panel lifecycle. A missing provider should leave the rest of the workspace usable.
 
 ## Follow a file into a task
 
-[FileLibrary](../src/home/FileLibrary.vue) filters the current list in memory. [FileLookup](../src/home/FileLookup.vue) queries Nextcloud’s Files provider only on request, in pages of 20. It builds links from validated IDs and paths and discards results when the query or screen changes. Opening Planner or My tasks directly skips the Home list request.
+[FileLibrary](../src/home/FileLibrary.vue) filters the current list in memory. [FileLookup](../src/home/FileLookup.vue) queries Nextcloud’s Files provider only on request, in pages of 20. It builds links from validated IDs and paths and discards results when the query or screen changes. Opening any Planner view directly skips the Home list request.
 
 The Files entry point runs only in the integrated Files app. The Home menus use the same draft helper. The shell checks draft fields again on navigation. History contains only the task route. Closing the editor without saving discards the draft.
 
@@ -53,12 +56,13 @@ Match the PHP namespace and class name to the path under `onespace/lib/`. Regist
 | [Shell styles](../src/shell/styles/) | `onespace/css/apps.css` |
 | [Extension settings](../src/extensions/) and [entry point](../src/extensions.js) | `onespace/css/extensions.css` and `onespace/js/extensions.js` |
 | [Home styles](../src/home/styles/) | `onespace/css/home.css` |
-| [Planner styles](../src/planner/styles/) | `onespace/css/planner.css` |
+| [Board and sprint styles](../src/planner/styles/) | `onespace/css/planner.css` |
+| [Task views and shared Planner navigation](../src/tasks/styles/) | `onespace/css/tasks.css` |
 | [Editor entry point](../src/editors.js), components and imported styles | `onespace/js/editors.js` and `onespace/css/editors.css` on first use of an editor |
 | [Files actions](../src/file-actions.js) | `onespace/js/file-actions.js` on native Files pages only |
 | [layout.js](../src/layout.js), [home.js](../src/home.js) and their imports | `onespace/js/layout.js` and `onespace/js/home.js` |
 
-Import editor or extension settings styles in the corresponding Vite entry point or component. Register new shell, Home and Planner stylesheets once in [scripts/styles.mjs](../scripts/styles.mjs). Their order determines the cascade. The remaining files in `onespace/css/` and `onespace/js/bookings-public.js` are handwritten. Include rebuilt assets in the same change as their sources so an installation from the repository works without Node.js.
+Import editor or extension settings styles in the corresponding Vite entry point or component. Register new shell, Home, Planner and task stylesheets once in [scripts/styles.mjs](../scripts/styles.mjs). Their order determines the cascade. The remaining files in `onespace/css/` and `onespace/js/bookings-public.js` are handwritten. Include rebuilt assets in the same change as their sources so an installation from the repository works without Node.js.
 
 ## Verify a change
 

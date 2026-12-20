@@ -4,7 +4,7 @@ import {workspaceUrls} from '../src/shared/workspace-url.js'
 
 const origin='https://cloud.example.org:8443'
 const assistant='workspace_assistant'
-const apps=new Map(['home','files','calendar','bookings','planner',assistant].map(id=>[id,{id}]))
+const apps=new Map(['home','files','calendar','bookings','planner','tasks',assistant].map(id=>[id,{id}]))
 apps.set('other',{external:true})
 const embedded=origin+'/apps/app_api/embedded/example/main'
 const home=new URL(origin+'/apps/onespace/')
@@ -29,6 +29,20 @@ for(const prefix of ['', '/index.php','/nextcloud/index.php']){
   assert.equal(target.url({app:'home'}),link)
   assert.equal(target.url({app:'home',path:'weergave'}),link+'#weergave')
   assert.equal(source.url(source.read('#onespace/planner/3%2F4')),link+'#/planner/3%2F4')
+  for(const path of ['', 'nieuw', 'assigned', 'list/M%C3%BCnchen%20%26%20Berlin', 'board/atlas']) {
+    const tail=path?'/'+path:''
+    const canonical=link+'#/planner/tasks'+tail
+    for (const hash of ['#/tasks','#onespace/tasks','#/planner/tasks','#onespace/planner/tasks']) {
+      const read=target.read(hash+tail)
+      assert.deepEqual(read,{app:'tasks',path})
+      assert.equal(target.url(read),canonical)
+      assert.equal(source.url(source.read(hash+tail)),canonical)
+    }
+  }
+  for(const path of ['nieuw','atlas/kaart/tasks','atlas/sprints','tasks-2026/kaart/one','tasks%2Fabc']) {
+    assert.deepEqual(target.read('#/planner/'+path),{app:'planner',path})
+    assert.equal(target.url({app:'planner',path}),link+'#/planner/'+path)
+  }
   for(const hash of ['#/example-tab','#/'+assistant,'#onespace/'+assistant]){
     assert.deepEqual(target.read(hash),{app:assistant,path:''})
     assert.equal(target.url(target.read(hash)),link+'#/example-tab')
@@ -49,6 +63,8 @@ const native=origin+'/apps/files/?dir=%2FProjects#folder'
 const files=routes({initial:native,root:'files',embedded:false})
 assert.equal(files.url(files.read('#folder')),native)
 assert.equal(files.url(files.read('#onespace/bookings/nieuw')),native.split('#')[0]+'#onespace/calendar/bookings/nieuw')
+assert.equal(files.url(files.read('#onespace/tasks/nieuw')),native.split('#')[0]+'#onespace/planner/tasks/nieuw')
+assert.equal(files.read('#/tasks').app,'files')
 assert.equal(files.read('#/example-tab').app,'files')
 const clash=routes({apps:new Map([...apps,['example-tab',{id:'example-tab'}]])})
 assert.equal(clash.read('#/example-tab').app,'example-tab')

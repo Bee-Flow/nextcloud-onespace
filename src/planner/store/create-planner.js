@@ -31,6 +31,20 @@ export function createPlanner(props) {
   const sync = useBoardSync({ props, state, dialogs, list, index, clear: filters.clear })
   const actions = boardActions({ props, state, dialogs, list, index, sync })
   const { favorites, star, summaryList } = list
-  const { route, poll } = sync
-  return reactive({ ...state, ...index, ...filters, ...dialogs, ...actions, favorites, star, summaryList, route, poll })
+  const { route, poll, ensureBoards, boardsLoading, boardsFailed } = sync
+  return reactive({
+    ...state,
+    ...index,
+    ...filters,
+    ...dialogs,
+    ...actions,
+    favorites,
+    star,
+    summaryList,
+    route,
+    poll,
+    ensureBoards,
+    boardsLoading,
+    boardsFailed,
+  })
 }

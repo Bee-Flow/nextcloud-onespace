@@ -46,8 +46,8 @@ import DeckImport from './board/DeckImport.vue'
 import BoardPicker from './board/BoardPicker.vue'
 
 defineOptions({ name: 'PlannerView' })
-const props = defineProps({ active: Boolean, path: { type: String, default: '' } })
-const p = createPlanner(props)
+const props = defineProps({ active: Boolean, path: { type: String, default: '' }, store: Object })
+const p = props.store || createPlanner(props)
 provide('wp-planner', p)
 
 const area = ref(),
@@ -103,6 +103,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', keyboard))
   <main ref="area" id="wp-planner" tabindex="-1" :aria-label="t('Planner')">
     <header class="pl-header">
       <div class="pl-project">
+        <slot name="navigation" />
         <BoardPicker />
         <template v-if="b">
           <button

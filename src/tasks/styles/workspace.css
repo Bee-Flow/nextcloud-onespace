@@ -1,0 +1,231 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Personal work and team boards share one sidebar. Board controls measure
+   the remaining width, including when a second panel is docked. */
+#wp-planning {
+  display:flex;
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+#wp-planning #wp-planner {flex:1}
+#wp-planning #wt-sidebar {
+  flex:0 0 clamp(230px,17vw,265px);
+  height:100%;
+  padding:13px 10px 24px;
+  min-width:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  border-inline-end:1px solid var(--wp-line);
+  background:var(--wp-paper);
+  font:450 15px/1.35 var(--wp-font);
+  color:var(--wp-ink);
+}
+#wp-planning #wt-sidebar, #wt-sidebar * {box-sizing:border-box}
+#wp-planning #wt-sidebar button,
+#wp-planning button.pw-toggle {
+  appearance:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 11px;
+  min-width:0;
+  max-width:100%;
+  min-height:37px;
+  margin:0;
+  border:0;
+  border-radius:8px;
+  box-shadow:none;
+  text-align:start;
+  background:transparent;
+  font:490 15px/1.28 var(--wp-font);
+  cursor:pointer;
+  color:inherit;
+}
+#wp-planning #wt-sidebar :is(svg,i) {flex-shrink:0}
+#wp-planning #wt-sidebar svg,
+#wp-planning button.pw-toggle svg {width:18px;height:18px;stroke-width:1.75}
+#wp-planning #wt-sidebar button:hover,
+#wp-planning button.pw-toggle:hover {background:var(--wp-hover)}
+#wp-planning #wt-sidebar button:focus-visible,
+#wp-planning button.pw-toggle:focus-visible {outline:2px solid var(--wp-accent);outline-offset:-2px}
+#wp-planning #wt-sidebar .pw-icon,
+#wp-planning button.pw-toggle {
+  justify-content:center;
+  flex:0 0 34px;
+  width:34px;
+  min-height:34px;
+  padding:0;
+  color:var(--wp-dim);
+}
+#wp-planning #wt-sidebar :is(.pw-head,.pw-sub) {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:36px;
+  padding-inline-end:2px;
+}
+#wt-sidebar .pw-head {margin:0 0 12px 0;padding-inline-start:11px}
+#wp-planning #wt-sidebar .pw-head strong {font-weight:655;font-size:21px;letter-spacing:-.4px}
+#wp-planning #wt-sidebar nav {display:flex;flex-direction:column;gap:2px}
+#wp-planning #wt-sidebar nav button {position:relative;justify-content:flex-start;width:100%}
+#wp-planning #wt-sidebar nav button[aria-current] {
+  background:var(--wp-select);
+  color:var(--wp-accent);
+  font-weight:615;
+}
+#wp-planning #wt-sidebar nav>button[aria-current="page"]::before {
+  content:"";
+  position:absolute;
+  inset-block:9px;
+  inset-inline-start:0;
+  width:3px;
+  border-radius:4px;
+  background:currentColor;
+}
+#wp-planning #wt-sidebar nav button span {
+  flex:1;
+  white-space:nowrap;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-align:start;
+}
+#wp-planning #wt-sidebar nav button small {
+  color:inherit;
+  font:520 13px/1.3 var(--wp-font);
+  font-variant-numeric:tabular-nums;
+}
+#wp-planning #wt-sidebar nav svg {color:color-mix(in srgb,var(--tint,var(--wp-dim)) 82%,var(--wp-ink))}
+#wp-planning #wt-sidebar nav [aria-current] svg {color:inherit}
+#wp-planning #wt-sidebar .pw-team {margin-block:10px 0;border-block:1px solid var(--wp-line);padding-block:10px}
+#wp-planning #wt-sidebar .pw-sub, #wp-planning #wt-sidebar h3 {margin-top:11px}
+#wp-planning #wt-sidebar .pw-sub button:first-child, #wp-planning #wt-sidebar h3 {
+  display:flex;
+  align-items:center;
+  min-height:34px;
+  font:650 12px/1.35 var(--wp-font);
+  letter-spacing:.065em;
+  text-transform:uppercase;
+  color:var(--wp-dim);
+  gap:6px;
+  padding-inline:8px;
+}
+#wp-planning #wt-sidebar .pw-sub button:first-child svg {width:14px;height:14px;stroke-width:2}
+#wp-planning #wt-sidebar .pw-project {display:flex;align-items:center;gap:2px}
+#wp-planning #wt-sidebar .pw-project button {gap:8px}
+#wp-planning #wt-sidebar button.pw-assigned {
+  flex:0 0 auto;
+  width:auto;
+  gap:4px;
+  min-width:32px;
+  min-height:32px;
+  justify-content:center;
+  color:var(--wp-dim);
+  padding-inline:6px;
+}
+#wp-planning #wt-sidebar button.pw-assigned svg {width:15px;height:15px}
+#wp-planning #wt-sidebar button.pw-retry {color:var(--wp-accent);font-size:14px}
+#wp-planning #wt-sidebar .pw-color {
+  width:12px;
+  height:12px;
+  border-radius:4px;
+  margin-inline:3px 4px;
+  box-shadow:inset 0 0 0 1px #16264518;
+}
+#wp-planning #wt-sidebar nav button :is(.pw-lock,.pw-star){width:14px;height:14px}
+#wp-planning #wt-sidebar nav button .pw-star {fill:#ffdc76;color:#aa6205}
+#wp-planning.pw-drawer #wt-sidebar {
+  position:absolute;
+  inset-block:0;
+  inset-inline-start:0;
+  width:min(298px,89%);
+  padding-block-end:max(18px,env(safe-area-inset-bottom,0px));
+  z-index:10;
+  box-shadow:8px 0 32px #0e234018;
+}
+#wp-planning.pw-drawer button.wt-shade,#wp-planning.pw-drawer button.wt-shade:hover {
+  display:block;
+  position:absolute;
+  margin:0;
+  inset:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#10244245;
+  z-index:9;
+}
+#wp-planning.pw-drawer #wt-sidebar button {min-height:42px}
+#wp-planning.pw-drawer #wt-sidebar .pw-icon {min-width:42px}
+/* Keep date selection, calendar and tasks in one context. */
+#wp-tasks .wt-surface {container:taskarea / inline-size}
+#wp-tasks .wt-body {display:flex;container:taskbody / inline-size;flex:1;min-height:0;min-width:0;width:100%}
+#wp-tasks .wt-scroll {flex:1;min-width:0}
+#wp-tasks .wp-days {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  margin-top:18px;
+  gap:5px;
+  padding:4px;
+  border-radius:13px;
+  border:1px solid var(--wp-line);
+  background:var(--wp-paper);
+}
+#wp-tasks .wp-days button {
+  position:relative;
+  justify-content:center;
+  min-height:46px;
+  gap:8px;
+  font-size:14px;
+  color:var(--wp-dim);
+  font-weight:475;
+  padding:4px;
+}
+#wp-tasks .wp-days button span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#wp-tasks .wp-days button strong {color:var(--wp-ink);font-weight:640;font-size:18px}
+#wp-tasks .wp-days button[aria-current=date] {color:var(--wp-accent)}
+#wp-tasks .wp-days button[aria-current=date] strong {color:inherit}
+#wp-tasks .wp-days button[aria-checked=true] {
+  background:var(--wp-base);
+  color:white;
+  outline-color:white;
+  outline-offset:-4px;
+  box-shadow:0 2px 6px #125fc224;
+}
+#wp-tasks .wp-days button[aria-checked=true] strong {color:white}
+#wp-tasks .wp-days+.wt-toolbar {margin-top:15px}
+@container taskarea (width <= 800px) {
+  #wp-tasks .wt-body {flex-direction:column}
+  #wp-tasks .wt-top {padding-block:15px 10px}
+  #wp-tasks .wt-progress {display:none}
+  #wp-tasks .wt-heading {gap:7px}
+  #wp-tasks .wp-days {gap:2px;margin-top:12px}
+  #wp-tasks .wp-days button {flex-direction:column;gap:0;min-height:52px;font-size:13px;line-height:1.1}
+  #wp-tasks .wp-days button strong {font-size:16px}
+  #wp-tasks .wt-toggle span {display:none}
+  #wp-tasks .wt-toolbar input {min-width:0}
+}
+@container taskarea (width <= 570px) {
+  #wp-tasks .wt-top,#wp-tasks .wt-scroll {padding-inline:12px}
+  #wp-tasks .wt-toolbar {gap:5px;margin-top:10px}
+  #wp-tasks .wp-days+.wt-toolbar {margin-top:10px}
+  #wp-tasks .wt-search {flex:1}
+  #wp-tasks .wt-toolbar .wt-hflex, #wp-tasks .wt-search kbd, #wp-tasks .wt-heading p span {display:none}
+  #wp-tasks .wt-quick .wt-destination {display:none}
+}
+@container taskarea (width <= 400px) {
+  #wp-tasks .wp-days {gap:0;padding:2px;border-radius:10px}
+  #wp-tasks .wt-toolbar .wt-select {width:40px}
+  #wp-tasks .wt-toolbar .wt-select select {color:transparent;width:100%;padding:0}
+  #wp-tasks .wt-toolbar .wt-select svg:last-child,#wp-tasks .wt-heading button.wt-primary svg {display:none}
+}
+@media (max-height:520px) {
+  #wp-tasks .wt-surface:has(.wp-days) {overflow-y:auto}
+  #wp-tasks .wt-surface:has(.wp-days) .wt-body {flex:none;min-height:240px}
+  #wp-tasks .wp-days button {min-height:38px;flex-direction:row;gap:4px}
+}

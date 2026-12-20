@@ -2,16 +2,18 @@
 
 # Planner
 
-Planner stores boards in Nextcloud. You can start with an empty board, use a Kanban or Scrum template, or copy a board you can read in Deck. A new board starts private.
+Use the **Planner** sidebar to switch between personal work and team projects. Choose [My tasks](tasks.md) for personal tasks and assigned cards, or **My day** to plan around meetings. Choose **Boards** to work on cards or **Sprints** to plan an iteration. Under **Project boards**, select the project you want to work on.
 
 ## Set up a board
 
-1. Open **Planner**, select the board name and choose **Create board**.
+Planner stores boards in Nextcloud. You can start with an empty board, use a Kanban or Scrum template, or copy a board you can read in Deck. A new board starts private.
+
+1. In **Planner**, choose **+** beside **Project boards**. You can also start from **Home → New → Board**.
 2. Name your columns and mark a completion column. Set a work-in-progress limit on a column if you want to cap the number of cards in it.
 3. Choose **Share** and select Nextcloud users or groups. Give each person the access they need.
 4. Use **New card** to add an epic. Link user stories to that epic. Break the work down into tasks, bugs and subtasks.
 
-[![Project Atlas with columns for to do, in progress, review and done](screenshots/board.png)](screenshots/board.png)
+[![Product launch board with columns for To do, In progress, In review and Completed](screenshots/board.png)](screenshots/board.png)
 
 Drag a card to move it. You can also open its menu, choose **Move** and select a column and position. Moving a card into a completion column finishes it. Moving it back to an open column reopens it.
 

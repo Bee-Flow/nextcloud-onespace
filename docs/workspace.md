@@ -14,6 +14,8 @@ Open **Home → My day**. Pick a date to see its schedule and open work. You can
 - Tick a writable personal task to complete it. **Undo** restores the previous progress if the task is still at the revision you saved.
 - The panel checks for updates every five minutes while visible. Use **Refresh** to check sooner. If a calendar or list fails to load, choose **Try again**.
 
+For a full task view, open [Planner → My day](tasks.md#plan-your-day). Pick a date to see its meetings alongside your tasks. On smaller screens, expand **Calendar** above the task list.
+
 On a phone, the panel puts the next meeting and first task above your documents. Use **Show all events** or **Show all tasks** to expand a list.
 
 ## Start with a file
@@ -45,7 +47,7 @@ When you open a document from Home, the app bar stays available. If you switch t
 Use **New** on Home for a blank file or **All apps** to see a library with examples, recent files and items shared with you. Choose a file from **Files**, or open a supported file from your device.
 
 - [Diagrams](diagrams.md) provides system icons, process and network templates, a page navigator, editable connections and Visio import and export.
-- [Whiteboards](whiteboards.md) lets a team sketch, add notes, vote, discuss and present. Save once and invite colleagues through **Share**. For a selected sticky note, choose **More options → Create task** to review a linked draft in My tasks.
+- [Whiteboards](whiteboards.md) lets a team sketch, add notes, vote, discuss and present. Save once and invite colleagues through **Share**. For a selected sticky note, choose **More options → Create task** to review a linked draft in Planner.
 - [Photo editor](photo-editor.md) lets you correct light and color, crop, rotate, add text and cover sensitive areas. Use **Save a copy** to keep the original safe.
 
 If the server keeps file versions, open **More options → Version history** on a saved document. Choose a date to open that version as a separate draft in a new tab. Your current editor and the shared original are left in place. Review [sharing, saving and recovery](editors.md) before hosting a workshop.
@@ -53,6 +55,8 @@ If the server keeps file versions, open **More options → Version history** on 
 ## Set up the app bar
 
 Open the grid in the top left or choose **All apps**. Search for an app and use its pin to keep it on the bar. Pins are remembered per user in that browser. **Restore defaults** resets the pins. On a phone, the bar moves to the bottom.
+
+**Planner** replaces the separate **My tasks** pin. Search for “My tasks” in **All apps** to open your tasks directly. Existing task, board and card links still work. For a new task or board, choose **Home → New → Task** or **Board**.
 
 [![The launcher with search, app tiles and pins](screenshots/app-launcher.png)](screenshots/app-launcher.png)
 
@@ -64,7 +68,7 @@ The **Preload frequently used apps** option lets OneSpace prepare pinned landing
 
 ## Move between messages, work and meetings
 
-1. **Mail → My tasks.** Open a message in the integrated mail view. Choose **Create task**, check the suggested title and save it in a personal list. [See the task workflow](tasks.md).
+1. **Mail → Planner.** Open a message in the integrated mail view. Choose **Create task**, check the suggested title and save it in a personal list. Find it again under [Planner → My tasks](tasks.md).
 2. **Calendar → Booking links.** Choose **New booking link** for an external meeting. [Set availability and share a link](appointments.md).
 3. **Talk → Calendar.** Switch from a conversation to **Calendar** in the app bar to check your schedule. Talk manages conversations and calls.
 
