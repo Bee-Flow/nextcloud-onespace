@@ -68,7 +68,7 @@ OneSpace 2.8 and the optional Bee Flow for OneSpace extension 1.3 add actions fo
 | --- | --- |
 | [Diagrams](diagrams.md) | Add a PostgreSQL service called Orders and connect it to the selected API. |
 | [Whiteboards](whiteboards.md) | Arrange the selected notes in a grid, then add a note for the next design review. |
-| [Photo editor](photo-editor.md) | Adjust the lighting automatically, then warm the colors slightly. |
+| [Photo editor](photo-editor.md) | Adjust the lighting automatically, then warm the colors slightly. Or ask for Smart fill over a rectangle using its left, top, width and height in pixels. |
 
 The editor supplies limited context for the current view. The photo commands work from settings and dimensions. They do not send the image to a model for visual analysis. The panel cannot use these editor commands to invite people, overwrite a file directly or export a document. Changes on an already saved whiteboard synchronize automatically, including changes approved through the panel. Pause sharing if the contents of the canvas should stay private.
 

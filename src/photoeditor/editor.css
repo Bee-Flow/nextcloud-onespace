@@ -119,6 +119,7 @@
   min-height: 0;
 }
 .pe-editor .pe-inspector {
+  container: inspector / inline-size;
   grid-area: inspector;
   display: flex;
   flex-direction: column;
@@ -127,13 +128,16 @@
 }
 .pe-editor .pe-tools {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(min-content, 1fr));
   padding: 0 8px;
   gap: 2px;
   border-bottom: 1px solid var(--pe-line);
 }
 .pe-editor .pe-tools button {
   flex-direction: column;
+  white-space: nowrap;
+  min-width: max-content;
+  overflow-wrap: normal;
   position: relative;
   gap: 6px;
   min-height: 66px;
@@ -153,6 +157,14 @@
   border-radius: 3px 3px 0 0;
 }
 .pe-editor .pe-tools svg { width: 21px; height: 21px }
+@container inspector (max-width: 365px) {
+  .pe-editor .pe-tools { padding-inline: 5px }
+  .pe-editor .pe-tools button { font-size: 12px; padding-inline: 0 }
+}
+@container inspector (max-width: 315px) {
+  .pe-editor .pe-tools button span { display: none }
+  .pe-editor .pe-tools button { min-height: 42px }
+}
 .pe-editor .pe-alert {
   padding: 8px 10px 8px 18px;
   gap: 8px;

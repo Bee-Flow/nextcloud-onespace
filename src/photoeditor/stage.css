@@ -25,6 +25,7 @@
 .pe-editor .pe-paper canvas { display: block; position: absolute; max-width: none; max-height: none }
 .pe-editor .pe-cross { cursor: crosshair }
 .pe-editor .pe-grab { cursor: grab }
+.pe-editor .pe-pan-mode .pe-rect { pointer-events: none }
 .pe-editor .pe-drag { cursor: grabbing }
 .pe-editor .pe-trim { position:absolute; inset:0; overflow:hidden; pointer-events:none }
 .pe-editor .pe-trim span { position:absolute; box-shadow: 0 0 0 100vmax #07172988 }
@@ -88,6 +89,10 @@
   .pe-editor .pe-dimensions { font-size: 13px }
   .pe-editor .pe-zoom { gap: 1px }
   .pe-editor .pe-actual { display: none }
+}
+@container stage (max-width: 350px) {
+  .pe-editor .pe-foot:has(.pe-pan) { justify-content: center }
+  .pe-editor .pe-foot:has(.pe-pan) .pe-dimensions { display: none }
 }
 @container stage (max-width: 265px) {
   .pe-editor .pe-foot { justify-content: center }

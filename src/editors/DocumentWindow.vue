@@ -31,7 +31,10 @@ function next(source = null, template = '') {
   draft = { file: null, source, template }
   navigate(props.kind, 'new')
 }
-function remember(id) {
+function remember(id, photoCopy) {
+  // Drop both the old file descriptor and its bytes on a successful copy.
+  // Keep the desk mounted so a pending Share dialog still targets this copy.
+  if (photoCopy && props.kind === 'photoeditor') view.value = { key: view.value.key, ...photoCopy }
   if (props.active) navigate(props.kind, id, true)
 }
 function previous() {

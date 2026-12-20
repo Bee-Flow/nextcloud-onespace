@@ -7,6 +7,7 @@ import { frame } from './geometry.js'
 import { samplePhoto } from './sample.js'
 import { exportPhoto } from './render.js'
 import { automaticLight, lightSample } from './auto-light.js'
+import { smartRectangle, useRetouch } from './retouch/useRetouch.js'
 
 function useSelection(model, tool) {
   const box = shallowRef(null)
@@ -100,8 +101,11 @@ export function usePhoto(props, emit) {
   const doc = useDocument(props, emit)
   const { image, model, message, status, history } = doc
   const draft = useSelection(model, tool)
-  const { pending, clear } = draft
+  const { clear } = draft
   const locked = computed(() => busy.value || !props.active || props.readOnly)
+  const retouch = useRetouch({ image, model, tool, message, locked })
+  const pending = computed(() => draft.pending.value || retouch.pending)
+  const preview = computed(() => retouch.preview || draft.preview.value)
   const draftHint = t('Pas de selectie toe of annuleer deze voordat je doorgaat.')
   function context() {
     if (!model.value) return { ready: false, readOnly: true }
@@ -114,7 +118,9 @@ export function usePhoto(props, emit) {
       adjustments: { ...adjustments },
       filter,
       redactionCount,
-      textCount: layers.length - redactionCount,
+      textCount: layers.filter((layer) => layer.kind === 'text').length,
+      retouchCount: layers.filter((layer) => layer.kind === 'patch').length,
+      lastRetouch: layers.findLast((layer) => layer.kind === 'patch')?.tile.id || 0,
       canUndo: status.value.canUndo,
       canRedo: status.value.canRedo,
       readOnly: locked.value,
@@ -139,6 +145,18 @@ export function usePhoto(props, emit) {
     return changed
   }
   async function execute(command, args = {}) {
+    if (command === 'photo.smartFill') {
+      guard()
+      try {
+        const patch = smartRectangle(image.value, model.value, args)
+        const changed = history.value.patch(patch)
+        if (changed) refresh()
+        return { changed, ...context() }
+      } catch (error) {
+        if (error.constructor === Error) message.value = error.message
+        throw error
+      }
+    }
     if (command === 'photo.autoLight') {
       guard()
       if (Object.keys(args).length) return { changed: false }
@@ -159,6 +177,13 @@ export function usePhoto(props, emit) {
     if (!pending.value) return
     const name = tool.value
     try {
+      if (name === 'retouch') {
+        guard(true)
+        if (!retouch.result || retouch.drawing || retouch.before) return
+        history.value.patch(retouch.result.patch, !!retouch.redaction && !retouch.redaction.draft)
+        refresh()
+        return
+      }
       commit('photo.' + name, name === 'text' ? draft.caption.value : draft.box.value, null, true)
       if (name === 'crop') tool.value = 'adjust'
     } catch (error) {
@@ -188,7 +213,13 @@ export function usePhoto(props, emit) {
     }
   }
   function cancel() {
+    const original = retouch.redaction?.draft
     clear()
+    retouch.clear()
+    if (original) {
+      tool.value = 'redact'
+      draft.select(original)
+    }
     message.value = ''
   }
   function switchTool(next) {
@@ -234,6 +265,9 @@ export function usePhoto(props, emit) {
   return {
     ...doc,
     ...draft,
+    retouch,
+    pending,
+    preview,
     tool,
     compare,
     busy,

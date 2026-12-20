@@ -15,7 +15,9 @@ export function boardTiming(now = Date.now) {
   }
   function received(peers, changed) {
     lastRead = now()
-    const fingerprint = JSON.stringify(peers)
+    // The presence cache can return the same people in heartbeat order.
+    // Avoid shifting the roster and waking idle tabs when nobody moved.
+    const fingerprint = JSON.stringify(peers.slice().sort((a, b) => a.id.localeCompare(b.id)))
     const moved = fingerprint !== roster
     roster = fingerprint
     if (moved || changed) activity()

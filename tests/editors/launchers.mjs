@@ -21,10 +21,16 @@ await testWorkspace(['guest'], async ({ guest }) => {
     ['diagrams', 'drawio', 'Open in Diagrams', xml],
     ['photoeditor', 'png', 'Edit photo', Buffer.from(png, 'base64')],
   ]
+  // Use one Files session. Creating all fixtures first lets us return
+  // through the app rail without reloading Nextcloud between each action.
+  const files = []
   for (const [kind, suffix, action, content] of cases) {
     const filename = '000-' + stamp + '.' + suffix
-    const id = await create(filename, content)
-    await page.goto(origin + '/apps/files/files', { waitUntil: 'domcontentloaded' })
+    files.push({ kind, suffix, action, filename, id: await create(filename, content) })
+  }
+  await page.goto(origin + '/apps/files/files')
+  for (const [index, { kind, suffix, action, filename, id }] of files.entries()) {
+    if (index > 0) await page.locator('#wp-rail .wp-pinned a[data-app="files"]:visible').click()
     const row = page.locator('.files-list__row').filter({ hasText: new RegExp('000-' + stamp + '\\s*\\.' + suffix) })
     await row.hover()
     await button(row, 'Actions').click()

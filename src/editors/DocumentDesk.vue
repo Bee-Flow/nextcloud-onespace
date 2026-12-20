@@ -154,12 +154,14 @@ async function save(target) {
     else {
       file.value = result
       dirty.value = false
-      editor.value.saved()
+      // Reset and Undo in the saved PNG must never reopen the old image.
+      if (photo) ready.value = false
+      else editor.value.saved()
     }
     converted.value = photo
     modal.value = afterSave.value
     afterSave.value = ''
-    emit('saved', result.id)
+    emit('saved', result.id, photo ? { file: result, source: blob } : null)
   } catch (error) {
     if (!signal.aborted) {
       if (error.cause === 401) {

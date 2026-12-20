@@ -8,6 +8,7 @@ import vue from '@vitejs/plugin-vue'
 import { engine, launch } from './launch.mjs'
 import { inspectPhoto } from '../src/photoeditor/decode.js'
 import { checkOrientation, checkRedaction } from './photo-integrity.mjs'
+import { checkRetouch } from './photo-retouch.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = (path) => readFileSync(root + path, 'utf8')
@@ -320,6 +321,7 @@ try {
   await assert.rejects(command('photo.reset'), /cannot edit/)
   await page.evaluate(() => (window.fixture.active.value = true))
 
+  await checkRetouch({ page, context, source, pixels, button, tool, command, audit })
   await checkOrientation({ page, context, source, pixels })
   await checkRedaction({ page, context, source, pixels, button, tool, command, audit, download })
   const supportsWebp = await page.evaluate(() =>

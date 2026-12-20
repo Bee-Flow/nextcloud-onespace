@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { clamp, compose, maskPixels, proportional } from './geometry.js'
+import { paintPatches } from './retouch/patch.js'
 
 // Each run starts from the original pixels in the current crop. Nearest-neighbor
 // sampling avoids pulling pixels from outside the crop or across a mask edge.
@@ -19,6 +20,7 @@ export function lightSample(image, model) {
     ctx.imageSmoothingEnabled = false
     ctx.setTransform(...compose(scale, model.matrix))
     ctx.drawImage(image, 0, 0)
+    paintPatches(ctx, model, scale)
     ctx.resetTransform()
     for (const layer of model.layers) {
       if (layer.kind === 'mask') ctx.clearRect(...maskPixels(scale, layer))

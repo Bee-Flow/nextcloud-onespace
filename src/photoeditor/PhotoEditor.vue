@@ -8,6 +8,7 @@ import {
   Download,
   Palette,
   Redo2,
+  Sparkles,
   RotateCcw,
   Shield,
   SlidersHorizontal,
@@ -21,6 +22,7 @@ import { hasColorEdits } from './model.js'
 import { usePhoto } from './usePhoto.js'
 import PhotoStage from './PhotoStage.vue'
 import PhotoFrame from './PhotoFrame.vue'
+import RetouchPanel from './retouch/RetouchPanel.vue'
 import PhotoAdjust from './PhotoAdjust.vue'
 import PhotoFilters from './PhotoFilters.vue'
 import PhotoText from './PhotoText.vue'
@@ -44,6 +46,7 @@ const {
   locked,
   pending,
   ratio,
+  retouch,
   selection,
   caption,
   apply,
@@ -62,12 +65,37 @@ const tools = [
   ['adjust', SlidersHorizontal, t('Aanpassen')],
   ['filters', Palette, t('Filters')],
   ['crop', Crop, t('Bijsnijden')],
+  ['retouch', Sparkles, t('Retouche')],
   ['text', Type, t('Tekst')],
   ['redact', Shield, t('Afschermen')],
 ]
-const applyLabels = { crop: t('Bijsnijden'), text: t('Tekst toevoegen'), redact: t('Afschermen') }
+const retouchActions = {
+  heal: t('Slim vullen toepassen'),
+  erase: t('Selectie wissen uit foto'),
+  blur: t('Selectie vervagen'),
+  mosaic: t('Selectie pixeleren'),
+  color: t('Vullen met kleur'),
+}
+const applyLabels = {
+  get retouch() {
+    return retouchActions[retouch.options.effect]
+  },
+  crop: t('Bijsnijden'),
+  text: t('Tekst toevoegen'),
+  redact: t('Afschermen'),
+}
 const showApply = computed(() => Object.hasOwn(applyLabels, tool.value))
 const panel = ref(null)
+const unready = computed(() => tool.value === 'retouch' && (!retouch.result || retouch.before || retouch.drawing))
+function undo() {
+  if (!pending.value) edit('photo.undo')
+  else if (tool.value === 'retouch' && !retouch.redaction) retouch.undo()
+  else cancel()
+}
+function fill() {
+  compare.value = false
+  retouch.fromRedact(selection.value)
+}
 watch(tool, () => panel.value?.scrollTo(0, 0), { flush: 'post' })
 watch(
   message,
@@ -94,18 +122,29 @@ function commitNumber(event, key) {
     event.target.focus({ preventScroll: true })
   }
 }
+function previewShortcut(event, key) {
+  if (
+    key === 'enter' &&
+    tool.value === 'retouch' &&
+    pending.value &&
+    !unready.value &&
+    event.target.matches('.pe-viewport')
+  ) {
+    apply()
+    return true
+  }
+  if (key !== 'escape') return false
+  if (compare.value) compare.value = false
+  else if (pending.value) cancel()
+  else return false
+  return true
+}
 function shortcuts(event) {
   if (locked.value || !model.value || event.isComposing || event.defaultPrevented) return
   const key = event.key.toLowerCase()
   if (event.target.type === 'number') commitNumber(event, key)
-  if (key === 'escape' && compare.value) {
+  if (previewShortcut(event, key)) {
     event.preventDefault()
-    compare.value = false
-    return
-  }
-  if (key === 'escape' && pending.value) {
-    event.preventDefault()
-    cancel()
     return
   }
   if (event.target.closest('input:not([type=range]),textarea,select,[contenteditable=true]')) return
@@ -125,11 +164,12 @@ function shortcuts(event) {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || !['y', 'z'].includes(key)) return
   event.preventDefault()
   event.stopPropagation()
+  const redo = key === 'y' || event.shiftKey
   if (pending.value) {
-    cancel()
+    if (!redo) undo()
     return
   }
-  edit(key === 'y' || event.shiftKey ? 'photo.redo' : 'photo.undo')
+  edit(redo ? 'photo.redo' : 'photo.undo')
 }
 async function download(options, name) {
   message.value = ''
@@ -159,7 +199,7 @@ async function download(options, name) {
             class="pe-icon"
             :title="t('Ongedaan maken')"
             :aria-label="t('Ongedaan maken')"
-            @click="pending ? cancel() : edit('photo.undo')"
+            @click="undo"
           >
             <Undo2 />
           </button>
@@ -215,6 +255,7 @@ async function download(options, name) {
         :tool="tool"
         :selection="selection"
         :ratio="ratio"
+        :retouch="retouch"
         :caption="caption"
         @select="select"
         @place="place"
@@ -242,6 +283,7 @@ async function download(options, name) {
           </div>
           <PhotoAdjust v-if="tool === 'adjust'" :model="model" :image="image" @edit="edit" @end="history.end()" />
           <PhotoFilters v-else-if="tool === 'filters'" :model="model" :image="image" @edit="edit" />
+          <RetouchPanel v-else-if="tool === 'retouch'" :model="model" :state="retouch" />
           <PhotoFrame
             v-else-if="tool === 'crop' || tool === 'redact'"
             :selection="selection"
@@ -249,6 +291,8 @@ async function download(options, name) {
             :model="model"
             :pending="pending"
             :redact="tool === 'redact'"
+            :can-fill-last="!!retouch.recent"
+            @fill="fill"
             @select="select"
             @ratio="ratio = $event"
             @edit="edit"
@@ -260,7 +304,7 @@ async function download(options, name) {
           <button type="button" :disabled="locked" @click="pending ? cancel() : switchTool('adjust')">
             {{ t('Annuleren') }}
           </button>
-          <button type="button" class="pe-primary" :disabled="locked || !pending" @click="apply">
+          <button type="button" class="pe-primary" :disabled="locked || !pending || unready" @click="apply">
             <Check />{{ applyLabels[tool] }}
           </button>
         </div>

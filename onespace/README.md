@@ -14,7 +14,7 @@ Choose **All apps** to open **Diagrams**, **Whiteboards** or **Photo editor**. Y
 
 - Draw service maps and processes on multiple pages. Open a Visio drawing and save an editable draw.io copy. Check converted shapes and connectors before distributing the copy.
 - Invite colleagues to a saved whiteboard. Collect notes, discuss a point, vote and turn a decision into a task. Anyone with edit access can change this file. Keep the tab open until the board reports that it has saved.
-- Crop, adjust or redact a photo. Apply pending changes before saving a separate PNG in Files. Share the edited copy when the original contains private information.
+- Crop, adjust or redact a photo. Open **Retouch** to select an object using Magic lasso or Magic wand, fill a background or erase a selection. Apply pending changes before saving a separate PNG in Files. Share the edited copy when the original contains private information.
 
 If your server keeps earlier versions, choose **More options → Version history** in a saved file and open a version in a new tab. Saving this copy leaves the current file intact.
 

@@ -143,6 +143,9 @@ function confirm() {
         <span v-else-if="kind === 'whiteboards'">{{
           t('Na het opslaan worden wijzigingen automatisch gesynchroniseerd.')
         }}</span>
+        <span v-else-if="kind === 'photoeditor'">{{
+          t('Je gaat verder in de PNG-kopie met een lege bewerkingsgeschiedenis. Het origineel blijft behouden.')
+        }}</span>
         <span v-else>{{ t('Het oorspronkelijke bestand blijft behouden.') }}</span>
       </div>
       <footer>

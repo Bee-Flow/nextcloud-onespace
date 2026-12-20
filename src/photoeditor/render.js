@@ -2,6 +2,7 @@
 import { t } from '../shared/i18n.js'
 import { compose, frame, maskPixels } from './geometry.js'
 import { hasColorEdits } from './model.js'
+import { paintPatches } from './retouch/patch.js'
 
 const looks = {
   original: {},
@@ -53,6 +54,7 @@ function paintBase(ctx, image, model, transform, smooth = true) {
   ctx.imageSmoothingEnabled = smooth && (transform[0] < 1 || transform[3] < 1)
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(image, 0, 0)
+  paintPatches(ctx, model, transform)
 }
 
 function writeText(ctx, layer) {
@@ -71,10 +73,24 @@ function writeText(ctx, layer) {
 
 function paintLayers(ctx, model, transform) {
   // Always cover text too. Never reveal redactions in comparisons or thumbnails.
-  for (const layer of model.layers) {
+  for (const [index, layer] of model.layers.entries()) {
     if (layer.kind !== 'text') continue
+    ctx.save()
+    ctx.resetTransform()
+    // A filled redaction replaces both photo pixels and earlier text.
+    // Intersect one clip per rectangle so overlapping fills cannot reveal
+    // their intersection. New captions added after the fill remain visible.
+    for (let j = index + 1; j < model.layers.length; j++) {
+      const fill = model.layers[j]
+      if (!fill.coversCaptions) continue
+      ctx.beginPath()
+      ctx.rect(0, 0, ctx.canvas.width, ctx.canvas.height)
+      ctx.rect(...maskPixels(transform, fill))
+      ctx.clip('evenodd')
+    }
     ctx.setTransform(...compose(transform, layer.matrix))
     writeText(ctx, layer)
+    ctx.restore()
   }
   cover(ctx, model, transform)
 }
@@ -93,7 +109,7 @@ function cover(ctx, model, transform) {
 function maskedPreview(ctx, image, model, transform) {
   const { width, height } = ctx.canvas
   const limit = Math.min(4, Math.sqrt(2_000_000 / (width * height)), 4096 / Math.max(width, height))
-  const factor = Math.min(Math.floor(limit), Math.ceil(1 / Math.min(transform[0], transform[3])))
+  const factor = Math.min(limit, 1 / Math.min(transform[0], transform[3]))
   if (factor <= 1) {
     paintBase(ctx, image, model, transform, false)
     cover(ctx, model, transform)
@@ -101,8 +117,10 @@ function maskedPreview(ctx, image, model, transform) {
   }
   const buffer = document.createElement('canvas')
   try {
-    const intermediate = paper(buffer, width * factor, height * factor)
-    const scaled = transform.map((value) => value * factor)
+    const w = Math.floor(width * factor)
+    const h = Math.floor(height * factor)
+    const intermediate = paper(buffer, w, h)
+    const scaled = transform.map((value, i) => value * (i % 2 ? h / height : w / width))
     paintBase(intermediate, image, model, scaled, false)
     cover(intermediate, model, scaled)
     ctx.imageSmoothingQuality = 'high'
@@ -128,7 +146,7 @@ export function previewRenderer() {
     const sx = width / area.width
     const sy = height / area.height
     const transform = [sx, 0, 0, sy, -area.x * sx, -area.y * sy]
-    const masks = model.layers.filter((layer) => layer.kind === 'mask')
+    const masks = model.layers.filter((layer) => layer.kind !== 'text')
     const key = JSON.stringify([width, height, transform, model.matrix, masks])
     const ctx = paper(canvas, width, height)
     const adjust = !compare && hasColorEdits(model)
@@ -136,7 +154,7 @@ export function previewRenderer() {
       cache.output.data.set(cache.original)
     } else {
       cache = null
-      if (masks.length) maskedPreview(ctx, image, model, transform)
+      if (masks.some((layer) => layer.kind === 'mask' || layer.sealed)) maskedPreview(ctx, image, model, transform)
       else paintBase(ctx, image, model, transform)
       if (adjust) {
         const output = ctx.getImageData(0, 0, width, height)

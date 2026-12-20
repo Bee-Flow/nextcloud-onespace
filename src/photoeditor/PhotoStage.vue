@@ -1,11 +1,12 @@
 <script setup>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, ref, watch } from 'vue'
-import { Image, Maximize, Minus, Plus, Scan } from '@lucide/vue'
+import { Hand, Image, Maximize, Minus, Plus, Scan } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { clamp, drawBox, moveBox } from './geometry.js'
 import { useViewport } from './useViewport.js'
 import PhotoCompare from './PhotoCompare.vue'
+import TraceOverlay from './retouch/TraceOverlay.vue'
 
 const props = defineProps({
   active: Boolean,
@@ -14,6 +15,7 @@ const props = defineProps({
   model: { type: Object, required: true },
   compare: Boolean,
   tool: String,
+  retouch: Object,
   selection: Object,
   ratio: Number,
   caption: Object,
@@ -25,6 +27,8 @@ const { surface, canvas, before, pan, zoom, scale, layout, minimum, maximum, pos
 const split = ref(50)
 const moving = ref(false)
 const space = ref(false)
+const hand = ref(false)
+const panning = computed(() => hand.value || space.value)
 const selecting = computed(() => !props.locked && !props.compare && ['crop', 'redact'].includes(props.tool))
 const placing = computed(() => !props.locked && !props.compare && props.tool === 'text')
 const canPan = computed(() => layout.value.dx > 0 || layout.value.dy > 0)
@@ -45,7 +49,7 @@ function imagePoint(e) {
   }
 }
 function action(e) {
-  if (space.value || e.button === 1) return 'pan'
+  if (panning.value || e.button === 1) return 'pan'
   if (e.target.dataset.corner) return e.target.dataset.corner
   if (e.target === surface.value) return 'pan'
   if (placing.value) return 'place'
@@ -109,7 +113,10 @@ function keydown(event) {
   } else return
   event.preventDefault()
 }
-watch([() => props.tool, () => props.active, () => props.locked, () => props.compare], end)
+watch([() => props.tool, () => props.active, () => props.locked, () => props.compare, canPan], () => {
+  hand.value = false
+  end()
+})
 watch(
   () => props.compare,
   (show) => {
@@ -131,7 +138,8 @@ watch(
       :aria-label="t('Fotovoorbeeld. Gebruik plus of min om te zoomen en de pijltjestoetsen om te verplaatsen.')"
       :class="{
         'pe-cross': selecting || placing,
-        'pe-grab': canPan && (space || !(selecting || placing)),
+        'pe-grab': canPan && (panning || !(selecting || placing)),
+        'pe-pan-mode': panning,
         'pe-drag': moving,
       }"
       @pointerdown.prevent="begin"
@@ -153,6 +161,14 @@ watch(
           :style="layout.canvas"
           :aria-label="t('Vóór kleuraanpassingen')"
         ></canvas>
+        <TraceOverlay
+          v-if="tool === 'retouch' && !locked && !compare"
+          :retouch="retouch"
+          :model="model"
+          :layout="layout"
+          :scale="scale"
+          :pan="panning || moving"
+        />
         <div v-if="selecting && selection && tool === 'crop'" class="pe-trim"><span :style="rectStyle"></span></div>
         <div
           v-if="selecting && selection"
@@ -204,6 +220,17 @@ watch(
           @click="changeZoom(0)"
         >
           <Maximize />
+        </button>
+        <button
+          v-if="canPan && (selecting || placing || tool === 'retouch') && !locked && !compare"
+          type="button"
+          class="pe-icon pe-pan"
+          :title="t('Foto verschuiven')"
+          :aria-label="t('Foto verschuiven')"
+          :aria-pressed="hand"
+          @click="hand = !hand"
+        >
+          <Hand />
         </button>
         <button
           class="pe-actual"

@@ -31,7 +31,7 @@ export async function testWorkspace(names, fn) {
       page.setDefaultTimeout(8500)
       // A cold Nextcloud page may take longer to load than individual UI actions.
       page.setDefaultNavigationTimeout(30000)
-      page.on('pageerror', (error) => errors.push(String(error)))
+      page.on('pageerror', (error) => errors.push(error.stack || String(error)))
       if (process.env.EDITOR_DEBUG) {
         page.on('response', (resp) => {
           const { pathname } = new URL(resp.url())

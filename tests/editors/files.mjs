@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict'
+import { checkRetouchCopy } from './retouch.mjs'
 import { testWorkspace, button, windowOf, saveAs, waitFor } from './browser.mjs'
 
 const stamp = String(Date.now()).slice(-8)
@@ -76,18 +77,28 @@ await testWorkspace(['designer'], async ({ designer }) => {
   assert.notEqual(third, edited)
   assert.ok(original.equals(await (await client.get(dav(image + '.png'), { headers })).body()))
   console.log('Repeated adjustments saved as separate PNG files, original bytes unchanged')
+  await checkRetouchCopy(designer, stamp)
   await visit('whiteboards/new')
   await button(page, 'Add note').click()
   await page.getByRole('textbox', { name: 'Edit text' }).fill('Confirm the launch date')
   await page.keyboard.press('Enter')
   const board = 'Launch ' + stamp
   await saveAs(designer, 'whiteboards', board)
-  const getBoard = async () => await (await client.get(dav(board + '.osboard'), { headers })).json()
+  const getBoard = async (polling = false) => {
+    const response = await client.get(dav(board + '.osboard'), { headers })
+    // Auto-save holds a short DAV lock. Never parse an error response as a board.
+    if (polling && [409, 423].includes(response.status())) return null
+    assert.equal(response.status(), 200, 'Reading the saved board')
+    return response.json()
+  }
   assert.equal((await getBoard()).items[0].text, 'Confirm the launch date')
   await page.locator('.os-whiteboard [data-item]').first().dblclick()
   await page.getByRole('textbox', { name: 'Edit text' }).fill('Define success metrics')
   await page.keyboard.press('Enter')
-  await waitFor(async () => (await getBoard()).items[0].text === 'Define success metrics', 'Board should auto-save')
+  await waitFor(
+    async () => (await getBoard(true))?.items[0].text === 'Define success metrics',
+    'Board should auto-save',
+  )
   await page.reload()
   await page.locator('.os-whiteboard [data-item]').first().waitFor()
   assert.equal((await getBoard()).items.length, 1)

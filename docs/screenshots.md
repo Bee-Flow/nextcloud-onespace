@@ -2,7 +2,7 @@
 
 # OneSpace in English
 
-These 36 screenshots show OneSpace running on Nextcloud 35.0.3 in English. Follow a sample team as they prepare a client portal, review its architecture and run a retrospective. The accounts, conversations, files and bookings are fictional.
+These 39 screenshots show OneSpace running on Nextcloud 35.0.3 in English. Follow a sample team as they prepare a client portal, review its architecture and run a retrospective. The accounts, conversations, files and bookings are fictional.
 
 [Workspace](#workspace) · [Editors](#diagrams-whiteboards-and-photo-editor) · [Messages and meetings](#messages-and-meetings) · [Tasks](#tasks) · [Planner](#planner) · [Planning Poker](#planning-poker) · [Smaller screens](#smaller-screens)
 
@@ -49,6 +49,16 @@ Review the votes and choose an idea to open an editable task draft. The task lin
 Compare filter settings on the sample landscape in [Photo editor](photo-editor.md) before saving a copy.
 
 [![Photo editor showing the moving comparison divider and six filter previews](screenshots/photo-editor.png)](screenshots/photo-editor.png)
+
+Remove a mark by drawing a rectangle in [Retouch](photo-editor.md#remove-an-object-or-fill-a-black-rectangle). Smart fill estimates the missing area from the surrounding gradient as soon as you release.
+
+| Original | Smart fill preview |
+| --- | --- |
+| [![A black bar across a blue gradient below a mountain illustration](screenshots/photo-before.png)](screenshots/photo-before.png) | [![Continuous gradient inside the selection in the Smart fill preview](screenshots/photo-after.png)](screenshots/photo-after.png) |
+
+Trace a subject with **Magic lasso**. Adjust **Edge snap** to refine the outline, then apply an effect to the selected area.
+
+[![Magic lasso following the round edge of a sun with an orange fill preview](screenshots/photo-lasso.png)](screenshots/photo-lasso.png)
 
 ## Messages and meetings
 

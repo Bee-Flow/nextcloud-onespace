@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t } from '../shared/i18n.js'
 import { changeFrame, rotate, flip } from './geometry.js'
+import { checkedPatch, retouched } from './retouch/patch.js'
 
 export const adjustments = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, saturation: 0, warmth: 0 }
 export const filters = ['original', 'vivid', 'warm', 'cool', 'mono', 'fade']
@@ -29,7 +30,7 @@ function fields(args, required, optional = []) {
   requireValid(Object.keys(args).every((key) => required.includes(key) || optional.includes(key)))
 }
 
-function box(model, args) {
+export function box(model, args) {
   fields(args, ['x', 'y', 'width', 'height'])
   const { x, y, width, height } = args
   requireValid(between(width, 1, model.width) && between(height, 1, model.height))
@@ -39,7 +40,7 @@ function box(model, args) {
 
 function addLayer(model, layer) {
   if (model.layers.length >= maxLayers) {
-    throw new Error(t('Je kunt maximaal {count} teksten en afschermingen toevoegen.', { count: maxLayers }))
+    throw new Error(t('Je kunt maximaal {count} bewerkingen toevoegen.', { count: maxLayers }))
   }
   return { ...model, layers: [...model.layers, layer] }
 }
@@ -103,7 +104,8 @@ function same(left, right) {
   return left === right || JSON.stringify(left) === JSON.stringify(right)
 }
 
-// Store only immutable edit instructions, never bitmap copies or image data.
+// Immutable instructions share their retouch tiles across undo steps.
+// No undo step makes a full-resolution copy of the input photograph.
 export function photoHistory(size) {
   const original = initialPhoto(size)
   let current = original
@@ -130,6 +132,15 @@ export function photoHistory(size) {
       return true
     }
     const next = command === 'photo.reset' ? original : apply(current, command, args)
+    return remember(next, group)
+  }
+  function patch(layer, replaceMask = false) {
+    if (!replaceMask && current.layers.length >= maxLayers)
+      throw new Error(t('Je kunt maximaal {count} bewerkingen toevoegen.', { count: maxLayers }))
+    checkedPatch(layer, [current, checkpoint, ...past])
+    return remember(retouched(current, layer, replaceMask), null)
+  }
+  function remember(next, group) {
     if (same(current, next)) return false
     if (!group || group !== batch) {
       past.push(current)
@@ -154,6 +165,7 @@ export function photoHistory(size) {
   }
   return {
     commit,
+    patch,
     saved,
     status,
     end,

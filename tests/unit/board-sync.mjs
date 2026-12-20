@@ -27,6 +27,15 @@ test('workshop polling adapts to room size and activity without replaying identi
   assert.equal(room.received([peer], true), false)
   assert.equal(room.interval(1, false), fast)
   assert.ok(room.interval(0, false) > 2000)
+  const other = { id: 'xyz', x: 122, y: 430 }
+  assert.equal(room.received([peer, other], false), true)
+  time += 4500
+  const reordered = [other, peer]
+  assert.equal(room.received(reordered, false), false)
+  assert.equal(reordered[0], other)
+  assert.ok(room.interval(2, false) > fast)
+  assert.equal(room.received([{ ...other, x: 124 }, peer], false), true)
+  assert.equal(room.interval(2, false), fast)
 })
 const a = createItem('note', { id: 'a', text: 'Research', votes: { alice: true } })
 const b = createItem('note', { id: 'b', text: 'Deliver' })

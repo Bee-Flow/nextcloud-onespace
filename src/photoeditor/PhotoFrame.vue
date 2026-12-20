@@ -1,18 +1,29 @@
 <script setup>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed } from 'vue'
-import { FlipHorizontal, FlipVertical, RotateCcw, RotateCw, ArrowLeftRight, ShieldCheck } from '@lucide/vue'
+import {
+  FlipHorizontal,
+  FlipVertical,
+  RotateCcw,
+  RotateCw,
+  ArrowLeftRight,
+  ShieldCheck,
+  Sparkles,
+  ChevronRight,
+} from '@lucide/vue'
 import { t } from '../shared/i18n.js'
-import { centeredBox, resizeBox } from './geometry.js'
+import { centeredBox } from './geometry.js'
+import PhotoFields from './PhotoFields.vue'
 
 const props = defineProps({
   model: { type: Object, required: true },
   selection: Object,
   ratio: Number,
   redact: Boolean,
+  canFillLast: Boolean,
   pending: Boolean,
 })
-const emit = defineEmits(['select', 'ratio', 'edit'])
+const emit = defineEmits(['select', 'ratio', 'edit', 'fill'])
 const transforms = [
   [RotateCcw, t('Linksom draaien'), 'photo.rotate', { degrees: -90 }],
   [RotateCw, t('Rechtsom draaien'), 'photo.rotate', { degrees: 90 }],
@@ -26,38 +37,10 @@ const ratios = [
   ['3:2', 3 / 2],
   ['16:9', 16 / 9],
 ]
-const fields = [
-  ['width', t('Breedte')],
-  ['height', t('Hoogte')],
-  ['x', t('Links')],
-  ['y', t('Boven')],
-]
-const original = computed(() => props.model.width / props.model.height)
-const box = computed(
-  () =>
-    props.selection || {
-      x: 0,
-      y: 0,
-      width: Math.ceil(props.model.width * 0.3),
-      height: Math.ceil(props.model.height * 0.12),
-    },
+const fillLabel = computed(() =>
+  props.canFillLast && !props.selection ? t('Laatste afscherming opvullen') : t('Slim vullen'),
 )
-function limit(key) {
-  if (key === 'x') return props.model.width - box.value.width
-  if (key === 'y') return props.model.height - box.value.height
-  if (key === 'width') return props.model.width - box.value.x
-  return props.model.height - box.value.y
-}
-function update(key, event) {
-  const value = event.target.valueAsNumber
-  if (!Number.isFinite(value)) {
-    event.target.value = box.value[key]
-    return
-  }
-  const next = resizeBox(box.value, props.model, key, Math.round(value), props.ratio)
-  event.target.value = next[key]
-  emit('select', next)
-}
+const original = computed(() => props.model.width / props.model.height)
 function preset(ratio) {
   emit('ratio', ratio)
   if (ratio) emit('select', centeredBox(props.model, ratio))
@@ -106,18 +89,14 @@ function preset(ratio) {
       <p>{{ t('Sleep de hoeken om de uitsnede te wijzigen. Sleep binnen de selectie om deze te verplaatsen.') }}</p>
     </template>
     <h4>{{ t('Selectie in pixels') }}</h4>
-    <div class="pe-fields">
-      <label v-for="[key, label] in fields" :key="key"
-        >{{ label }}
-        <input
-          type="number"
-          :value="box[key]"
-          :min="['x', 'y'].includes(key) ? 0 : 1"
-          :max="limit(key)"
-          @change="update(key, $event)"
-        />
-      </label>
-    </div>
+    <PhotoFields :model="model" :selection="selection" :ratio="ratio" @select="emit('select', $event)" />
+    <button v-if="redact" type="button" class="pe-repair-link" :aria-label="fillLabel" @click="emit('fill')">
+      <Sparkles />
+      <span
+        ><strong>{{ fillLabel }}</strong>
+        <small>{{ t('Gebruik de achtergrond in plaats van een zwart vlak.') }}</small></span
+      ><ChevronRight />
+    </button>
     <div class="pe-note" v-if="redact">
       <ShieldCheck />
       <p>

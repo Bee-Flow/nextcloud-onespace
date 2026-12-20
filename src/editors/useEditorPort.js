@@ -38,6 +38,7 @@ const commands = {
     'photo.rotate',
     'photo.text',
     'photo.redact',
+    'photo.smartFill',
     'photo.undo',
     'photo.redo',
     'photo.reset',

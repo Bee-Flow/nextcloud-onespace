@@ -17,7 +17,7 @@ See your next meeting alongside recent documents, turn a file or email into a ta
 | --- | --- |
 | [Diagrams](docs/diagrams.md) | Draw a system with familiar service icons, route its connections and hand off a Visio or draw.io file. |
 | [Whiteboards](docs/whiteboards.md) | Run a retrospective together. Discuss notes, vote, compare conflicting edits and open a task draft from the winning idea. |
-| [Photo editor](docs/photo-editor.md) | Adjust light and color, compare versions, crop or cover sensitive details and save a separate copy. |
+| [Photo editor](docs/photo-editor.md) | Crop and adjust a photo, select objects with Magic lasso, fill a background or redact private details. Save a separate copy. |
 | [My day](docs/workspace.md#plan-the-next-seven-days) | Choose a day to see meetings, personal tasks and assigned Planner cards next to your documents. |
 | [Home and Files](docs/workspace.md) | Press **/** to filter a list by name or folder. Choose **Create task** beside a file to keep a link to it. |
 | [My tasks](docs/tasks.md) | See personal CalDAV tasks and assigned Planner cards together. Turn a message into a task with a due date. |
