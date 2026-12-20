@@ -3,37 +3,31 @@
   <id>onespace</id>
   <name>OneSpace</name>
   <summary lang="en">One workspace for your Nextcloud files, mail, calendar and projects</summary>
-  <description lang="en">Keep your files, mail, calendar and projects in one Nextcloud workspace. Pin the apps you use most, then move from an open document to your inbox and back without losing your place.
+  <description lang="en">OneSpace brings your files, mail, calendar and projects together in Nextcloud. Start on Home with recent documents and your next meeting. Pin the apps you use most and switch between them without losing your place.
 
-[Browse the screenshot gallery](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/screenshots.md)
+[Explore OneSpace in screenshots](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/screenshots.md)
 
-### Plan your day
+### From your day to the team board
 
-Open **My day** on Home to see meetings, personal tasks and assigned Planner cards beside your recent files. Choose a day, check what’s due and turn a meeting into a follow-up task.
+Open **Planner** to see your personal lists and assigned cards in **My tasks**. Check **My day** alongside your calendar, turn a meeting into a follow-up or create a task linked to a file or email. Open the original when you need the details.
 
-### Keep the original file close
+Move to **Boards** to assign work and track progress. Plan a sprint from the backlog, estimate cards together with Planning Poker and review deadlines on the timeline.
 
-Search your files by name and create a task from a document or folder. Open the original from **My tasks** without changing who can access it. You can also turn an email into a task and keep the message in Mail.
+### Create and collaborate in Files
 
-### Create and review work together
+- **Whiteboards** lets your team sketch ideas, discuss sticky notes and vote together. Turn a decision into a task linked to the board.
+- **Diagrams** helps you map a process or design a network. Save editable draw.io files or exchange Visio drawings. Complex diagrams may need adjustments after conversion.
+- **Photo editor** lets you crop, adjust colours and retouch a selection with Magic lasso and Smart fill. Redact sensitive details and save a separate copy.
 
-Open **Diagrams** to map a process or design a network. Save editable draw.io files, import or export Visio drawings and share a page as an image. Complex Visio drawings may need adjustments after conversion.
+### Schedule a meeting
 
-Use **Whiteboards** to hold a retrospective, discuss ideas and vote together. Turn a sticky note into a task with a link back to the board. In **Photo editor**, crop a picture, adjust the light or cover sensitive details and save a separate copy in Files.
-
-### Plan a project with your team
-
-Start with a private board or copy an existing Deck board. Share it with your team, assign cards and track progress across columns. For sprint planning, prioritise the backlog, estimate work with Planning Poker and check due dates on the timeline.
-
-### Let guests book a meeting
-
-Set your availability in **Calendar** and share a booking link. Guests can pick a free time without a Nextcloud account. Calendar checks for conflicts and adds the appointment to your schedule.
+Share a booking link from **Calendar**. Guests can choose an available time without a Nextcloud account.
 
 ### Optional Bee Flow assistant
 
-Ask Bee Flow to add a checklist to a Planner card or find time for a review while you keep your work in view. You choose what to share and when to approve changes. [See the assistant in action](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/bee-flow.md)
+Ask Bee Flow to add a checklist to a Planner card or find time for a review. You decide what to share and when to approve changes. [See the assistant in action](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/bee-flow.md)
 
-OneSpace runs on **Nextcloud 35** and uses your existing permissions. Mail, Calendar, Talk and Office features depend on the apps installed on your server. Bee Flow requires a separate extension and service.</description>
+OneSpace runs on **Nextcloud 35** and respects your existing permissions. Mail, Calendar, Talk and Office features use the corresponding apps or services on your server. Bee Flow requires a separate extension and service.</description>
   <version>2.9.0</version>
   <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
@@ -49,14 +43,15 @@ OneSpace runs on **Nextcloud 35** and uses your existing permissions. Mail, Cale
   <bugs>https://github.com/Bee-Flow/nextcloud-onespace/issues</bugs>
   <repository type="git">https://github.com/Bee-Flow/nextcloud-onespace.git</repository>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/home.png</screenshot>
-  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/files.png</screenshot>
-  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/board.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/planner-day.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/board.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/b2169433fb4f76ce51412a8edea02686cd5ad134/docs/images/bee-flow/card.png</screenshot>
-  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/my-tasks.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/whiteboard.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/diagrams.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/photo-editor.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/my-tasks.png</screenshot>
   <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/calendar.png</screenshot>
-  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/mail.png</screenshot>
-  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/dark-mode.png</screenshot>
-  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/026ccabe2a0652a04178f7f559d7a30a84956ce8/docs/screenshots/mobile-board.png</screenshot>
+  <screenshot>https://raw.githubusercontent.com/Bee-Flow/nextcloud-onespace/e0496b7582113cc77583a730469f4db62f9fc970/docs/screenshots/mobile-board.png</screenshot>
   <dependencies>
     <nextcloud min-version="35" max-version="35"/>
   </dependencies>
