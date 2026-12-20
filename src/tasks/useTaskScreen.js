@@ -3,57 +3,67 @@ import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '../shared/i18n.js'
 import { navigate } from '../shared/navigate.js'
 import { dateISO } from '../shared/dates.js'
+import { taskViewKey, taskViewPath } from '../shared/planner-path.js'
 
 // Keep DOM focus, deep links and refresh subscriptions scoped to the screen.
 export function useTaskScreen(props, data, view, actions) {
-  const { loading, refreshing, busy, refresh, pause, planner } = data
-  const { today, mobileMenu, unavailable } = view
+  const { loading, refreshing, busy, refresh, pause, planner, activate, tasks, intent, errors } = data
+  const { today, screen, mobileMenu, unavailable, current, select } = view
   const { editor, saving, edit } = actions
-  const menuButton = ref(null)
-  const sidebar = ref(null)
   const search = ref(null)
 
   let clock,
     refreshAt = 0
+  // Back and Forward select a view without replaying task-draft commands.
   watch(
-    mobileMenu,
-    (open, previous, onCleanup) => {
-      if (!props.active || !menuButton.value?.offsetWidth) {
-        if (open) mobileMenu.value = false
-        return
-      }
-      if (!open) {
-        menuButton.value.focus()
-        return
-      }
-
-      // Dock changes can reveal and hide the toggle between paints. A ResizeObserver
-      // would see zero width twice and leave the desktop task list inert.
-      const closeIfWide = () => {
-        if (!menuButton.value?.offsetWidth) mobileMenu.value = false
-      }
-      const dock = new MutationObserver(closeIfWide)
-      dock.observe(document.body, { attributes: true, attributeFilter: ['class'] })
-      window.addEventListener('resize', closeIfWide)
-      onCleanup(() => {
-        dock.disconnect()
-        window.removeEventListener('resize', closeIfWide)
-      })
-      const target = sidebar.value?.querySelector('button[aria-current]') || sidebar.value?.querySelector('button')
-      target?.focus()
+    [() => props.active, () => props.path],
+    ([active, path]) => {
+      if (!active) return
+      const next = taskViewKey(path)
+      if (next !== screen.value) select(next)
     },
-    { flush: 'post' },
+    { immediate: true },
   )
+  // Creating a task outside the current filter can reveal its own list.
+  // Keep the address in sync without adding an extra history entry.
+  watch(screen, (key) => {
+    if (props.active && key !== taskViewKey(props.path)) navigate('tasks', taskViewPath(key), true)
+  })
+  watch([refreshing, current, screen, saving, editor], () => {
+    if (
+      !props.active ||
+      refreshing.value ||
+      loading.value ||
+      saving.value ||
+      editor.value ||
+      screen.value === current.value.id
+    )
+      return
+    const failed = screen.value.startsWith('dav:') ? errors.dav : errors.planner
+    select('all')
+    if (!failed) actions.tell(t('Deze lijst is niet meer beschikbaar.'), true)
+  })
   function runAction() {
-    if (!props.active || props.path !== 'nieuw' || loading.value || unavailable.value) return
-    if (!saving.value && (!editor.value || window.confirm(t('Wil je sluiten zonder je wijzigingen op te slaan?'))))
-      edit()
-    navigate('tasks', '', true)
+    if (!props.active || loading.value || refreshing.value || saving.value) return
+    const action = intent.value
+    if (!action && props.path !== 'nieuw') return
+    if (!action?.key && unavailable.value) return
+    intent.value = null
+    if (!editor.value || window.confirm(t('Wil je sluiten zonder je wijzigingen op te slaan?'))) {
+      if (action?.key) {
+        const row = tasks.value.find((task) => task.key === action.key)
+        if (!row || !data.available(row))
+          actions.tell(errors.dav || t('De taak of lijst bestaat niet meer. Vernieuw het overzicht.'), true)
+        else edit(row)
+      } else if (action?.list) edit(null, true)
+      else edit(null, false, null, action || props.draft)
+    }
+    if (props.path === 'nieuw') navigate('tasks', '', true)
   }
   function reload(resume = false) {
     refreshAt = Date.now()
     today.value = dateISO()
-    return refresh(resume)
+    return resume ? activate('tasks') : refresh()
   }
   function visible() {
     if (!props.active || document.hidden || editor.value || busy.size || refreshing.value) return
@@ -65,17 +75,14 @@ export function useTaskScreen(props, data, view, actions) {
   }
   function shortcut(e) {
     if (!props.active || editor.value || e.defaultPrevented) return
-    if (mobileMenu.value) {
-      if (e.key === 'Escape') mobileMenu.value = false
-      return
-    }
+    if (mobileMenu.value) return
     if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable=true]')) {
       e.preventDefault()
       search.value?.focus()
     }
   }
   onMounted(() => {
-    reload()
+    reload(true)
     clock = setInterval(visible, 30000)
     window.addEventListener('focus', visible)
     window.addEventListener('wp:tasks-changed', boardUpdate)
@@ -86,16 +93,18 @@ export function useTaskScreen(props, data, view, actions) {
     () => props.active,
     (active) => {
       if (active) {
-        if (!refreshing.value) reload(true)
+        reload(true)
       } else {
-        if (!saving.value) pause()
+        pause('tasks')
         mobileMenu.value = false
       }
     },
   )
-  watch([() => props.path, () => props.active, loading], runAction)
+  // A task intent and a screen change can arrive together. Let the activation
+  // watcher start permission checks before consuming this one-time draft.
+  watch([() => props.path, () => props.active, loading, refreshing, saving, intent], runAction, { flush: 'post' })
   onBeforeUnmount(() => {
-    pause()
+    pause('tasks')
     clearInterval(clock)
     window.removeEventListener('focus', visible)
     window.removeEventListener('wp:tasks-changed', boardUpdate)
@@ -103,5 +112,5 @@ export function useTaskScreen(props, data, view, actions) {
     window.removeEventListener('keydown', shortcut)
   })
 
-  return { reload, menuButton, sidebar, search }
+  return { reload, search }
 }

@@ -51,6 +51,7 @@ export function parseTask(raw) {
     parent: String(relation?.getFirstValue() || ''),
     title: string(item, 'summary') || t('Zonder titel'),
     description: string(item, 'description'),
+    url: item.getAllProperties('url').length === 1 ? string(item, 'url') : '',
     priority: taskPriority(priority),
     start: date(item, 'dtstart'),
     due: date(item, 'due'),
@@ -106,6 +107,25 @@ function updateDetails(todo, previous, patch) {
     }
   }
 }
+function setCompletion(todo, previous, patch, stamp) {
+  const original = patch.restore
+  if (original?.raw && original.id === previous?.id && original.key === previous?.key && original.done === patch.done) {
+    // Restore progress and the original completion timestamp, including
+    // missing properties, without rolling back unrelated calendar fields.
+    const before = new ICAL.Component(ICAL.parse(original.raw)).getFirstSubcomponent('vtodo')
+    for (const name of ['status', 'percent-complete', 'completed']) {
+      const field = before.getFirstProperty(name)
+      todo.removeAllProperties(name)
+      if (field) todo.addProperty(field)
+    }
+    return
+  }
+  todo.updatePropertyWithValue('status', patch.done ? 'COMPLETED' : 'NEEDS-ACTION')
+  todo.updatePropertyWithValue('percent-complete', patch.done ? 100 : 0)
+  if (patch.done) todo.updatePropertyWithValue('completed', stamp)
+  else todo.removeAllProperties('completed')
+}
+
 export function serializeTask(previous, patch) {
   if (previous?.locked) throw new Error(t('Alleen-lezen'))
   const calendar = previous ? new ICAL.Component(ICAL.parse(previous.raw)) : new ICAL.Component('vcalendar')
@@ -119,20 +139,17 @@ export function serializeTask(previous, patch) {
     todo.addPropertyWithValue('uid', identifier())
     todo.addPropertyWithValue('created', stamp)
     todo.addPropertyWithValue('status', 'NEEDS-ACTION')
+    if (patch.fileUrl) todo.addPropertyWithValue('url', patch.fileUrl)
     if (patch.parent) todo.addPropertyWithValue('related-to', clean(patch.parent).replace(/\n/g, ' '))
   }
   if (!todo || !string(todo, 'uid')) throw new Error(t('Ongeldige taak'))
   // Only modify explicitly changed fields. Keep alarm components, custom
   // metadata, related tasks and existing date/time semantics intact.
 
+  if (previous?.url && patch.fileUrl === '') todo.removeAllProperties('url')
   updateDetails(todo, previous, patch)
   updateDates(todo, previous, patch)
-  if (patch.done !== undefined && patch.done !== previous?.done) {
-    todo.updatePropertyWithValue('status', patch.done ? 'COMPLETED' : 'NEEDS-ACTION')
-    todo.updatePropertyWithValue('percent-complete', patch.done ? 100 : 0)
-    if (patch.done) todo.updatePropertyWithValue('completed', stamp)
-    else todo.removeAllProperties('completed')
-  }
+  if (patch.done !== undefined && patch.done !== previous?.done) setCompletion(todo, previous, patch, stamp)
   todo.updatePropertyWithValue('last-modified', stamp)
   todo.updatePropertyWithValue('dtstamp', stamp)
   if (previous) todo.updatePropertyWithValue('sequence', (Number(todo.getFirstPropertyValue('sequence')) || 0) + 1)

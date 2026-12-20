@@ -1,10 +1,10 @@
 {
   "name": "nextcloud-onespace",
-  "version": "2.7.0",
+  "version": "2.9.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "build": "node scripts/styles.mjs && vite build --mode layout && vite build --mode home && vite build --mode extensions",
+    "build": "node scripts/styles.mjs && vite build --mode layout && vite build --mode file-actions && vite build --mode home && vite build --mode editors && vite build --mode extensions",
     "lint": "eslint src onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs tests/unit --max-warnings=0 && npm run format:files -- --check && node --test tests/architecture.mjs",
     "format": "npm run format:files -- --write",
     "format:files": "prettier \"src/**/*.{js,vue}\" onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs \"tests/unit/*.mjs\"",
@@ -17,15 +17,18 @@
     "test:groups": "bash scripts/check-installation.sh",
     "test:planner": "bash tests/planner-api-sqlite.sh && bash tests/planner-lifecycle.sh",
     "test:unit": "node --test \"tests/unit/*.mjs\"",
-    "test:extensions": "bash tests/extensions.sh"
+    "test:extensions": "bash tests/extensions.sh",
+    "test:editors": "bash tests/editors.sh"
   },
   "devDependencies": {
     "@babel/parser": "^7.29.19",
     "@eslint/js": "10.0.1",
     "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fortawesome/free-brands-svg-icons": "7.3.1",
     "@lucide/vue": "^1.92.0",
     "@nextcloud/auth": "^2.6.0",
     "@nextcloud/axios": "2.6.0",
+    "@nextcloud/files": "4.2.1",
     "@nextcloud/initial-state": "^3.0.0",
     "@nextcloud/password-confirmation": "6.2.1",
     "@nextcloud/router": "^3.2.0",
@@ -34,6 +37,7 @@
     "dompurify": "^3.5.1",
     "eslint": "10.17.0",
     "eslint-plugin-vue": "10.13.0",
+    "fflate": "0.8.4",
     "globals": "17.15.0",
     "ical.js": "^2.2.1",
     "luxon": "^3.7.2",

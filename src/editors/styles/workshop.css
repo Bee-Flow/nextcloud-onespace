@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.oe-bar .oe-session {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  position:relative;
+}
+#wp-workspace .oe-window .oe-bar .oe-session>.oe-btn {
+  flex-shrink:0;
+  padding-inline:9px;
+  height:36px;
+  font-variant-numeric:tabular-nums;
+}
+#wp-workspace .oe-window .oe-bar .oe-session>.oe-btn[aria-expanded=true],
+#wp-workspace .oe-window .oe-bar .oe-presets button.oe-btn[aria-pressed=true],
+#wp-workspace .oe-window .oe-bar .oe-clock.oe-running {color:var(--wp-accent);background:var(--wp-select)}
+.oe-bar .oe-people>span {max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oe-bar .oe-people .oe-peers {padding:0 2px}
+.oe-bar .oe-people .oe-peers svg {margin-inline-start:5px;color:var(--wp-accent)}
+.oe-session .oe-workshop, .oe-clock-notice {
+  position:absolute;
+  top:calc(100% + 10px);
+  inset-inline-end:0;
+  width:340px;
+  max-width:calc(100cqw - 24px);
+  max-height:calc(100dvh - 144px);
+  overflow:auto;
+  padding:12px 16px;
+  background:var(--wp-paper);
+  box-shadow:var(--oe-shadow);
+  border:1px solid var(--wp-line);
+  border-radius:14px;
+}
+.oe-session .oe-clock-notice {width:max-content}
+.oe-session :is(.oe-session-heading,.oe-actions,.oe-actions label,.oe-guest,.oe-presets) {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oe-session .oe-session-heading {font-size:17px;margin-bottom:9px}
+.oe-session .oe-session-heading strong {font-weight:620}
+#wp-workspace .oe-bar .oe-session .oe-workshop p {font:400 14px/1.35 var(--wp-font);padding:0;margin:10px 0;color:var(--wp-dim);overflow-wrap:anywhere}
+.oe-session .oe-guests {
+  overflow:auto;
+  max-height:min(320px,47vh);
+  padding-block:6px;margin-block:6px;
+  border-block:1px solid var(--wp-line);
+}
+.oe-session .oe-guest {padding-block:5px}
+.oe-session .oe-guest>div:nth-child(2) {display:grid;min-width:0;flex:1}
+.oe-session .oe-guest strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.oe-guest>div:nth-child(2) span {font-size:13px;color:var(--wp-dim)}
+#wp-workspace .oe-bar .oe-session .oe-btn.oe-session-action {width:100%}
+.oe-session .oe-countdown {font:600 36px/1.35 var(--wp-font);font-variant-numeric:tabular-nums;text-align:center;padding:0 0 4px}
+.oe-session .oe-countdown::after {
+  content:"";
+  display:block;
+  height:4px;
+  border-radius:4px;
+  background:linear-gradient(to right,var(--wp-accent) var(--fraction),var(--wp-line) var(--fraction));
+}
+#wp-workspace .oe-workshop .oe-actions input {
+  width:69px;
+  min-width:0;
+  margin:0;
+  border-radius:8px;
+  padding:6px;
+  height:36px;
+  color:var(--wp-ink);
+  background:var(--wp-paper);
+  border:1px solid var(--oe-control)
+}
+#wp-workspace .oe-bar .oe-workshop .oe-presets .oe-btn {flex:1;font-size:14px;padding:4px;background:var(--wp-soft)}
+.oe-workshop .oe-actions {margin:14px 0 4px;flex-wrap:wrap}
+@container editors (max-width:750px){
+ .oe-bar .oe-people>span:not(.oe-peers) {display:none}
+ .oe-bar .oe-people {min-width:36px}
+ .oe-bar .oe-session {position:static;flex-shrink:0}
+ .oe-bar .oe-session .oe-workshop,.oe-bar .oe-clock-notice {inset-inline-end:10px;top:calc(100% + 6px)}
+}
+@container editors (max-width:560px){
+ #wp-workspace .oe-window .oe-bar .oe-session>.oe-btn {padding-inline:6px;gap:4px}
+ .oe-bar .oe-session .oe-peers span:not(:first-child) {display:none}
+ .oe-bar .oe-clock.oe-running svg {display:none}
+}

@@ -36,8 +36,12 @@ test('Features only use shared code or explicit public interfaces', () => {
       if (target === owner || target === 'shared') continue
       if (owner === 'layout.js' && target === 'shell') continue
       if (owner === 'extensions.js' && target === 'extensions') continue
+      if (owner === 'editors.js' && ['editors', 'diagrams', 'photoeditor', 'whiteboards'].includes(target)) continue
+      if (owner === 'editors' && path === 'src/whiteboards/model.js') continue
       if (owner === 'home.js' && target === 'WorkspaceSuite.vue') continue
-      if (owner === 'WorkspaceSuite.vue' && ['home', 'planner', 'tasks', 'bookings'].includes(target)) continue
+      if (owner === 'WorkspaceSuite.vue' && ['home', 'PlannerWorkspace.vue', 'tasks', 'bookings'].includes(target))
+        continue
+      if (owner === 'PlannerWorkspace.vue' && ['planner', 'tasks'].includes(target)) continue
       // Tasks displays assigned Planner cards alongside CalDAV tasks.
       if (owner === 'tasks' && path === 'src/planner/tasks.js') continue
       assert.fail('Unexpected feature dependency ' + file + ' -> ' + path)
@@ -54,7 +58,9 @@ test('All source modules are reachable from application entry points without imp
     for (const child of modules.get(file)) visit(child, [...stack, file])
   }
   visit('src/layout.js', [])
+  visit('src/file-actions.js', [])
   visit('src/home.js', [])
+  visit('src/editors.js', [])
   visit('src/extensions.js', [])
   assert.deepEqual(
     [...modules.keys()].filter((file) => !visited.has(file)),

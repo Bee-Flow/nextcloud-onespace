@@ -52,7 +52,11 @@ export function createHistory(state, apps, panel) {
     const initial = read()
     go(initial, true)
     // Replace old bookmarks in place. The frame keeps its native URL.
-    if (routes.canonical || (current === moduleId && (initial.app === panelId || initial.app === 'bookings')))
+    if (
+      routes.canonical ||
+      (current === moduleId && initial.app === panelId) ||
+      (!initial.original && apps.get(initial.app)?.parent)
+    )
       remember(initial, true)
   }
 

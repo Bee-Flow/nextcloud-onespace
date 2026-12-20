@@ -1,18 +1,16 @@
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onBeforeUnmount, watch } from 'vue'
 import {
   CalendarClock,
+  Workflow,
+  ImagePlus,
+  Presentation,
+  CalendarDays,
   ListChecks,
   PanelsTopLeft,
-  ArrowRight,
-  Check,
   ChevronDown,
   ExternalLink,
   FolderPlus,
-  Info,
-  LayoutGrid,
-  List,
-  ListFilter,
   Plus,
   SlidersHorizontal,
   Upload,
@@ -22,16 +20,22 @@ import { t, locale } from '../shared/i18n.js'
 import { home, navigation } from '../shared/nextcloud.js'
 import { navigate } from '../shared/navigate.js'
 import Popover from '../shared/ActionPopover.vue'
-import { filesUrl, kind, types } from './files.js'
+import { kind } from './files.js'
 import FileIcon from './FileIcon.vue'
-import RecentFile from './RecentFile.vue'
-import RecentFiles from './RecentFiles.vue'
-import FileTable from './FileTable.vue'
+import FileLibrary from './FileLibrary.vue'
 import HomeDialog from './HomeDialog.vue'
 import { useHomeFiles } from './useHomeFiles.js'
+import { useHomePreference } from './useHomePreference.js'
 import { useUpload } from './useUpload.js'
 
+const props = defineProps({ active: Boolean })
 const now = ref(new Date())
+const showDay = useHomePreference('my-day')
+const dayToggle = ref(null)
+function closeDay() {
+  showDay.value = false
+  dayToggle.value.focus()
+}
 function greetingFor(hour) {
   if (hour < 6) return t('Goedenacht')
   if (hour < 12) return t('Goedemorgen')
@@ -64,43 +68,45 @@ const settings = ref({
 })
 
 const dialog = ref(null)
-const {
-  views,
-  selected,
-  records,
-  loading,
-  failed,
-  pending,
-  grid,
-  filter,
-  sortBy,
-  ascending,
-  limit,
-  available,
-  visible,
-  picks,
-  sort,
-  load,
-  choose,
-  favorite,
-  follow,
-} = useHomeFiles(tell)
-const { dragging, drag, leave, picker, upload, uploading } = useUpload(tell, () => choose(views[0]))
+const library = useHomeFiles(tell)
+const { views, reset, choose, follow, load, selected } = library
+const { dragging, drag, leave, picker, upload, uploading } = useUpload(tell, () => {
+  reset()
+  choose(views[0])
+})
 
-let timer
-onMounted(() => {
-  load('recent')
-  timer = setInterval(() => {
-    now.value = new Date()
-  }, 60000)
-})
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  clearTimeout(notification)
-})
+// The same bundle can be opened in Tasks or Planner. A hidden Home
+// should not fetch the account's recent documents or run its own clock.
+function updateClock() {
+  now.value = new Date()
+}
+watch(
+  () => props.active,
+  (active, previous, onCleanup) => {
+    if (!active) return
+    updateClock()
+    load(selected.value.id)
+    if (selected.value.id !== 'recent' && settings.value.resume) load('recent')
+    const timer = setInterval(updateClock, 60000)
+    document.addEventListener('visibilitychange', updateClock)
+    onCleanup(() => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', updateClock)
+    })
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => clearTimeout(notification))
 </script>
 <template>
-  <div class="wp-wrap" @click="follow" @dragover="drag" @dragleave="leave" @drop.prevent="upload">
+  <div
+    class="wp-wrap"
+    :class="{ 'wp-with-day': showDay }"
+    @click="follow"
+    @dragover="drag"
+    @dragleave="leave"
+    @drop.prevent="upload"
+  >
     <div v-if="dragging" class="wp-drop"><Upload />{{ t('Loslaten om te uploaden naar Mijn bestanden') }}</div>
     <div class="wp-welcome">
       <div class="wp-greeting">
@@ -111,6 +117,15 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="wp-actions">
+        <button
+          ref="dayToggle"
+          class="wp-secondary wp-day-toggle"
+          :aria-expanded="showDay"
+          :aria-controls="showDay ? 'wp-day' : undefined"
+          @click="showDay = !showDay"
+        >
+          <CalendarDays />{{ t('Mijn dag') }}
+        </button>
         <Popover class="wp-primary">
           <template #button><Plus />{{ t('Nieuw') }}<ChevronDown :size="15" /></template>
           <button @click="dialog.show('folder', t('Nieuwe map'))"><FolderPlus />{{ t('Map') }}</button>
@@ -126,6 +141,11 @@ onBeforeUnmount(() => {
           <button v-if="navigation.links.calendar" @click="navigate('bookings', 'nieuw')">
             <CalendarClock />{{ t('Afspraaklink') }}
           </button>
+          <template v-if="navigation.links.files">
+            <button @click="navigate('diagrams', 'new')"><Workflow />{{ t('Diagram') }}</button>
+            <button @click="navigate('whiteboards', 'new')"><Presentation />{{ t('Whiteboard') }}</button>
+            <button @click="navigate('photoeditor')"><ImagePlus />{{ t('Foto bewerken') }}</button>
+          </template>
           <a v-if="navigation.links.office" :href="navigation.links.office"
             ><ExternalLink />{{ t('Meer in Office') }}</a
           >
@@ -150,89 +170,10 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <RecentFiles
-      v-if="settings.resume && picks.length"
-      :picks="picks"
-      :now="now"
-      :pending="pending"
-      @favorite="favorite"
-    />
-    <section class="wp-browser" :aria-label="t('Bestanden')">
-      <div class="wp-heading">
-        <h3>{{ t('Bestanden') }}</h3>
-        <a class="wp-go" :href="filesUrl">{{ t('Alle bestanden') }} <ArrowRight /></a>
-      </div>
-      <div class="wp-tools">
-        <div class="wp-tabs" role="group" :aria-label="t('Bestandslijsten')">
-          <button v-for="view in views" :key="view.id" :aria-pressed="selected.id === view.id" @click="choose(view)">
-            <component :is="view.icon" />{{ view.title }}
-          </button>
-        </div>
-        <div class="wp-display">
-          <Popover class="wp-filter">
-            <template #button
-              ><ListFilter />{{ types[filter] || t('Bestandstype') }}<ChevronDown :size="14"
-            /></template>
-            <button @click="filter = ''">{{ t('Alle typen') }} <Check v-if="!filter" /></button>
-            <template v-for="(label, key) in types" :key="key">
-              <button v-if="available.has(key)" @click="filter = key">
-                <FileIcon :type="key" />{{ label }}<Check v-if="filter === key" />
-              </button>
-            </template>
-          </Popover>
-          <div class="wp-switch" role="group" :aria-label="t('Bestandsweergave')">
-            <button :aria-pressed="!grid" :aria-label="t('Lijst')" :title="t('Lijst')" @click="grid = false">
-              <List />
-            </button>
-            <button :aria-pressed="grid" :aria-label="t('Tegels')" :title="t('Tegels')" @click="grid = true">
-              <LayoutGrid />
-            </button>
-          </div>
-        </div>
-      </div>
-      <div v-if="failed.has(selected.id)" class="wp-empty" role="alert">
-        <Info />{{ t('Bestanden laden is niet gelukt.') }}
-        <button class="wp-secondary" @click="load(selected.id)">{{ t('Opnieuw proberen') }}</button>
-      </div>
-      <div v-else-if="loading.has(selected.id) && !records[selected.id]" class="wp-empty" role="status">
-        {{ t('Bestanden laden…') }}
-      </div>
-      <div v-else-if="!visible.length" class="wp-empty" role="status">
-        <component :is="selected.icon" />
-        {{ filter ? t('Geen bestanden van dit type.') : selected.empty }}
-        <button v-if="filter" class="wp-secondary" @click="filter = ''">{{ t('Alle typen') }}</button>
-      </div>
-      <div v-else-if="grid" class="wp-grid">
-        <RecentFile
-          v-for="file in visible.slice(0, limit)"
-          :key="file.id + file.etag"
-          :file="file"
-          :now="now"
-          :busy="pending.has(file.id)"
-          @favorite="favorite"
-        />
-      </div>
-
-      <FileTable
-        v-else
-        :items="visible.slice(0, limit)"
-        :compact="settings.compact"
-        :label="selected.title"
-        :sort-by="sortBy"
-        :ascending="ascending"
-        :pending="pending"
-        :now="now"
-        @sort="sort"
-        @favorite="favorite"
-        @copy="dialog.copy($event)"
-      />
-      <button v-if="visible.length > limit" class="wp-secondary wp-more" @click="limit += 20">
-        {{ t('Meer tonen') }}<ChevronDown />
-      </button>
-      <a v-else-if="records[selected.id]?.more" class="wp-go wp-more" :href="filesUrl"
-        >{{ t('Verder in Bestanden') }}<ArrowRight
-      /></a>
-    </section>
+    <div class="wp-desk">
+      <slot v-if="showDay" name="day" :now="now" :close="closeDay" />
+      <FileLibrary :active="active" :now="now" :data="library" :settings="settings" @copy="dialog.copy($event)" />
+    </div>
   </div>
 
   <HomeDialog ref="dialog" :settings="settings" @saved="settings = $event" @message="tell" @created="load('recent')" />

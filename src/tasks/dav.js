@@ -3,6 +3,10 @@ import { t } from '../shared/i18n.js'
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
 import { home, request, navigation } from '../shared/nextcloud.js'
 import { parseTask, serializeTask, identifier } from './ical.js'
+import { taskFileUrl } from './file-url.js'
+
+const fileRoot = new URL(generateUrl('/f/'), location.href).href
+export const localFileUrl = (item, draftId) => taskFileUrl(fileRoot, item, draftId)
 
 const root = new URL(generateRemoteUrl('dav/calendars/') + encodeURIComponent(home.user) + '/', location.href)
 const ns = 'xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/"'
@@ -12,7 +16,7 @@ const tags = (node, key) => Array.from(node.getElementsByTagNameNS('*', key))
 const listsQuery =
   '<d:propfind ' +
   ns +
-  '><d:prop><d:displayname/><d:current-user-privilege-set/><cs:getctag xmlns:cs="http://calendarserver.org/ns/"/><c:supported-calendar-component-set/><a:calendar-color/></d:prop></d:propfind>'
+  '><d:prop><d:displayname/><d:current-user-privilege-set/><cs:getctag xmlns:cs="http://calendarserver.org/ns/"/><c:supported-calendar-component-set/><a:calendar-color/><oc:calendar-enabled xmlns:oc="http://owncloud.org/ns"/></d:prop></d:propfind>'
 const tasksQuery =
   '<c:calendar-query ' +
   ns +
@@ -20,8 +24,8 @@ const tasksQuery =
 const xmlHeaders = { 'Content-Type': 'application/xml; charset=utf-8', Accept: 'application/xml' }
 const calKeys = (path) => path.split('/').filter(Boolean).map(decodeURIComponent)
 
-async function properties(path, method, body, current) {
-  const response = await request(path, method, body, { ...xmlHeaders, Depth: '1' })
+async function properties(path, method, body, current, signal) {
+  const response = await request(path, method, body, { ...xmlHeaders, Depth: '1' }, { signal })
   // A read started before switching away can finish after the view was hidden.
   // Leave the potentially large XML and iCalendar payloads unparsed in that case.
   if (current && !current()) return []
@@ -47,10 +51,21 @@ async function properties(path, method, body, current) {
   })
 }
 
-export async function listCalendars(current) {
-  const data = await properties(root.href, 'PROPFIND', listsQuery, current)
+// Coalesce discovery for tasks and events started together. Later visits
+// always recheck permissions, even if a previous request is still in flight.
+let discovery
+export async function listCalendars(current, component = 'VTODO') {
+  if (!discovery) {
+    discovery = properties(root.href, 'PROPFIND', listsQuery)
+    queueMicrotask(() => {
+      discovery = null
+    })
+  }
+  const data = await discovery
+  if (current && !current()) return []
   return data
-    .filter(({ prop }) => tags(prop, 'comp').some((c) => c.getAttribute('name') === 'VTODO'))
+    .filter(({ prop }) => tags(prop, 'comp').some((c) => c.getAttribute('name') === component))
+    .filter(({ prop }) => component !== 'VEVENT' || !/^(?:0|false)$/i.test(text(prop, 'calendar-enabled').trim()))
     .map(({ href, prop }) => {
       const id = calKeys(href).at(-1)
       const privileges = new Set(tags(prop, 'privilege').map((el) => el.firstElementChild?.localName))
@@ -116,6 +131,20 @@ export async function updateCalendar(list, name, color) {
   const doc = new DOMParser().parseFromString(await result.text(), 'application/xml')
   if (!tags(doc, 'status').length || tags(doc, 'status').some((el) => !/ 2\d\d\b/.test(el.textContent)))
     throw new Error(t('Niet alle wijzigingen zijn opgeslagen.'))
+}
+
+// Expand recurring meetings on the CalDAV server. Only ask for instances
+// intersecting this day, including exceptions and multi-day events.
+export async function readEvents(list, range, signal) {
+  const period = `start="${xml(range.start)}" end="${xml(range.end)}"`
+  const query = `<c:calendar-query ${ns}>
+    <d:prop><c:calendar-data><c:expand ${period}/></c:calendar-data></d:prop>
+    <c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">
+      <c:time-range ${period}/>
+    </c:comp-filter></c:comp-filter></c:filter>
+  </c:calendar-query>`
+  const results = await properties(list.href, 'REPORT', query, () => !signal.aborted, signal)
+  return results.map(({ href, prop }) => ({ href, raw: text(prop, 'calendar-data') }))
 }
 
 export async function readList(list, current) {

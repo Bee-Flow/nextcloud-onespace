@@ -1,57 +1,44 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { ref, shallowRef, watch, nextTick, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, watch, nextTick } from 'vue'
 import { panelEntry } from '../shared/workspace-panel.js'
 import { navigation } from '../shared/nextcloud.js'
 import { navigate } from '../shared/navigate.js'
 import { t } from '../shared/i18n.js'
 import { failure } from './useTasks.js'
+import { useQuickDrafts } from './useQuickDrafts.js'
 import { useTaskAccess } from './useTaskAccess.js'
-import { important } from './task-groups.js'
+import { useTaskFeedback } from './useTaskFeedback.js'
 
 export function useTaskActions(props, data, view) {
   const { tasks, loading, refreshing, busy, errors, save, saveList, erase } = data
   const { screen, assignedSource, defaults, parentOf, sourceMap, select, revealNew } = view
-  const newTitle = ref('')
+  const { newTitle, captureDraft } = useQuickDrafts(view)
   const editor = shallowRef(null)
-  const notice = ref('')
-  const problematic = ref(false)
   const saving = ref(false)
   const issue = ref('')
-  const undo = shallowRef(null)
   const quick = ref(null)
 
-  let timeout,
-    editorVersion = 0
-  onBeforeUnmount(() => clearTimeout(timeout))
+  const { notice, problematic, undo, tell, change, reverse } = useTaskFeedback(data, explain)
+  let editorVersion = 0
   const connected = !!panelEntry(navigation)
   const { canAddByTitle, taskAccess } = useTaskAccess(props, data, view, { connected, editor, saving, issue, newTitle })
 
-  function tell(text, error = false, restore = null) {
-    notice.value = text
-    problematic.value = error
-    undo.value = restore
-    clearTimeout(timeout)
-    timeout = setTimeout(
-      () => {
-        notice.value = ''
-        undo.value = null
-      },
-      error ? 9000 : 5200,
-    )
-  }
-  function edit(item = null, asList = false, parent = null) {
+  function edit(item = null, asList = false, parent = null, draft = null) {
     if (item?.boardId) {
       navigate('planner', item.path)
       return
     }
     issue.value = ''
     const nonce = ++editorVersion
+    const initial = !item && !parent && !asList ? draft : null
     editor.value = {
       item,
       listEditor: asList,
+      due: initial?.due,
       parent: parent || parentOf(item),
       nonce,
-      prefill: !item && !parent && !asList ? props.draft?.title : '',
+      prefill: initial?.title,
+      fileId: initial?.fileId,
       access: connected ? (key) => editor.value?.nonce === nonce && taskAccess(key) : null,
     }
   }
@@ -143,24 +130,6 @@ export function useTaskActions(props, data, view) {
       saving.value = false
     }
   }
-  async function change(item, patch) {
-    if (item.readOnly || busy.has(item.key)) return false
-    undo.value = null
-    try {
-      const next = await save(item, patch)
-      if ('done' in patch)
-        tell(
-          patch.done ? t('Taak voltooid') : t('Taak heropend'),
-          false,
-          !item.boardId && next ? { key: item.key, done: item.done, etag: next.etag } : null,
-        )
-      else tell(important(patch) ? t('Gemarkeerd als belangrijk') : t('Markering verwijderd'))
-      return true
-    } catch (e) {
-      explain(e)
-      return false
-    }
-  }
   function complete(item) {
     if (
       !connected ||
@@ -175,11 +144,6 @@ export function useTaskActions(props, data, view) {
       return false
     return change(item, { done: true })
   }
-  function reverse() {
-    const row = tasks.value.find((task) => task.key === undo.value.key)
-    if (row?.etag === undo.value.etag) change(row, { done: undo.value.done })
-    else tell(t('De taak is intussen gewijzigd.'), true)
-  }
   function addByTitle(title, request = {}) {
     if (!canAddByTitle.value || typeof title !== 'string' || title.length > 512 || request.signal?.aborted) return false
     return add(title, request)
@@ -187,21 +151,22 @@ export function useTaskActions(props, data, view) {
   async function add(approvedTitle, request = {}) {
     const quickEntry = approvedTitle === undefined
     const title = (quickEntry ? newTitle.value : approvedTitle).trim()
-    if (!title || busy.has('new') || loading.value) return false
+    if (!title || busy.has('new') || loading.value || view.unavailable.value) return false
+    const finishDraft = quickEntry && captureDraft()
     try {
       const key = assignedSource.value,
         version = editorVersion,
-        view = screen.value,
+        origin = screen.value,
         patch = { title, ...defaults.value }
       const result = await save(null, patch, key)
-      if (quickEntry) {
-        if (newTitle.value.trim() === title) newTitle.value = ''
+      if (finishDraft) {
+        if (!finishDraft(result) || !props.active || version !== editorVersion) return true
       } else if (
         !canAddByTitle.value ||
         request.signal?.aborted ||
         version !== editorVersion ||
         assignedSource.value !== key ||
-        screen.value !== view
+        screen.value !== origin
       )
         return false
       revealNew(result)
@@ -218,6 +183,7 @@ export function useTaskActions(props, data, view) {
     connected,
     canAddByTitle,
     newTitle,
+    tell,
     editor,
     saving,
     issue,

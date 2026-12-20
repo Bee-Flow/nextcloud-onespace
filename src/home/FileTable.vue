@@ -1,11 +1,10 @@
 <script setup>
-import { ArrowDown, ArrowUp, Download, Ellipsis, ExternalLink, FolderOpen, Info, Link2, Star } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Star } from '@lucide/vue'
 import { locale, t } from '../shared/i18n.js'
-import WorkspaceAction from '../shared/WorkspaceAction.vue'
 import { fileSize } from '../shared/file-size.js'
-import Popover from '../shared/ActionPopover.vue'
 import FileIcon from './FileIcon.vue'
-import { changed, davUrl, kind, locationName, openFile, openFolder, parent } from './files.js'
+import FileMenu from './FileMenu.vue'
+import { changed, kind, locationName, openFile, openFolder, parent } from './files.js'
 
 defineProps({
   items: Array,
@@ -41,7 +40,7 @@ const emit = defineEmits(['copy', 'favorite', 'sort'])
           </button>
         </div>
       </template>
-      <div role="columnheader" :aria-label="t('Acties')"></div>
+      <div role="columnheader" class="wp-col-actions" :aria-label="t('Acties')"></div>
     </div>
     <div v-for="file in items" :key="file.id" class="wp-row" role="row">
       <div role="cell" class="wp-col-name">
@@ -70,17 +69,7 @@ const emit = defineEmits(['copy', 'favorite', 'sort'])
         >
           <Star :fill="file.favorite ? 'currentColor' : 'none'" />
         </button>
-        <Popover :aria-label="t('Meer opties voor {name}', { name: file.name })" :title="t('Meer opties')">
-          <template #button><Ellipsis /></template>
-          <a :href="openFile(file.id)" target="_blank" rel="noopener"
-            ><ExternalLink />{{ t('Openen in nieuw tabblad') }}</a
-          >
-          <a :href="openFolder(file)"><FolderOpen />{{ t('Bestandslocatie openen') }}</a>
-          <button @click="emit('copy', file)"><Link2 />{{ t('Interne link kopiëren') }}</button>
-          <WorkspaceAction v-if="!file.folder" kind="file" :name="file.name" :href="openFile(file.id)" />
-          <a :href="openFile(file.id) + '?openfile=false&opendetails=true'"><Info />{{ t('Details en delen') }}</a>
-          <a v-if="!file.folder" :href="davUrl(file.path)" :download="file.name"><Download />{{ t('Downloaden') }}</a>
-        </Popover>
+        <FileMenu :file="file" @copy="emit('copy', $event)" />
       </div>
     </div>
   </div>

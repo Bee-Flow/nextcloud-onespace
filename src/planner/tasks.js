@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t } from '../shared/i18n.js'
+import { types } from './model.js'
 import { home } from '../shared/nextcloud.js'
 import { assignedBoards, changeBoard, getBoard, tasksChanged } from './api.js'
 
@@ -21,7 +22,8 @@ export async function listPlannerTasks() {
           boardId: board.id,
           title: c.title,
           source: board.title,
-          type: c.type,
+          // Older card data can lack a type. Keep the rest of the task list usable.
+          type: Object.hasOwn(types, c.type) ? c.type : 'task',
           start: c.start || '',
           due: c.due || '',
           priority: c.priority,

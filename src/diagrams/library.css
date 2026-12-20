@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.os-diagrams .od-shelf {
+  width:clamp(244px,17.5cqw,258px);
+  overflow:hidden;
+  padding:0;
+  gap:0;
+}
+.os-diagrams .od-shelf-top { display:flex;flex-direction:column;gap:12px;padding:2px 14px 0 }
+.os-diagrams .od-shelf .od-pane-head { position:static }
+.os-diagrams .od-shelf .od-pane-head button { margin-inline-end:-6px }
+.os-diagrams .od-shelf .od-search input { font-size:13px;border:1px solid var(--od-line);background:var(--od-paper);padding-inline-end:27px }
+.os-diagrams .od-shelf .od-search input:focus { border-color:var(--od-accent) }
+.os-diagrams .od-shelf .od-search button { position:absolute;inset-inline-end:2px;top:3px;padding:5px;min-height:28px }
+.os-diagrams .od-shelf .od-search button svg { position:static }
+.os-diagrams .od-browse { display:flex;gap:2px;padding:3px;background:var(--od-tone);border-radius:8px }
+.os-diagrams .od-browse button { flex:1;padding:4px 2px;min-height:29px;font-size:13px;color:var(--od-muted);font-weight:550;gap:5px }
+.os-diagrams .od-browse button[aria-pressed=true] {
+  background:var(--od-paper);
+  color:var(--od-accent);
+  box-shadow:0 1px 3px #14234018;
+  font-weight:650;
+  border-radius:6px;
+}
+.os-diagrams .od-insert-mode { display:flex;align-items:center;gap:3px;color:var(--od-muted);font-size:13px }
+.os-diagrams .od-insert-mode span { margin-inline-end:auto }
+.os-diagrams .od-insert-mode button { padding:5px;min-height:28px }
+.os-diagrams .od-library-list { overflow:auto;flex:1;padding:7px 10px 24px;min-height:0;overscroll-behavior:contain }
+.os-diagrams .od-library-list details { margin:0;padding:7px 0;border-top:1px solid var(--od-line);border-radius:0 }
+.os-diagrams .od-library-list summary {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-height:34px;
+  padding:5px 1px;
+  font-size:13px;
+  font-weight:625;
+  line-height:1.2;
+  cursor:pointer;
+  list-style:none;
+  color:var(--od-ink);
+  overflow-wrap:anywhere;
+  border-radius:5px;
+}
+.os-diagrams .od-library-list summary::marker { content:'' }
+.os-diagrams .od-library-list summary::-webkit-details-marker { display:none }
+.os-diagrams .od-library-list summary:hover { background:var(--od-hover) }
+.os-diagrams .od-library-list summary:focus-visible { outline:2px solid var(--od-accent) }
+.os-diagrams .od-library-list details:not([open]) summary svg { transform:rotate(-90deg) }
+.os-diagrams .od-system-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 1px;margin-block:4px 7px }
+.os-diagrams .od-system-grid button {
+  flex-direction:column;
+  gap:6px;
+  cursor:grab;
+  padding:6px 0;
+  min-width:0;
+  justify-content:flex-start;
+  font-size:12px;
+  line-height:16px;
+  font-weight:490;
+  color:var(--od-muted);
+  text-align:center;
+}
+.os-diagrams .od-system-grid svg { background:#fff;padding:1px;border-radius:6px }
+.os-diagrams .od-system-grid button:hover { color:var(--od-ink);background:var(--od-tone);border-color:var(--od-line) }
+.os-diagrams .od-system-grid button:active { cursor:grabbing }
+.os-diagrams .od-system-grid button>* { pointer-events:none }
+.os-diagrams .od-system-grid span { display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance }
+.os-diagrams .od-icon-picker { display:flex;align-items:center;gap:10px }
+.os-diagrams .od-icon-picker>svg { flex-shrink:0;border-radius:6px }
+.os-diagrams .od-icon-picker select { flex:1 }
+.os-diagrams .od-objects button { min-height:34px;padding-inline:4px 8px;gap:10px }
+.os-diagrams .od-objects button small { font-size:12px;max-width:55% }
+.os-diagrams .od-objects .od-container { color:var(--od-ink);font-weight:630 }
+.os-diagrams .od-objects .od-child { padding-inline-start:20px }
+.os-diagrams .od-objects .od-connector { color:var(--od-muted);font-weight:460 }
+.os-diagrams .od-toolbar .od-active[aria-pressed=true] { background:#1567cf;color:#fff }
+.os-diagrams .od-toolbar .od-button { font-weight:570 }
+.os-diagrams .od-toolbar .od-export>.od-button { border:1px solid var(--od-line);padding-inline:10px }
+@container diagrams (max-width:759px) {
+  .os-diagrams .od-shelf { width:min(268px,94cqw) }
+  .os-diagrams .od-system-grid button { min-height:68px }
+}
+@container diagram-stage (min-width:770px) {
+  .os-diagrams .od-picker { width:min(100%,744px);padding:24px }
+  .os-diagrams .od-template-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:15px }
+}

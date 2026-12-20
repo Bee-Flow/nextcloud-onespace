@@ -7,7 +7,8 @@ const links = { onespace: '/nc/apps/onespace/', help: '/nc/apps/support/assistan
 const apps = new Map([
   ['home', {}],
   ['help', {}],
-  ['tasks', {}],
+  ['planner', {}],
+  ['tasks', { parent: 'planner' }],
 ])
 
 function open(current, url, panel) {
@@ -32,4 +33,25 @@ test('A direct extension route must match both the current app and the registere
   assert.equal(open('support', links.help, panel).rootApp, 'help')
   assert.equal(open('files', links.help, panel).rootApp, 'files')
   assert.equal(open('support', '/nc/apps/support/other', panel).rootApp, 'support')
+})
+
+test('Old task bookmarks open inside Planner without adding a Back step or replaying a draft', (t) => {
+  const previous = { window: globalThis.window, history: globalThis.history, location: globalThis.location }
+  t.after(() => Object.assign(globalThis, previous))
+  for (const [current, base, prefix] of [
+    ['onespace', links.onespace, '#/'],
+    ['files', '/nc/apps/files/?dir=%2FProjects', '#onespace/'],
+  ]) {
+    const visits = []
+    const urls = []
+    globalThis.window = new EventTarget()
+    globalThis.history = {
+      replaceState: (state, _, url) => urls.push(url),
+      pushState: () => assert.fail('Unexpected additional history entry'),
+    }
+    const root = open(current, base + prefix + 'tasks/nieuw')
+    root.start({ go: (view, fromHistory) => visits.push({ view, fromHistory }) })
+    assert.deepEqual(visits, [{ view: { app: 'tasks', path: 'nieuw' }, fromHistory: true }])
+    assert.deepEqual(urls, [globalThis.location.origin + base + prefix + 'planner/tasks/nieuw'])
+  }
 })

@@ -1,10 +1,27 @@
-# OneSpace 2.6.5 for Nextcloud 35
+# OneSpace for Nextcloud 35
 
 Open **OneSpace** from the app menu. The workspace follows your account's access to apps and files. Use **All apps** to pin shortcuts and **Appearance** to choose your start page and navigation settings.
 
+## Start your day
+
+Choose **My day** on Home to see your upcoming meetings, personal tasks and assigned cards alongside recent files. Pick an appointment’s **Create follow-up task** button to prepare a task for that date. Check the title and the destination list before saving.
+
+Press **/** on Home to filter by name or location. Choose **Search all files** to look up names outside the list. Use **… → Create task** to keep a link to a file or folder. Saving the task leaves file permissions unchanged.
+
+## Create in Files
+
+Choose **All apps** to open **Diagrams**, **Whiteboards** or **Photo editor**. You can also start from **New** on Home or the file menu in Files.
+
+- Draw service maps and processes on multiple pages. Open a Visio drawing and save an editable draw.io copy. Check converted shapes and connectors before distributing the copy.
+- Invite colleagues to a saved whiteboard. Collect notes, discuss a point, vote and turn a decision into a task. Anyone with edit access can change this file. Keep the tab open until the board reports that it has saved.
+- Crop, adjust or redact a photo. Open **Retouch** to select an object using Magic lasso or Magic wand, fill a background or erase a selection. Apply pending changes before saving a separate PNG in Files. Share the edited copy when the original contains private information.
+
+If your server keeps earlier versions, choose **More options → Version history** in a saved file and open a version in a new tab. Saving this copy leaves the current file intact.
+
+## Guides
+
 - [Workspace](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/workspace.md) covers recent documents, file actions, email, navigation and preloading.
-- [My tasks](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/tasks.md) combines CalDAV tasks with cards assigned to you.
-- [Planner](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/planner.md) covers boards, permissions, sprints, estimates and importing from Deck.
+- In [Planner](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/planner.md), choose [My tasks](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/tasks.md) for personal lists and assigned cards, or **Boards** and **Sprints** for team planning.
 - [Booking links](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/appointments.md) explains how to offer meeting times from Calendar.
 
 ## Administration

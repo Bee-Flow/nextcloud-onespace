@@ -1,0 +1,243 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+section.os-diagrams {
+  --od-paper: var(--color-main-background,#fff);
+  --od-ink: var(--wp-ink,var(--color-main-text,#233348));
+  --od-muted: color-mix(in srgb,var(--od-ink) 74%,var(--od-paper));
+  --od-line: var(--wp-line,color-mix(in srgb,var(--od-ink) 15%,var(--od-paper)));
+  --od-control: color-mix(in srgb,var(--od-ink) 25%,var(--od-paper));
+  --od-hover: var(--wp-hover,color-mix(in srgb,var(--od-paper) 92%,#6784af));
+  --od-active: var(--wp-select,color-mix(in srgb,var(--od-paper) 87%,#3187ff));
+  --od-accent: var(--wp-accent,color-mix(in srgb,#166cc7 70%,var(--od-ink)));
+  --od-tone: color-mix(in srgb,var(--od-paper) 95%,#597eaf);
+  --od-symbol: color-mix(in srgb,var(--od-paper) 92%,#3987de);
+  --od-danger: color-mix(in srgb,#de315a 72%,var(--od-ink));
+  --od-shadow: 0 4px 12px #2037500a,0 12px 32px #1a2e4a20;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  color: var(--od-ink);
+  background: var(--od-paper);
+  container: diagrams / inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  font: 400 14px/1.35 var(--wp-font,Arial,sans-serif);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+.os-diagrams *,.os-diagrams *::before,.os-diagrams *::after {
+  box-sizing:border-box;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--od-muted) 34%,transparent) transparent;
+}
+.os-diagrams :is(h3,h4,p,section,aside,label,output) {
+  font:inherit;
+  color:inherit;
+  padding:0;
+  margin:0;
+  min-width:0;
+  max-width:none;
+  background:none;
+  border:none;
+  overflow-wrap:anywhere;
+}
+.os-diagrams h3 { font-weight:650;font-size:16px;letter-spacing:-.25px }
+.os-diagrams h4 { font-weight:610;font-size:13px;color:var(--od-muted) }
+.os-diagrams svg { display:block;flex-shrink:0;vertical-align:middle }
+.os-diagrams svg.lucide { stroke-width:1.75 }
+.os-diagrams .od-sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
+.os-diagrams .od-loading { margin:auto;padding:20px }
+.os-diagrams :is(button,input,textarea,select) {
+  font:inherit;
+  color:inherit;
+  text-align:start;
+  letter-spacing:inherit;
+  line-height:1.3;
+  min-height:0;
+  max-width:none;
+  min-width:0;
+  padding:0;
+  margin:0;
+  border:1px solid transparent;
+  background:transparent;
+  box-shadow:none;
+  border-radius:7px;
+  opacity:1;
+  outline:none;
+}
+.os-diagrams button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  cursor:pointer;
+  font-weight:540;
+  text-decoration:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  min-height:32px;
+  padding:4px 7px;
+  transition:background .12s,color .12s;
+}
+.os-diagrams button:hover {
+  background:var(--od-hover);
+  color:var(--od-ink);
+  border-color:transparent;
+  box-shadow:none;
+}
+.os-diagrams button:is([aria-pressed=true],[aria-expanded=true]) { background:var(--od-active);color:var(--od-accent) }
+.os-diagrams :is(button,input,textarea,select):disabled { opacity:.45;cursor:default }
+.os-diagrams button:disabled:hover { background:transparent }
+.os-diagrams :is(button,input,textarea,select,svg):focus-visible { outline:2px solid var(--od-accent);outline-offset:-2px }
+.os-diagrams :is(input,textarea,select) {
+  display:block;
+  width:100%;
+  padding:6px 8px;
+  border-color:var(--od-control);
+  background:var(--od-paper);
+  font-size:14px;
+  font-weight:440;
+  min-height:34px;
+  color:var(--od-ink);
+  text-overflow:ellipsis;
+}
+.os-diagrams :is(input,textarea,select):hover { border-color:var(--od-muted) }
+.os-diagrams :is(input,textarea,select):focus { border-color:var(--od-accent);box-shadow:0 0 0 1px var(--od-accent);outline:0 }
+.os-diagrams input::placeholder { opacity:1;color:var(--od-muted) }
+.os-diagrams input[type=search]::-webkit-search-cancel-button { appearance:none }
+.os-diagrams input[type=color] { padding:2px;cursor:pointer;min-height:26px;height:26px;appearance:auto }
+.os-diagrams textarea { resize:vertical;line-height:1.4;white-space:pre-wrap }
+.os-diagrams select { appearance:auto;padding-inline-end:4px;cursor:pointer }
+.os-diagrams label {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font-size:13px;
+  font-weight:540;
+  color:var(--od-muted);
+}
+.os-diagrams .od-alt { border-color:var(--od-control);padding:5px 10px }
+.os-diagrams .od-danger { color:var(--od-danger) }
+.os-diagrams .od-row,.os-diagrams .od-tools,.os-diagrams .od-zoom,.os-diagrams .od-toolbar,.os-diagrams .od-foot {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:3px;
+}
+.os-diagrams .od-row { justify-content:space-between;gap:6px }
+.os-diagrams .od-toolbar {
+  z-index:6;
+  padding:6px 12px;
+  border-block-end:1px solid var(--od-line);
+  flex-shrink:0;
+}
+.os-diagrams .od-tools { flex:1;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none }
+.os-diagrams .od-tools::-webkit-scrollbar { display:none }
+.os-diagrams .od-button { min-width:33px;min-height:33px;flex-shrink:0;white-space:nowrap }
+.os-diagrams .od-separator { height:20px;width:1px;background:var(--od-line);margin:0 5px;flex-shrink:0 }
+.os-diagrams .od-export { position:relative }
+.os-diagrams .od-export-list {
+  position:absolute;
+  inset-inline-end:0;
+  top:calc(100% + 6px);
+  display:grid;
+  width:min(236px,90cqw);
+  max-height:max(72px,min(60dvh,100dvh - 230px));
+  overflow:auto;
+  padding:5px;
+  background:var(--od-paper);
+  box-shadow:var(--od-shadow);
+  border:1px solid var(--od-line);
+  border-radius:10px;
+}
+.os-diagrams .od-export-list button { justify-content:flex-start;padding:8px;gap:10px }
+.os-diagrams .od-foot {
+  border-block-start:1px solid var(--od-line);
+  padding:3px 12px;
+  font-size:13px;
+  flex-shrink:0;
+}
+.os-diagrams .od-tabs {
+  display:flex;
+  align-items:center;
+  flex-shrink:1;
+  overflow:auto;
+  scrollbar-width:none;
+  min-width:0;
+  max-width:50%;
+  gap:4px;
+}
+.os-diagrams .od-tabs button { padding:4px 12px;min-width:40px;max-width:180px;flex-shrink:0 }
+.os-diagrams .od-tabs span { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.os-diagrams .od-tabs button[aria-current=page] { background:var(--od-active);color:var(--od-accent);font-weight:620 }
+.os-diagrams .od-summary { color:var(--od-muted);margin-inline-start:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.os-diagrams .od-connecting { background:var(--od-tone) }
+.os-diagrams .od-connecting .od-tabs { max-width:28% }
+.os-diagrams .od-connecting .od-summary { font-size:14px;font-weight:600;color:var(--od-ink) }
+.os-diagrams .od-connect-keys { flex-shrink:0;margin-inline-start:8px;color:var(--od-muted) }
+.os-diagrams .od-zoom { margin-inline-start:auto;flex-shrink:0 }
+.os-diagrams .od-zoom output { min-width:38px;text-align:center }
+@container diagrams (max-width:900px) {
+  .os-diagrams .od-toolbar .od-caption { display:none }
+  .os-diagrams .od-toolbar,.os-diagrams .od-foot { padding-inline:7px }
+  .os-diagrams .od-connecting :is(.od-tabs,.od-add-page) { display:none }
+  .os-diagrams .od-connecting .od-summary { margin-inline-start:6px }
+}
+@container diagrams (max-width:680px) {
+  .os-diagrams .od-foot:not(.od-connecting) .od-summary {
+    position:absolute;
+    width:1px;
+    height:1px;
+    clip-path:inset(50%);
+  }
+  .os-diagrams .od-tools { gap:2px }
+  .os-diagrams .od-separator { margin-inline:2px }
+}
+@container diagrams (max-width:530px) {
+  .os-diagrams .od-connecting .od-zoom>:not(.od-zoom-step) { display:none }
+  .os-diagrams .od-connecting .od-summary { flex:1 }
+}
+@media (hover:none) and (pointer:coarse) {
+  .os-diagrams .od-connecting .od-connect-keys { display:none }
+}
+@container diagrams (max-width:430px) {
+  .os-diagrams .od-toolbar .od-button { min-height:37px }
+  .os-diagrams .od-zoom { gap:0 }
+  .os-diagrams .od-foot { padding-inline:4px }
+}
+.os-diagrams .od-layout-menu :is(h4,p) { padding:7px 9px }
+.os-diagrams .od-layout-menu p { border-block-start:1px solid var(--od-line);margin-top:5px }
+@container diagrams (max-width:390px) {
+  .os-diagrams .od-layout-menu { inset-inline-end:-38px }
+}
+
+@container diagrams (max-width:610px) {
+  section.os-diagrams .od-toolbar {
+    display:grid;
+    grid-template-columns:minmax(0,7fr) repeat(3,minmax(0,1fr));
+    gap:2px;
+    padding-inline:5px;
+  }
+  section.os-diagrams .od-toolbar:not(:has(.od-selection-action)) {
+    grid-template-columns:minmax(0,1fr) repeat(2,38px);
+  }
+  section.os-diagrams .od-toolbar .od-tools {
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:2px;
+    overflow:visible;
+  }
+  section.os-diagrams .od-toolbar .od-selection-action,
+  section.os-diagrams .od-toolbar .od-separator { display:none }
+  section.os-diagrams .od-toolbar button.od-button {
+    width:100%;
+    min-width:0;
+    min-height:37px;
+    margin:0;
+    padding-inline:0;
+    gap:0;
+  }
+}

@@ -8,7 +8,6 @@ import {
   Columns3,
   List,
   ListFilter,
-  PanelLeft,
   PencilLine,
   Plus,
   RefreshCw,
@@ -17,22 +16,30 @@ import {
 } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { navigate } from '../shared/navigate.js'
-import { useTasks } from './useTasks.js'
-import { useTaskView } from './useTaskView.js'
+import { ref } from 'vue'
 import { useTaskActions } from './useTaskActions.js'
 import { useTaskScreen } from './useTaskScreen.js'
 import TaskEditor from './TaskEditor.vue'
-import TaskSidebar from './TaskSidebar.vue'
+import DayStrip from './DayStrip.vue'
+import PlannerAgenda from './PlannerAgenda.vue'
+import { taskDraft } from '../shared/task-draft.js'
 import TaskRows from './TaskRows.vue'
 
 defineOptions({ name: 'TasksView' })
-const props = defineProps({ active: Boolean, path: String, draft: Object })
+const props = defineProps({
+  active: Boolean,
+  path: String,
+  draft: Object,
+  view: { type: Object, required: true },
+  data: { type: Object, required: true },
+})
 
-const data = useTasks()
-const { tasks, writable, projects, loading, refreshing, busy, errors, markers } = data
-const view = useTaskView(data)
+const data = props.data
+const { tasks, writable, loading, refreshing, busy, errors, markers } = data
+const view = props.view
 const {
   today,
+  chosenDay,
   screen,
   groupBy,
   query,
@@ -42,12 +49,8 @@ const {
   listArea,
   collapsed,
   fullDate,
-  filters,
-  personal,
-  oldBoards,
   current,
   list,
-  counts,
   selected,
   totalDone,
   sourceMap,
@@ -81,46 +84,23 @@ const {
   complete,
   reverse,
 } = actions
-const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view, actions)
+const { reload, search } = useTaskScreen(props, data, view, actions)
+const agenda = ref(null)
+function refreshAll() {
+  agenda.value?.refresh()
+  reload()
+}
+function followMeeting(title) {
+  edit(null, false, null, { ...taskDraft({ title }), due: chosenDay.value })
+}
 </script>
 <template>
-  <main id="wp-tasks" tabindex="-1" :aria-label="t('Mijn taken')" :class="{ 'wt-menu-open': mobileMenu }">
-    <button
-      v-if="mobileMenu"
-      type="button"
-      class="wt-shade"
-      tabindex="-1"
-      :aria-label="t('Menu sluiten')"
-      @click="mobileMenu = false"
-    ></button>
-    <aside ref="sidebar" id="wt-sidebar" class="wt-sidebar" :aria-label="t('Taakweergaven')">
-      <TaskSidebar
-        :screen="screen"
-        :filters="filters"
-        :counts="counts"
-        :personal="personal"
-        :old-boards="oldBoards"
-        :projects="projects"
-        :can-create="!writable.length && !loading"
-        @select="select"
-        @new-list="edit(null, true)"
-        @close="mobileMenu = false"
-      />
-    </aside>
+  <main id="wp-tasks" tabindex="-1" :aria-label="t('Mijn taken')">
+    <slot name="sidebar" />
     <section class="wt-surface" :inert="mobileMenu">
       <div class="wt-top">
         <div class="wt-heading">
-          <button
-            ref="menuButton"
-            type="button"
-            class="wt-icon wt-mobile"
-            aria-controls="wt-sidebar"
-            :aria-expanded="mobileMenu"
-            :aria-label="t('Lijsten en filters')"
-            @click="mobileMenu = !mobileMenu"
-          >
-            <PanelLeft />
-          </button>
+          <slot name="navigation" />
           <div class="wt-name">
             <h2>{{ current.name }}</h2>
             <p>
@@ -166,6 +146,7 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
             <Plus />{{ t('Nieuwe taak') }}
           </button>
         </div>
+        <DayStrip v-if="screen === 'day'" v-model="chosenDay" :today="today" />
         <div class="wt-toolbar">
           <label class="wt-search"
             ><Search /><input
@@ -202,7 +183,7 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
             :disabled="refreshing || busy.size > 0"
             :aria-label="t('Taken vernieuwen')"
             :title="t('Vernieuwen')"
-            @click="reload()"
+            @click="refreshAll"
           >
             <RefreshCw :class="{ 'wt-spin': refreshing }" />
           </button>
@@ -211,82 +192,97 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
           <CircleAlert />{{ errors.dav }} {{ errors.planner }}
         </p>
       </div>
-      <div class="wt-scroll" ref="listArea">
-        <div
-          v-if="
-            !unavailable && !list?.board && !list?.readOnly && !list?.deck && !['done', 'assigned'].includes(screen)
-          "
-          class="wt-quick"
-        >
-          <Plus />
-          <form style="display: contents" @submit.prevent="add()">
-            <input
-              v-model="newTitle"
-              ref="quick"
-              type="text"
-              :aria-label="t('Snel een taak toevoegen')"
-              :placeholder="t('Taak toevoegen')"
-              maxlength="512"
-            />
-            <button v-if="newTitle" class="wt-primary" :disabled="busy.has('new') || loading || !newTitle.trim()">
-              {{ t('Toevoegen') }}
-            </button>
-          </form>
-          <span v-if="!newTitle" class="wt-destination"
-            ><List />{{ writable.find((s) => s.key === assignedSource)?.name || t('Taken') }}</span
+      <div class="wt-body">
+        <PlannerAgenda
+          v-if="screen === 'day'"
+          ref="agenda"
+          :active="active"
+          :date="chosenDay"
+          :can-create="!loading && !unavailable && !saving && !busy.has('new')"
+          @follow="followMeeting"
+        />
+        <div class="wt-scroll" ref="listArea">
+          <div
+            v-if="
+              !unavailable && !list?.board && !list?.readOnly && !list?.deck && !['done', 'assigned'].includes(screen)
+            "
+            class="wt-quick"
           >
-        </div>
-        <div v-if="loading && !tasks.length" class="wt-loading" role="status">{{ t('Taken laden…') }}</div>
-        <div v-else-if="!groups.length && (errors.dav || errors.planner)" class="wt-empty">
-          <button type="button" :disabled="refreshing || busy.size > 0" @click="reload()">
-            <RefreshCw />{{ t('Opnieuw proberen') }}
-          </button>
-        </div>
-        <div v-else-if="!groups.length" class="wt-empty" role="status">
-          <BadgeCheck v-if="!query" /><Search v-else />
-          <h3>
-            {{
-              query
-                ? t('Geen taken gevonden')
-                : screen === 'done'
-                  ? t('Nog geen voltooide taken')
-                  : t('Geen open taken')
-            }}
-          </h3>
-          <button v-if="query" type="button" @click="query = ''">{{ t('Zoekopdracht wissen') }}</button>
-          <button v-else-if="totalDone && !showDone" @click="showDone = true">{{ t('Voltooide taken tonen') }}</button>
-          <button v-else-if="screen !== 'all'" @click="select('all')">{{ t('Naar Mijn taken') }}</button>
-        </div>
-        <section
-          v-for="group in groups"
-          :key="group.key"
-          class="wt-group"
-          v-memo="[group, collapsed.has(group.key), today, sourceMap, pendingRows]"
-        >
-          <h3>
-            <button
-              :aria-expanded="!collapsed.has(group.key)"
-              :class="{ 'wt-overdue': groupBy === 'due' && group.order === 0 }"
-              @click="collapsed.has(group.key) ? collapsed.delete(group.key) : collapsed.add(group.key)"
+            <Plus />
+            <form style="display: contents" @submit.prevent="add()">
+              <input
+                v-model="newTitle"
+                :disabled="loading"
+                ref="quick"
+                type="text"
+                :aria-label="t('Snel een taak toevoegen')"
+                :placeholder="t('Taak toevoegen')"
+                maxlength="512"
+              />
+              <button v-if="newTitle" class="wt-primary" :disabled="busy.has('new') || loading || !newTitle.trim()">
+                {{ t('Toevoegen') }}
+              </button>
+            </form>
+            <span v-if="!newTitle" class="wt-destination"
+              ><List />{{ writable.find((s) => s.key === assignedSource)?.name || t('Taken') }}</span
             >
-              <ChevronDown />{{ group.name }}<small>{{ group.items.length }}</small>
+          </div>
+          <div v-if="!current.id || (loading && !tasks.length)" class="wt-loading" role="status">
+            {{ t('Taken laden…') }}
+          </div>
+          <div v-else-if="!groups.length && (errors.dav || errors.planner)" class="wt-empty">
+            <button type="button" :disabled="refreshing || busy.size > 0" @click="reload()">
+              <RefreshCw />{{ t('Opnieuw proberen') }}
             </button>
-          </h3>
+          </div>
+          <div v-else-if="!groups.length" class="wt-empty" role="status">
+            <BadgeCheck v-if="!query" /><Search v-else />
+            <h3>
+              {{
+                query
+                  ? t('Geen taken gevonden')
+                  : screen === 'done'
+                    ? t('Nog geen voltooide taken')
+                    : t('Geen open taken')
+              }}
+            </h3>
+            <button v-if="query" type="button" @click="query = ''">{{ t('Zoekopdracht wissen') }}</button>
+            <button v-else-if="totalDone && !showDone" @click="showDone = true">
+              {{ t('Voltooide taken tonen') }}
+            </button>
+            <button v-else-if="screen !== 'all'" @click="select('all')">{{ t('Naar Mijn taken') }}</button>
+          </div>
+          <section
+            v-for="group in groups"
+            :key="group.key"
+            class="wt-group"
+            v-memo="[group, collapsed.has(group.key), today, sourceMap, pendingRows]"
+          >
+            <h3>
+              <button
+                :aria-expanded="!collapsed.has(group.key)"
+                :class="{ 'wt-overdue': groupBy === 'due' && group.order === 0 }"
+                @click="collapsed.has(group.key) ? collapsed.delete(group.key) : collapsed.add(group.key)"
+              >
+                <ChevronDown />{{ group.name }}<small>{{ group.items.length }}</small>
+              </button>
+            </h3>
 
-          <TaskRows
-            v-if="!collapsed.has(group.key)"
-            :items="group.items"
-            :today="today"
-            :busy="busy"
-            :markers="markers"
-            :source-map="sourceMap"
-            :children-of="childrenOf"
-            :parent-of="parentOf"
-            :complete="connected ? complete : null"
-            @edit="edit"
-            @change="change"
-          />
-        </section>
+            <TaskRows
+              v-if="!collapsed.has(group.key)"
+              :items="group.items"
+              :today="today"
+              :busy="busy"
+              :markers="markers"
+              :source-map="sourceMap"
+              :children-of="childrenOf"
+              :parent-of="parentOf"
+              :complete="connected ? complete : null"
+              @edit="edit"
+              @change="change"
+            />
+          </section>
+        </div>
       </div>
     </section>
     <TaskEditor
@@ -294,6 +290,7 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
       :key="editor.nonce"
       :active="active"
       :prefill="editor.prefill"
+      :file-id="editor.fileId"
       :item="editor.item"
       :parent="editor.parent"
       :list-editor="editor.listEditor"
@@ -302,7 +299,7 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
       :task-access="editor.access"
       :save-task="submit"
       :children="childrenOf(editor.item)"
-      :defaults="defaults"
+      :defaults="editor.due ? { due: editor.due, priority: 'normal' } : defaults"
       :busy="saving"
       :error="issue"
       @close="close"

@@ -2,9 +2,23 @@
 
 # My tasks
 
-Start with **My tasks**. The list combines your Nextcloud task lists with Planner cards assigned to you. The source below each title tells you where the work lives.
+Open **Planner → My tasks** to see personal tasks and cards assigned to you. The source below each title identifies its list or board. On a small screen, use **Open Planner navigation** to see the sidebar.
 
-[![Personal and assigned tasks grouped into overdue, today and tomorrow](screenshots/my-tasks.png)](screenshots/my-tasks.png)
+Expand **My lists** to open a single Nextcloud task list. Choose **+** beside the heading to create a list. A lock marks a read-only list. Under **Project boards**, use the checklist icon beside a board to see your assignments there, or select its name to open the whole board.
+
+[![Personal and assigned tasks grouped by due date](screenshots/my-tasks.png)](screenshots/my-tasks.png)
+
+## Follow up on a file
+
+Open **… → Create task** beside a document or folder on Home. In the integrated Files app you can also use **Actions → Create task** on one readable item.
+
+1. Replace the suggested filename with what you need to do, such as *Prepare slides for the launch review*.
+2. Check the destination list and due date. People who can read the list will see the title, notes and internal link. The task gives them no extra access to the file.
+3. Keep the link, or choose **Remove link**. **Restore link** brings it back before saving. Save when ready.
+
+[![A task draft showing the selected list, the original presentation, a deadline and notes](screenshots/file-task.png)](screenshots/file-task.png)
+
+On **My day** or **My tasks**, choose the link icon beside the task to return to the file. The link uses the Nextcloud file ID, so renaming the file on the same server keeps the link intact. Removing it from the task leaves the original file alone.
 
 ## Turn a message into an action
 
@@ -13,15 +27,19 @@ Start with **My tasks**. The list combines your Nextcloud task lists with Planne
 3. Choose a writable list, set a due date and add notes or labels. Save the task.
 4. Return to Mail to continue reading. The original message stays in the mailbox.
 
-To create a task without a message, type a title into **Add task** and press Enter. **New task** opens the full editor. If you have no writable list, the first personal task can create a list called **Tasks**.
+To create a task without a message, type a title into **Add task** and press Enter. If you switch lists or days before pressing Enter, the unfinished title stays in its original view until you reload or close the tab. **New task** opens the full editor. If you have no writable list, the first personal task can create a list called **Tasks**.
 
 [![A task with a due date, two labels, notes and two subtasks](screenshots/task-details.png)](screenshots/task-details.png)
 
 ## Plan your day
 
+Choose **My day** and pick a date. If Calendar is available, the day's meetings appear beside your tasks. On a smaller screen, expand **Calendar** above your tasks. Choose **Create follow-up task** beside a meeting to start a draft due that day. Review the title and list before saving.
+
+[![The Planner sidebar, day picker and meeting list on a wide screen](screenshots/planner-day.png)](screenshots/planner-day.png)
+
 | View | What it shows |
 | --- | --- |
-| Today | Work due today and work starting today without a due date. |
+| My day | Work due on the selected date and work starting that day without a due date. |
 | Important | High-priority or urgent items. |
 | Planned | Tasks with a start or due date. |
 | Assigned to me | Your assigned Planner cards across boards. |

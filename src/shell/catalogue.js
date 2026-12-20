@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t } from '../shared/i18n.js'
 import { panelEntry } from '../shared/workspace-panel.js'
-import { local } from '../shared/workspace-url.js'
+import { editorKinds, editorLabel } from '../shared/editor-types.js'
+import { local, workspaceParent, workspacePath } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
 export function catalogue(state) {
   const { apps, links } = state
@@ -27,7 +28,7 @@ export function catalogue(state) {
       external,
       icon: other.icon,
       assistant: id === panel?.id,
-      parent: other.parent,
+      parent: key === moduleId ? workspaceParent(id) : other.parent,
     })
   }
   add('home', t('Start'), 'home', main, moduleId)
@@ -41,11 +42,12 @@ export function catalogue(state) {
     office ? office + '#/agenda' : links.beeflow_agenda || links.calendar,
     office ? 'beeflow_mail' : links.beeflow_agenda ? 'beeflow_agenda' : 'calendar',
   )
-  add('planner', t('Planner'), 'planner', main + '#/planner', moduleId)
-  add('tasks', t('Mijn taken'), 'tasks', main + '#/tasks', moduleId)
+  const internal = (id, name) => add(id, name, id, main + '#/' + workspacePath(id), moduleId)
+  internal('planner', t('Planner'))
+  internal('tasks', t('Mijn taken'))
+  if (main && links.files) for (const key of editorKinds) internal(key, editorLabel(key))
   add('spreed', t('Talk'), 'talk', links.spreed)
-  if (links.calendar)
-    add('bookings', t('Afspraaklinks'), 'bookings', main + '#/calendar/bookings', moduleId, { parent: 'calendar' })
+  if (links.calendar) internal('bookings', t('Afspraaklinks'))
   add('contacts', t('Personen'), 'contacts', links.contacts)
   add('notes', t('Notities'), 'notes', links.notes)
   for (const entry of apps || []) {

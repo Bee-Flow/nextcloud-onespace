@@ -1,0 +1,99 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.pe-editor .pe-outline, .pe-editor .pe-trace.pe-pass { pointer-events: none }
+.pe-editor .pe-trace { touch-action: none; cursor: crosshair }
+.pe-editor .pe-controls.pe-touch { gap: 13px; padding: 18px 20px 24px }
+.pe-editor .pe-touch p { font-size: 13.5px; line-height: 1.42 }
+.pe-editor .pe-touch :is(.pe-methods,.pe-effects) {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.pe-editor .pe-touch :is(.pe-methods,.pe-effects) button {
+  justify-content: flex-start;
+  border: 1px solid var(--pe-line);
+  text-align: start;
+  padding: 8px 10px;
+  min-height: 40px;
+  line-height: 1.24;
+  border-radius: 9px;
+}
+.pe-editor .pe-touch :is(.pe-methods,.pe-effects) button[aria-pressed=true] {
+  border-color: color-mix(in srgb, var(--pe-accent) 46%, transparent);
+  background: var(--pe-tint);
+  color: var(--pe-accent);
+  font-weight: 640;
+}
+.pe-editor .pe-effects button:first-child { grid-column: 1/-1 }
+.pe-editor .pe-touch .pe-effect-options {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--pe-line);
+  padding-top: 13px;
+}
+.pe-editor .pe-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--pe-wash);
+  border-radius: 9px;
+}
+.pe-editor .pe-switch button { min-height: 30px; border-radius: 6px; min-width: 35px }
+.pe-editor .pe-switch svg { width: 16px; height: 16px }
+.pe-editor .pe-switch button[aria-pressed=true] {
+  background: var(--pe-paper);
+  box-shadow: 0 1px 3px #16264523;
+  color: var(--pe-accent);
+}
+.pe-editor .pe-amount { display: grid; gap: 4px; font-size: 14px }
+.pe-editor .pe-amount strong { font-weight: 560 }
+.pe-editor .pe-amount .pe-title span { font-size: 13px; color: var(--pe-dim); padding: 3px 7px; background: var(--pe-wash); border-radius: 5px }
+.pe-editor :is(.pe-preview-row,.pe-adjacent,.pe-color,.pe-coordinates summary) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  font-size: 14px;
+}
+.pe-editor .pe-preview-row { justify-content: space-between }
+.pe-editor .pe-adjacent input { appearance: auto; height: 16px; width: 16px; accent-color: var(--pe-primary) }
+.pe-editor .pe-color input {
+  flex: 1;
+  height: 32px;
+  min-width: 46px;
+  cursor: pointer;
+  border: 1px solid var(--pe-input);
+  padding: 3px;
+  appearance: auto;
+}
+.pe-editor .pe-color input::-webkit-color-swatch-wrapper { padding: 0 }
+.pe-editor .pe-color input::-webkit-color-swatch { border: 0; border-radius: 4px }
+.pe-editor .pe-color input::-moz-color-swatch { border: 0; border-radius: 4px }
+.pe-editor .pe-coordinates summary { cursor: pointer; font-weight: 560; justify-content: space-between }
+.pe-editor .pe-coordinates summary svg { color: var(--pe-dim); width: 16px }
+.pe-editor .pe-coordinates[open] summary svg { transform: rotate(180deg) }
+.pe-editor .pe-coordinates .pe-fields { margin-top: 8px }
+.pe-editor .pe-coordinates summary:focus-visible { outline: 2px solid var(--pe-accent); outline-offset: 1px }
+.pe-editor button.pe-repair-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 12px;
+  gap: 11px;
+  text-align: start;
+  background: var(--pe-tint);
+  color: var(--pe-accent);
+  border-radius: 10px;
+}
+.pe-editor .pe-repair-link strong { font-size: 14.5px; font-weight: 640 }
+.pe-editor .pe-repair-link small { display: block; font-size: 13px; color: var(--pe-dim); line-height: 1.36; font-weight: 440; margin-top: 3px }
+.pe-editor .pe-touch .pe-title .pe-link { min-height: 35px; padding: 3px 6px }
+@container inspector (max-width: 365px) {
+  .pe-editor .pe-controls.pe-touch { padding-inline: 12px }
+  .pe-editor .pe-touch :is(.pe-methods,.pe-effects) button { font-size: 13px; padding: 7px 8px; gap: 5px }
+}
+@container photo (max-width: 760px), photo (max-height: 610px) {
+  .pe-editor .pe-controls.pe-touch { gap: 9px; padding-block: 12px 16px }
+  .pe-editor .pe-touch h3 { font-size: 18px }
+  .pe-editor .pe-touch :is(.pe-methods,.pe-effects) button { min-height: 35px; padding-block: 6px }
+}

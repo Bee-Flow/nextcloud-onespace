@@ -1,34 +1,50 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { computed, ref } from 'vue'
-import { ListChecks, CircleCheckBig, Star, CalendarDays, Sun, Columns3, List } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { ListChecks, CircleCheckBig, Star, CalendarDays, Sun, Columns3, List, UserRoundCheck } from '@lucide/vue'
 import { t, locale } from '../shared/i18n.js'
 import { dateISO, noon } from '../shared/dates.js'
 import { important, groupTasks, taskFamily } from './task-groups.js'
 
 export function useTaskView({ tasks, sources, projects, errors, writable, busy, markers }) {
   const today = ref(dateISO())
+  const chosenDay = ref(today.value)
+  watch(today, (date) => {
+    chosenDay.value = date
+  })
   const screen = ref('all')
   const groupBy = ref('due')
   const query = ref('')
   const showDone = ref(false)
   const mobileMenu = ref(false)
-  const unavailable = computed(() => !!errors.dav && !writable.value.length)
   const listArea = ref(null)
   const collapsed = ref(new Set())
   const firstLetterUpper = (text) => text[0].toLocaleUpperCase(locale) + text.slice(1)
   const fullDate = computed(() =>
-    firstLetterUpper(noon(today.value).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })),
+    firstLetterUpper(
+      noon(screen.value === 'day' ? chosenDay.value : today.value).toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }),
+    ),
   )
   const filters = [
-    { id: 'all', name: t('Mijn taken'), icon: ListChecks, accent: '#1465c7', test: () => true },
     {
-      id: 'today',
-      name: t('Vandaag'),
+      id: 'day',
+      name: t('Mijn dag'),
       icon: Sun,
       accent: '#bb6304',
-      test: (task) => task.due === today.value || (!task.due && task.start === today.value),
+      test: (task) => (task.due || task.start) === chosenDay.value,
     },
+    { id: 'all', name: t('Mijn taken'), icon: ListChecks, accent: '#1465c7', test: () => true },
     { id: 'important', name: t('Belangrijk'), icon: Star, accent: '#ba3c59', test: important },
+    {
+      id: 'assigned',
+      name: t('Toegewezen aan mij'),
+      icon: UserRoundCheck,
+      accent: '#7554c2',
+      test: (task) => !!task.boardId,
+    },
     {
       id: 'planned',
       name: t('Gepland'),
@@ -36,18 +52,9 @@ export function useTaskView({ tasks, sources, projects, errors, writable, busy, 
       accent: '#007e77',
       test: (task) => task.start || task.due,
     },
-    {
-      id: 'assigned',
-      name: t('Toegewezen aan mij'),
-      icon: Columns3,
-      accent: '#7554c2',
-      test: (task) => !!task.boardId,
-    },
     { id: 'done', name: t('Voltooid'), icon: CircleCheckBig, accent: '#19825f', test: (task) => task.done },
   ]
   const live = (task) => !task.deck
-  const personal = computed(() => sources.value.filter((s) => !s.deck))
-  const oldBoards = computed(() => sources.value.filter((s) => s.deck))
   const sections = computed(() => [
     ...filters.map((view) => ({ ...view, test: (task) => live(task) && view.test(task) })),
     ...sources.value.map((s) => ({
@@ -67,16 +74,24 @@ export function useTaskView({ tasks, sources, projects, errors, writable, busy, 
       test: (task) => task.sourceKey === s.key,
     })),
   ])
-  const current = computed(() => sections.value.find((s) => s.id === screen.value) || sections.value[0])
+  // A list or board deep link may arrive before discovery. Never let it
+  // show the combined list or use the first writable list as its destination.
+  const pending = { id: '', name: t('Taken laden…'), test: () => false }
+  const current = computed(() => sections.value.find((s) => s.id === screen.value) || pending)
+  const unavailable = computed(() => current.value === pending || (!!errors.dav && !writable.value.length))
   const list = computed(() => current.value.source)
-  const counts = computed(() =>
-    Object.fromEntries(
-      sections.value.map((s) => [
-        s.id,
-        tasks.value.filter((item) => item.done === (s.id === 'done') && s.test(item)).length,
-      ]),
-    ),
-  )
+  // Count each source in one pass even when hundreds of lists and boards are visible.
+  const counts = computed(() => {
+    const totals = Object.create(null)
+    for (const task of tasks.value) {
+      if (!task.done) totals[task.sourceKey] = (totals[task.sourceKey] || 0) + 1
+      if (!live(task)) continue
+      for (const view of filters) {
+        if (task.done === (view.id === 'done') && view.test(task)) totals[view.id] = (totals[view.id] || 0) + 1
+      }
+    }
+    return totals
+  })
   const selected = computed(() => tasks.value.filter(current.value.test))
   const totalDone = computed(() => selected.value.filter((task) => task.done).length)
   const sourceMap = computed(() => new Map(sources.value.map((s) => [s.key, s])))
@@ -99,7 +114,7 @@ export function useTaskView({ tasks, sources, projects, errors, writable, busy, 
     )
   })
   const defaults = computed(() => ({
-    due: screen.value === 'today' || screen.value === 'planned' ? today.value : '',
+    due: screen.value === 'day' ? chosenDay.value : screen.value === 'planned' ? today.value : '',
     priority: screen.value === 'important' ? 'high' : 'normal',
   }))
   const assignedSource = computed(() => (list.value?.add ? list.value : writable.value[0])?.key || '')
@@ -120,6 +135,7 @@ export function useTaskView({ tasks, sources, projects, errors, writable, busy, 
 
   return {
     today,
+    chosenDay,
     screen,
     groupBy,
     query,
@@ -130,8 +146,6 @@ export function useTaskView({ tasks, sources, projects, errors, writable, busy, 
     collapsed,
     fullDate,
     filters,
-    personal,
-    oldBoards,
     current,
     list,
     counts,

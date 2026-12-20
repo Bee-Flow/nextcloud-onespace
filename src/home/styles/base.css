@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
+#wp-workspace .wp-editor-slot, #wp-workspace .wp-editor-mount { height: 100%; min-width: 0; min-height: 0; width: 100%; overflow: hidden }
+#wp-workspace .wp-editor-mount:empty { display: none }
+#wp-workspace .wp-editor-loading { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; padding:24px; height:100%; color:var(--wp-dim); font:500 15px var(--wp-font) }
 #onespace-home {
   --wp-gap: 18px;
   --wp-count: 4;
@@ -77,7 +80,17 @@
   gap:10px;
 }
 #onespace-home :is(.wp-welcome,.wp-tools,.wp-heading) {justify-content:space-between}
-#onespace-home .wp-welcome { margin-bottom:34px }
+#onespace-home .wp-welcome {margin-bottom:28px}
+#onespace-home .wp-library {container:library / inline-size;min-width:0;grid-area:library}
+#onespace-home .wp-desk {display:grid;grid-template-areas:"library";grid-template-columns:minmax(0,1fr)}
+#onespace-home .wp-wrap.wp-with-day {width:min(100%,1592px)}
+#onespace-home .wp-with-day .wp-desk {
+  grid-template-areas:"library day";
+  grid-template-columns:minmax(0,1fr) clamp(315px,26vw,385px);
+  gap:clamp(22px,2.4vw,36px);
+}
+#onespace-home .wp-day-toggle[aria-expanded=true] {border-color:var(--wp-accent);color:var(--wp-accent);background:var(--wp-select)}
+#onespace-home .wp-day-toggle {margin-inline-end:5px}
 #onespace-home .wp-greeting {display:flex;align-items:center;gap:clamp(12px,1vw,18px);min-width:0}
 #onespace-home .wp-greeting>div {min-width:0;overflow-wrap:anywhere}
 #onespace-home img.wp-home-logo {

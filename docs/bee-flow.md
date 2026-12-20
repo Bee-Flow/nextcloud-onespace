@@ -22,7 +22,7 @@ Open a card and check its title above the chat. Here the shared context changes 
 
 [![The active Planner card, its checklist and the request to add a mobile test](images/bee-flow/card.png)](images/bee-flow/card.png)
 
-Bee Flow can work with the open OneSpace Planner card, including the description, priority and checklist. Planner and Nextcloud Deck have separate boards. For a personal follow-up, open **My tasks** and try “Create a task to review the pilot feedback. Add a note to check the mobile results and set the due date to Friday.”
+Bee Flow can work with the open OneSpace Planner card, including the description, priority and checklist. Planner and Nextcloud Deck have separate boards. For a personal follow-up, open **Planner → My tasks** and try “Create a task to review the pilot feedback. Add a note to check the mobile results and set the due date to Friday.”
 
 ## Make room for the review
 
@@ -59,6 +59,18 @@ In a PPTX presentation, select a slide to change its title, edit text or shapes,
 [![The first slide of a sign-in study and a proposed headline in Bee Flow](images/bee-flow/powerpoint.png)](images/bee-flow/powerpoint.png)
 
 **Edit directly from chat** means changes apply to the open original. The editor handles saving and undo. Selected content and requested results can reach the chat. Opening a saved file as a separate Bee Flow attachment uses a copy and can include hidden content. Review the sharing notice before choosing that route.
+
+## Work in an editor
+
+OneSpace 2.8 and the optional Bee Flow for OneSpace extension 1.3 add actions for the three editors. Open a file and choose what to share. Examples to try with an available service include the following.
+
+| In this editor | Ask Bee Flow to… |
+| --- | --- |
+| [Diagrams](diagrams.md) | Add a PostgreSQL service called Orders and connect it to the selected API. |
+| [Whiteboards](whiteboards.md) | Arrange the selected notes in a grid, then add a note for the next design review. |
+| [Photo editor](photo-editor.md) | Adjust the lighting automatically, then warm the colors slightly. Or ask for Smart fill over a rectangle using its left, top, width and height in pixels. |
+
+The editor supplies limited context for the current view. The photo commands work from settings and dimensions. They do not send the image to a model for visual analysis. The panel cannot use these editor commands to invite people, overwrite a file directly or export a document. Changes on an already saved whiteboard synchronize automatically, including changes approved through the panel. Pause sharing if the contents of the canvas should stay private.
 
 ## Choose what Bee Flow can do
 

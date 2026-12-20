@@ -13,7 +13,11 @@ export function navigate(app, path = '', replace = false) {
   }
 }
 
+// Let links keep their native target when the shell is disabled.
+export function previewResource(url, verify = null) {
+  return !window.dispatchEvent(new CustomEvent('wp:file', { detail: { url, verify }, cancelable: true }))
+}
+
 export function openResource(url, verify = null) {
-  if (window.dispatchEvent(new CustomEvent('wp:file', { detail: { url, verify }, cancelable: true })))
-    location.assign(url)
+  if (!previewResource(url, verify)) location.assign(url)
 }
