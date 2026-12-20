@@ -2,6 +2,7 @@
 // Exercise a real web session. A basic-auth request can be redirected to login.
 import assert from 'node:assert/strict'
 import { request } from 'playwright'
+import { installedFiles } from './installed-files.mjs'
 
 const port = Number(process.env.NC_TEST_PORT)
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535)
@@ -23,10 +24,12 @@ async function check(user, allowed) {
     assert.equal(files.status(), 200)
     const page = await files.text()
     assert.equal(page.includes('/onespace/js/layout.js'), allowed, 'Files integration')
+    assert.equal(page.includes('/onespace/js/file-actions.js'), allowed, 'Native Files actions')
     const home = await client.get('/apps/onespace/')
     const body = await home.text()
     assert.equal(body.includes('id="wp-workspace"'), allowed, 'Workspace mount')
     assert.equal(body.includes('/onespace/js/home.js'), allowed, 'Workspace script')
+    assert.ok(!body.includes('/onespace/js/file-actions.js'), 'Files actions stay in Files')
     const headers = { requesttoken: token(page), accept: 'application/json' }
     for (const path of ['items/recent', 'planner/boards']) {
       const result = await client.get('/apps/onespace/' + path, { headers })
@@ -39,6 +42,7 @@ async function check(user, allowed) {
     }
     if (allowed) {
       assert.equal(home.status(), 200)
+      await installedFiles(client, origin, headers.requesttoken)
       const safari = await client.get('/apps/onespace/', { headers: {
         'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15'
       } })

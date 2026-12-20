@@ -16,6 +16,7 @@ import { t } from '../shared/i18n.js'
 import WorkspaceAction from '../shared/WorkspaceAction.vue'
 import { types } from '../planner/tasks.js'
 import { day, dueText } from '../shared/dates.js'
+import TaskFileShortcut from './TaskFileShortcut.vue'
 import { important } from './task-groups.js'
 
 const props = defineProps({
@@ -95,6 +96,7 @@ const late = (item) => Boolean(!item.done && item.due && item.due < props.today)
           <template v-else-if="item.start"><CalendarClock />{{ t('Start {day}', { day: day(item.start) }) }}</template>
         </span>
       </button>
+      <TaskFileShortcut v-if="item.url" :item="item" />
       <WorkspaceAction compact kind="task" :name="item.title" />
       <button
         v-if="!item.boardId && !item.readOnly"

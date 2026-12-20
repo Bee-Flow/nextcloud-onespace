@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t } from '../shared/i18n.js'
+import { editorKinds } from '../shared/editor-types.js'
+import { fileId } from '../shared/file-id.js'
+import { taskDraft } from '../shared/task-draft.js'
 import { local } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
 import { hasEditor } from './panes.js'
@@ -55,8 +58,7 @@ export function createNavigation({ state, apps, session, views, panel, status, r
 
   function destination(input) {
     const view = { app: input.app, path: String(input.path || ''), original: !!input.original }
-    if (input.app === 'tasks' && input.path === 'nieuw' && typeof input.draft?.title === 'string')
-      view.draft = { title: input.draft.title.slice(0, 512) }
+    if (input.app === 'tasks' && input.path === 'nieuw') view.draft = taskDraft(input.draft)
 
     return view
   }
@@ -125,6 +127,17 @@ export function createNavigation({ state, apps, session, views, panel, status, r
       if (!pane.frame.contentDocument?.body?.classList.contains('wp-pane')) throw new Error(t('Andere weergave'))
       reveal(view, info, pane)
       record()
+      // Files can finish selecting the row after the editor has taken focus
+      // and replace our hash with the native file ID. Reconcile only that
+      // selection after the native view has painted. Never override Back.
+      if (topKey === 'files' && editorKinds.includes(view.app) && fileId(view.path)) {
+        const restore = () => {
+          if (run === status.token && !location.hash && location.pathname.endsWith('/' + view.path)) {
+            remember(view, true)
+          }
+        }
+        requestAnimationFrame(() => requestAnimationFrame(restore))
+      }
       stopWaiting()
     } catch {
       if (pane?.frame.inert) {

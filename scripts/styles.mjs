@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 // Preserve the cascade and public asset URLs without adding requests to Nextcloud.
 const bundles = {
   apps: { feature: 'shell', parts: ['native', 'calendar', 'mail', 'talk', 'other-apps'] },
-  home: { feature: 'home', parts: ['base', 'recent', 'files', 'dialogs', 'responsive'] },
+  home: { feature: 'home', parts: ['base', 'recent', 'files', 'day', 'dialogs', 'responsive'] },
   planner: {
     feature: 'planner',
     parts: ['base', 'navigation', 'kanban', 'dialogs', 'cards', 'planning', 'poker', 'responsive'],

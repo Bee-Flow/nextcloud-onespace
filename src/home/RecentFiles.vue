@@ -5,14 +5,16 @@ import { t } from '../shared/i18n.js'
 import RecentFile from './RecentFile.vue'
 
 const props = defineProps({ picks: Array, now: Date, pending: Set })
-const emit = defineEmits(['favorite'])
+const emit = defineEmits(['favorite', 'copy'])
 const track = ref(null)
+let observer
 const back = ref(false)
 const forward = ref(false)
 function edges() {
   const el = track.value
-  back.value = el && el.scrollLeft > 2
-  forward.value = el && el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+  const offset = Math.abs(el.scrollLeft)
+  back.value = offset > 2
+  forward.value = offset + el.clientWidth < el.scrollWidth - 2
 }
 function slide(direction) {
   const cards = track.value.children
@@ -23,9 +25,10 @@ function slide(direction) {
 watch(() => props.picks, edges, { flush: 'post' })
 onMounted(() => {
   edges()
-  window.addEventListener('resize', edges)
+  observer = new ResizeObserver(edges)
+  observer.observe(track.value)
 })
-onBeforeUnmount(() => window.removeEventListener('resize', edges))
+onBeforeUnmount(() => observer.disconnect())
 </script>
 <template>
   <section class="wp-resume" :aria-label="t('Verder werken')">
@@ -44,6 +47,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', edges))
         :now="now"
         :busy="pending.has(file.id)"
         @favorite="emit('favorite', $event)"
+        @copy="emit('copy', $event)"
       />
     </div>
   </section>

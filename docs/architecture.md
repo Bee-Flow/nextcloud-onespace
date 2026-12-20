@@ -10,6 +10,11 @@ Edit the sources for the feature you are changing. The installable Nextcloud app
 | Which Vue screen opens for a route | [home.js](../src/home.js) mounts [WorkspaceSuite.vue](../src/WorkspaceSuite.vue). It keeps previously opened views mounted and passes their active state. |
 | Extension settings | [The settings entry point](../src/extensions.js) loads [admin components](../src/extensions/) only on the settings page. [ExtensionController](../onespace/lib/Controller/ExtensionController.php) delegates to [the extension services](../onespace/lib/Service/Extensions/). |
 | Recent files, favorites, file actions or uploads | [home/](../src/home/) separates file loading and uploads from the table, recent cards and dialogs. |
+| Create task in native Files | [file-actions.js](../src/file-actions.js) registers an action with Nextcloud Files. [task-draft.js](../src/shared/task-draft.js) passes the editable name and numeric ID to the task editor in memory. |
+| Editor launches, sharing, versions and file state | [EditorSlot.vue](../src/shared/EditorSlot.vue) loads [editors.js](../src/editors.js) on first use. [DocumentWindow.vue](../src/editors/DocumentWindow.vue) owns navigation and [DocumentDesk.vue](../src/editors/DocumentDesk.vue) coordinates the active file. |
+| Canvas and file formats | [diagrams/](../src/diagrams/), [whiteboards/](../src/whiteboards/) and [photoeditor/](../src/photoeditor/) own their rendering, format readers, history, tools and command validation. |
+| Concurrent board edits | [useBoardSync.js](../src/editors/useBoardSync.js) coordinates writes and [merge-board.js](../src/editors/merge-board.js) combines independent changes. [EditorController.php](../onespace/lib/Controller/EditorController.php) resolves the current user's file and delegates storage and ephemeral collaboration to [the editor services](../onespace/lib/Service/Editors/). See [operational notes](editors.md). |
+| Home schedule and daily work | [MyDay.vue](../src/tasks/MyDay.vue) uses the task collection owned by [WorkspaceSuite.vue](../src/WorkspaceSuite.vue). [useDaySchedule.js](../src/tasks/useDaySchedule.js) requests events for the selected local day. |
 | Booking links and availability | [bookings/](../src/bookings/) contains the list, editor, preview, schedule and booking rules. The public booking page also has a standalone script. |
 | CalDAV tasks and assigned cards | [tasks/](../src/tasks/) separates DAV and iCalendar data, view filters, task actions, access checks and screen lifecycle. |
 | Planner boards, cards or sprints | [planner/](../src/planner/) groups board controls under `board/`, card editing under `cards/` and sprints, reports and poker under `planning/`. Use `components/` for controls shared inside Planner. |
@@ -20,6 +25,16 @@ Use PascalCase for Vue components, `useName.js` for Vue composables and kebab-ca
 Feature code imports its own modules or `shared/`. My Tasks also consumes the [Planner task adapter](../src/planner/tasks.js). This is the only supported import from one feature into another. The workspace entry files compose the features. [Architecture tests](../tests/architecture.mjs) check static imports for boundary violations, cycles and unreachable modules.
 
 Use [the panel contract](extensions.md) for integrations. The provider owns its UI, branding, commands and network requests. OneSpace owns navigation, context and the panel lifecycle. A missing provider should leave the rest of the workspace usable.
+
+## Follow a file into a task
+
+[FileLibrary](../src/home/FileLibrary.vue) filters the current list in memory. [FileLookup](../src/home/FileLookup.vue) queries Nextcloud’s Files provider only on request, in pages of 20. It builds links from validated IDs and paths and discards results when the query or screen changes. Opening Planner or My tasks directly skips the Home list request.
+
+The Files entry point runs only in the integrated Files app. The Home menus use the same draft helper. The shell checks draft fields again on navigation. History contains only the task route. Closing the editor without saving discards the draft.
+
+On save, [ical.js](../src/tasks/ical.js) writes the internal file URL to the standard VTODO `URL` property. [file-url.js](../src/tasks/file-url.js) recognises only canonical file links for the current installation. The editor preserves other imported URLs. A task provides no new file permissions.
+
+Home mounts My day only when enabled. The visible view owns task refreshes. The two views share list revisions and the same conditional writes and undo checks. Task and event discovery can share a PROPFIND in the same tick. The CalDAV server expands recurring events within local midnight boundaries. Changing dates cancels obsolete event requests.
 
 ## Follow a Planner change
 
@@ -39,13 +54,15 @@ Match the PHP namespace and class name to the path under `onespace/lib/`. Regist
 | [Extension settings](../src/extensions/) and [entry point](../src/extensions.js) | `onespace/css/extensions.css` and `onespace/js/extensions.js` |
 | [Home styles](../src/home/styles/) | `onespace/css/home.css` |
 | [Planner styles](../src/planner/styles/) | `onespace/css/planner.css` |
+| [Editor entry point](../src/editors.js), components and imported styles | `onespace/js/editors.js` and `onespace/css/editors.css` on first use of an editor |
+| [Files actions](../src/file-actions.js) | `onespace/js/file-actions.js` on native Files pages only |
 | [layout.js](../src/layout.js), [home.js](../src/home.js) and their imports | `onespace/js/layout.js` and `onespace/js/home.js` |
 
-Register a new stylesheet once in [scripts/styles.mjs](../scripts/styles.mjs). Its position determines the cascade. Other files in `onespace/css/` and `onespace/js/bookings-public.js` are handwritten. Include rebuilt assets in the same change as their sources so an installation from the repository works without Node.js.
+Import editor or extension settings styles in the corresponding Vite entry point or component. Register new shell, Home and Planner stylesheets once in [scripts/styles.mjs](../scripts/styles.mjs). Their order determines the cascade. The remaining files in `onespace/css/` and `onespace/js/bookings-public.js` are handwritten. Include rebuilt assets in the same change as their sources so an installation from the repository works without Node.js.
 
 ## Verify a change
 
-- Run `npm ci` on Node.js 22. Use `npm run format` to apply the repository's JavaScript and Vue formatting rules.
+- Run `npm ci` on Node.js 24. Use `npm run format` to apply the repository's JavaScript and Vue formatting rules.
 - Add focused tests in [tests/unit/](../tests/unit/) and run `npm run test:unit`. Use a browser test for interactions between components.
 - Run `npm run lint` for formatting, ESLint, import boundaries, file sizes and PHP class paths. Split code by responsibility when a limit is reached.
 - When a translated string changes, run `npm run i18n -- sync en`, review the catalogue and run `npm run i18n -- check en`.

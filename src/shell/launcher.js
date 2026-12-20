@@ -76,6 +76,9 @@ export function launcher(header, apps, user, go) {
           ({
             planner: 'deck kanban sprint planning poker',
             tasks: 'todo taken',
+            diagrams: 'diagram visio vsdx drawio flowchart schema',
+            photoeditor: 'image photo editor photos foto bewerken',
+            whiteboards: 'whiteboard miro canvas brainstorm workshop',
             calendar: 'kalender calendar afspraaklinks afspraken vergadering boekingen bookings meeting plannen',
             spreed: 'chat gesprekken',
           }[app.id] || '')

@@ -116,6 +116,9 @@ final class LayoutListener implements IEventListener {
             Util::addStyle($panel['provider'], 'integrations');
         }
         Util::addScript(Application::ID, 'layout');
+        if ($current === 'files') {
+            Util::addScript(Application::ID, 'file-actions');
+        }
     }
 
     private function resolvePanel(IUser $user): ?array {

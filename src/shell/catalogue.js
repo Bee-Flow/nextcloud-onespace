@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t } from '../shared/i18n.js'
 import { panelEntry } from '../shared/workspace-panel.js'
+import { editorKinds, editorLabel } from '../shared/editor-types.js'
 import { local } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
 export function catalogue(state) {
@@ -43,6 +44,7 @@ export function catalogue(state) {
   )
   add('planner', t('Planner'), 'planner', main + '#/planner', moduleId)
   add('tasks', t('Mijn taken'), 'tasks', main + '#/tasks', moduleId)
+  if (main && links.files) for (const key of editorKinds) add(key, editorLabel(key), key, main + '#/' + key, moduleId)
   add('spreed', t('Talk'), 'talk', links.spreed)
   if (links.calendar)
     add('bookings', t('Afspraaklinks'), 'bookings', main + '#/calendar/bookings', moduleId, { parent: 'calendar' })

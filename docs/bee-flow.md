@@ -60,6 +60,18 @@ In a PPTX presentation, select a slide to change its title, edit text or shapes,
 
 **Edit directly from chat** means changes apply to the open original. The editor handles saving and undo. Selected content and requested results can reach the chat. Opening a saved file as a separate Bee Flow attachment uses a copy and can include hidden content. Review the sharing notice before choosing that route.
 
+## Work in an editor
+
+OneSpace 2.8 and the optional Bee Flow for OneSpace extension 1.3 add actions for the three editors. Open a file and choose what to share. Examples to try with an available service include the following.
+
+| In this editor | Ask Bee Flow to… |
+| --- | --- |
+| [Diagrams](diagrams.md) | Add a PostgreSQL service called Orders and connect it to the selected API. |
+| [Whiteboards](whiteboards.md) | Arrange the selected notes in a grid, then add a note for the next design review. |
+| [Photo editor](photo-editor.md) | Adjust the lighting automatically, then warm the colors slightly. |
+
+The editor supplies limited context for the current view. The photo commands work from settings and dimensions. They do not send the image to a model for visual analysis. The panel cannot use these editor commands to invite people, overwrite a file directly or export a document. Changes on an already saved whiteboard synchronize automatically, including changes approved through the panel. Pause sharing if the contents of the canvas should stay private.
+
 ## Choose what Bee Flow can do
 
 Choose **Screen only** to work with the shared page or **Screen and apps** to include connected Nextcloud tools. Open **Selected** to inspect the shared sections and **Actions** to see available controls. A partial selection is read-only. Choose **Share with this chat** when you are ready.

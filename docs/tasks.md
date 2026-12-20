@@ -6,6 +6,18 @@ Start with **My tasks**. The list combines your Nextcloud task lists with Planne
 
 [![Personal and assigned tasks grouped into overdue, today and tomorrow](screenshots/my-tasks.png)](screenshots/my-tasks.png)
 
+## Follow up on a file
+
+Open **… → Create task** beside a document or folder on Home. In the integrated Files app you can also use **Actions → Create task** on one readable item.
+
+1. Replace the suggested filename with what you need to do, such as *Prepare slides for the launch review*.
+2. Check the destination list and due date. People who can read the list will see the title, notes and internal link. The task gives them no extra access to the file.
+3. Keep the link, or choose **Remove link**. **Restore link** brings it back before saving. Save when ready.
+
+[![A task draft showing the selected list, the original presentation, a deadline and notes](screenshots/file-task.png)](screenshots/file-task.png)
+
+On **My day** or **My tasks**, choose the link icon beside the task to return to the file. The link uses the Nextcloud file ID, so renaming the file on the same server keeps the link intact. Removing it from the task leaves the original file alone.
+
 ## Turn a message into an action
 
 1. In the integrated Mail view, open a message and choose **Create task**.

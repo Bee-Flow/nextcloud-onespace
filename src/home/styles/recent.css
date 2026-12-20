@@ -54,7 +54,9 @@
 #onespace-home .wp-file-icon { display:inline-flex;flex:none;width:29px;height:31px;align-items:center;justify-content:center }
 #onespace-home .wp-file-icon :is(svg,.lucide) { width:100%;height:100% }
 #onespace-home .wp-preview .wp-file-icon { width:62px;height:66px; filter:drop-shadow(0 3px 5px #1d376529) }
-#onespace-home .wp-caption { padding:15px;gap:12px }
+#onespace-home .wp-caption {padding:15px;padding-inline-end:41px;gap:12px}
+#onespace-home .wp-card .wp-file-options {position:absolute;inset-inline-end:5px;bottom:19px;color:var(--wp-dim)}
+#onespace-home .wp-card > a:focus-visible {outline-offset:-3px}
 #onespace-home .wp-caption div, #onespace-home .wp-col-name div { min-width:0 }
 #onespace-home :is(.wp-caption strong,.wp-caption span:not(.wp-file-icon),.wp-col-path a,.wp-col-name strong) {
   display:block;

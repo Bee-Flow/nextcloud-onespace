@@ -34,6 +34,11 @@
 #wp-tasks button.wt-danger{background:#b12536}
 #wp-tasks button.wt-danger:hover:not(:disabled){background:#9e1d2e}
 #wp-tasks button.wt-icon {width:35px;height:35px;padding:0;min-height:35px;flex-shrink:0;color:var(--wp-dim)}
+#wp-tasks .wt-row .wt-file-shortcut, #wp-day .wp-day-task .wt-file-shortcut {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;height:36px;border-radius:8px;
+  color:var(--wp-accent)
+}
+#wp-tasks .wt-row .wt-file-shortcut:hover, #wp-day .wp-day-task .wt-file-shortcut:hover {background:var(--wp-select)}
 #wp-tasks .wt-hflex {flex:1}
 #wp-tasks :is(button.wt-mobile,.wt-shade){display:none}
 #wp-tasks .wt-sidebar {
@@ -162,6 +167,13 @@
 #wp-tasks .wt-fields :is(a,.wt-parent,.wt-readonly,.wt-source) {display:flex;align-items:center;gap:8px;color:var(--wp-dim);overflow-wrap:anywhere}
 #wp-tasks .wt-fields .wt-readonly {padding:12px;background:var(--wp-soft);border-radius:8px}
 #wp-tasks .wt-fields a {color:var(--wp-accent)}
+#wp-tasks .wt-file-link {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px;background:var(--wp-soft);border-radius:8px}
+#wp-tasks .wt-file-link div {min-width:0}
+#wp-tasks .wt-fields .wt-file-link a {font-weight:600;min-height:32px;color:var(--wp-accent)}
+#wp-tasks .wt-file-link svg {flex:none}
+#wp-tasks .wt-file-link a:hover {text-decoration:underline}
+#wp-tasks .wt-file-link a span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#wp-tasks .wt-file-link p {font-size:14px;color:var(--wp-dim);margin:0 0 3px}
 #wp-tasks .wt-fields label {display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:590;min-width:0}
 #wp-tasks .wt-fields :is(input:not([type=checkbox]),textarea,select) {
   font-size:16px;font-weight:430;color:var(--wp-ink);width:100%;border:1px solid var(--wp-line);border-bottom-color:color-mix(in srgb,var(--wp-dim) 58%,transparent);
@@ -234,8 +246,19 @@
   #wp-tasks .wt-meta {font-size:12.5px}
   #wp-tasks button.wt-check {width:35px}
   #wp-tasks .wt-editor :is(.wt-fields,header,footer) {padding-inline:16px}
+  #wp-tasks .wt-editor header {padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px}
+  #wp-tasks .wt-editor button.wt-icon {min-width:44px;min-height:44px;margin-inline-end:-5px}
   #wp-tasks .wt-columns {gap:10px}
   #wp-tasks .wt-fields input[type=date]{padding:6px}
+}
+@media(max-width:440px) and (min-height:640px) {
+  body.wp-shell #wp-tasks .wt-editor:modal {
+    inset-block-start:var(--header-height);
+    height:calc(100dvh - var(--header-height));
+    border:0;border-radius:14px 14px 0 0;
+  }
+  #wp-tasks .wt-editor .wt-fields {padding-block:15px;gap:14px}
+  #wp-tasks .wt-editor footer {padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:365px) {
   #wp-tasks .wt-row .wt-deadline{display:none}

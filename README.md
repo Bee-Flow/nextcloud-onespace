@@ -5,17 +5,21 @@
 
 # OneSpace for Nextcloud
 
-Open a project file, turn an email into a task and plan a sprint from one Nextcloud workspace. Pin the apps you use most and switch between them without losing your place.
+See your next meeting alongside recent documents, turn a file or email into a task and plan a sprint in Nextcloud. Pin your favourite apps and switch between them without losing your place.
 
 **[English screenshot gallery](docs/screenshots.md)** · [Bee Flow in OneSpace](docs/bee-flow.md) · [Install or upgrade](docs/installation.md) · [Build and test](#build-and-test) · [Extensions](docs/extensions.md)
 
-[![OneSpace Home with recent slides, a spreadsheet, a project brief and the file list](docs/screenshots/home.png)](docs/screenshots/home.png)
+[![OneSpace Home showing a meeting in progress, tasks, slides and a forecast](docs/screenshots/my-day.png)](docs/screenshots/my-day.png)
 
 ## What you can do
 
 | Start with | Try it |
 | --- | --- |
-| [Home and Files](docs/workspace.md) | Pick up a recent document, find shared files and open them in the editor configured on your server. |
+| [Diagrams](docs/diagrams.md) | Draw a system with familiar service icons, route its connections and hand off a Visio or draw.io file. |
+| [Whiteboards](docs/whiteboards.md) | Run a retrospective together. Discuss notes, vote, compare conflicting edits and open a task draft from the winning idea. |
+| [Photo editor](docs/photo-editor.md) | Adjust light and color, compare versions, crop or cover sensitive details and save a separate copy. |
+| [My day](docs/workspace.md#plan-the-next-seven-days) | Choose a day to see meetings, personal tasks and assigned Planner cards next to your documents. |
+| [Home and Files](docs/workspace.md) | Press **/** to filter a list by name or folder. Choose **Create task** beside a file to keep a link to it. |
 | [My tasks](docs/tasks.md) | See personal CalDAV tasks and assigned Planner cards together. Turn a message into a task with a due date. |
 | [Planner](docs/planner.md) | Organise cards on a board, prioritise a backlog, run sprints and estimate work together in Planning Poker. |
 | [Calendar and booking links](docs/appointments.md) | Offer available times and let a guest book an appointment by email without a Nextcloud account. |
@@ -26,7 +30,7 @@ Open a project file, turn an email into a task and plan a sprint from one Nextcl
 | --- | --- |
 | [![A team member estimating a user story](docs/screenshots/planning-poker-participant.png)](docs/screenshots/planning-poker-participant.png) | [![A guest choosing a time for a project introduction](docs/screenshots/guest-booking.png)](docs/screenshots/guest-booking.png) |
 
-[See all 29 workspace screenshots](docs/screenshots.md), including Mail, Talk, documents, dark mode and the phone and tablet layouts. All examples use fictional data.
+[Browse the workspace screenshots](docs/screenshots.md), including Mail, Talk, documents, dark mode and the phone and tablet layouts. All examples use fictional data.
 
 ## Bee Flow in the side panel
 
@@ -48,7 +52,7 @@ OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, 
 
 See the [source layout and development guide](docs/architecture.md) for module boundaries, generated assets and testing conventions.
 
-Use Linux with Node.js 22, npm, Python 3, GNU tar and gzip. Run these commands in the repository root.
+Use Linux with Node.js 24, npm, Python 3, GNU tar and gzip. Run these commands in the repository root.
 
 ```sh
 npm ci
@@ -68,6 +72,7 @@ docker pull nextcloud:35.0.3-apache
 npm run test:packages
 npm run test:groups
 npm run test:planner
+npm run test:editors
 ```
 
 See the [test guide](docs/installation.md#verify-a-build) for browser options and coverage.

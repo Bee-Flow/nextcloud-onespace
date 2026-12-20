@@ -1,0 +1,168 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.os-whiteboard .wb-zoom button.wb-voting-small {display:none}
+.os-whiteboard .wb-box.wb-pop.wb-voting {
+  width:min(418px,100% - 2*var(--wb-gap));
+  max-height:min(710px,100% - var(--wb-gap)*2 - var(--wb-size) - 20px);
+  gap:0;
+  padding:0;
+  border-radius:17px;
+  overflow:auto;
+  isolation:isolate;
+}
+.os-whiteboard .wb-voting:focus {outline:0}
+.os-whiteboard .wb-voting .wb-heading {padding:10px 10px 8px 18px;margin:0}
+.os-whiteboard .wb-voting .wb-heading>svg {width:23px;height:23px;color:var(--wb-accent);stroke-width:2}
+.os-whiteboard .wb-voting .wb-heading h3 {flex:1;font-size:19px;letter-spacing:-.4px}
+.os-whiteboard .wb-totals {
+  display:flex;
+  align-items:center;
+  text-align:center;
+  padding:13px 0;
+  margin:0 16px;
+  gap:0;
+  border-radius:12px;
+  background:var(--wb-hover);
+}
+.os-whiteboard .wb-totals span {
+  flex:1;
+  font-size:13px;
+  font-weight:520;
+  color:var(--wb-sub);
+  line-height:1.35;
+}
+.os-whiteboard .wb-totals span+span {border-left:1px solid var(--wb-line)}
+.os-whiteboard .wb-totals b {display:block;font-size:24px;line-height:1.1;letter-spacing:-.6px;color:var(--wb-ink);font-weight:655}
+.os-whiteboard .wb-totals span:nth-child(2) b {color:var(--wb-accent)}
+.os-whiteboard .wb-vote-controls {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px 16px 10px}
+.os-whiteboard .wb-scope {position:relative;display:flex;align-items:center}
+.os-whiteboard .wb-scope select {
+  display:block;
+  appearance:none;
+  width:100%;
+  height:36px;
+  min-height:0;
+  min-width:0;
+  margin:0;
+  border-radius:8px;
+  border:1px solid var(--wb-line);
+  background:var(--wb-paper);
+  color:var(--wb-ink);
+  padding:0 34px 0 36px;
+  font:inherit;
+  font-size:14px;
+  font-weight:530;
+  text-overflow:ellipsis;
+  cursor:pointer;
+}
+.os-whiteboard .wb-scope select:focus-visible {outline:2px solid var(--wb-accent);outline-offset:-1px}
+.os-whiteboard .wb-scope svg {position:absolute;width:16px;height:16px;pointer-events:none;color:var(--wb-sub)}
+.os-whiteboard .wb-scope svg:first-child {left:11px}
+.os-whiteboard .wb-scope svg:last-child {right:10px}
+.os-whiteboard .wb-vote-filter {display:flex;align-items:center;gap:6px}
+.os-whiteboard .wb-vote-filter .wb-search {flex:1;min-width:0;height:36px;gap:4px}
+.os-whiteboard .wb-vote-filter .wb-search input {font-size:14px}
+.os-whiteboard .wb-vote-filter button {height:35px;font-size:14px}
+.os-whiteboard .wb-vote-filter svg {width:17px;height:17px;color:var(--wb-sub)}
+.os-whiteboard .wb-vote-filter button[aria-pressed=true] svg {color:inherit}
+.os-whiteboard .wb-voting .wb-ballots {
+  margin:0;
+  padding:0 10px;
+  min-height:98px;
+  list-style:none;
+  max-height:394px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+.os-whiteboard .wb-ballots ol {margin:0;padding:0;list-style:none}
+.os-whiteboard .wb-ballots>button {margin:4px auto 10px;width:100%;height:34px;background:var(--wb-hover)}
+.os-whiteboard .wb-ballots li {
+  list-style:none;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:8px 4px;
+  margin:0;
+  min-height:69px;
+}
+.os-whiteboard .wb-ballots li+li {border-top:1px solid var(--wb-line)}
+.os-whiteboard .wb-rank {width:32px;text-align:center;flex:none;color:var(--wb-sub)}
+.os-whiteboard .wb-rank b {display:inline-flex;justify-content:center;align-items:center;min-width:26px;height:26px;line-height:1;border-radius:8px;font-size:14px;font-weight:625}
+.os-whiteboard .wb-first .wb-rank b {color:#824908;background:#ffe8a3}
+.os-whiteboard .wb-rank small {display:block;font-size:11px;line-height:1;margin:4px -6px 0;font-weight:580}
+.os-whiteboard button.wb-jump {
+  flex:1;
+  display:grid;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+  text-align:left;
+  justify-items:stretch;
+  gap:8px;
+  padding:7px;
+  font-size:15px;
+  font-weight:560;
+  line-height:1.25;
+  white-space:normal;
+}
+.os-whiteboard .wb-jump span:first-child {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.os-whiteboard .wb-jump span:first-child i {display:inline-block;width:11px;height:11px;border:1px solid #14264118;border-radius:3px;margin:0 6px 0 0}
+.os-whiteboard .wb-vote-track {height:5px;border-radius:3px;background:var(--wb-hover);overflow:hidden}
+.os-whiteboard .wb-vote-track i {display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--wb-accent) 57%,var(--wb-paper))}
+.os-whiteboard .wb-first .wb-vote-track i {background:var(--wb-accent)}
+.os-whiteboard .wb-ballots .wb-score {
+  display:inline-flex;
+  flex:none;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  height:32px;
+  min-width:53px;
+  padding:0 8px;
+  font-size:14px;
+  font-weight:600;
+}
+.os-whiteboard .wb-ballots button.wb-score {border:1px solid var(--wb-line)}
+.os-whiteboard .wb-ballots .wb-score svg {width:16px;height:16px}
+.os-whiteboard .wb-score[aria-pressed=true] svg {fill:currentColor}
+.os-whiteboard .wb-ballots .wb-icon-only {min-width:31px;height:32px;color:var(--wb-sub)}
+.os-whiteboard .wb-voting .wb-no-results {padding:18px 18px 25px;color:var(--wb-sub);text-align:center}
+.os-whiteboard .wb-vote-foot {display:flex;align-items:center;gap:14px;padding:13px 16px;border-top:1px solid var(--wb-line)}
+.os-whiteboard .wb-vote-foot p {flex:1;font-size:13px;color:var(--wb-sub)}
+.os-whiteboard .wb-vote-foot button {height:34px;background:var(--wb-active);color:var(--wb-accent);font-size:14px}
+.os-whiteboard .wb-vote-foot button svg {width:16px;height:16px}
+@media (prefers-reduced-motion:no-preference) {
+  .os-whiteboard .wb-vote-track i {transition:width .18s ease-out}
+}
+@container whiteboard (max-width:540px) {
+  .os-whiteboard .wb-secondary button.wb-voting-wide {display:none}
+  .os-whiteboard .wb-zoom button.wb-voting-small {display:inline-flex}
+  .os-whiteboard .wb-zoom .wb-divider {display:none}
+  .os-whiteboard:has(.wb-voting) .wb-tools,.os-whiteboard:has(.wb-voting) .wb-zoom {display:none}
+}
+@container whiteboard (max-width:395px) {
+  .os-whiteboard .wb-voting .wb-heading {padding:6px 8px 5px 13px}
+  .os-whiteboard .wb-totals {margin:0 10px;padding:9px 0}
+  .os-whiteboard .wb-totals b {font-size:20px}
+  .os-whiteboard .wb-vote-controls {padding:10px}
+  .os-whiteboard .wb-vote-filter button {font-size:13px;gap:4px;padding-inline:5px}
+  .os-whiteboard .wb-ballots li {gap:3px;padding-inline:0}
+  .os-whiteboard .wb-ballots .wb-score {min-width:43px;padding:0 6px}
+  .os-whiteboard .wb-vote-foot {padding:10px;display:grid;gap:7px}
+}
+@container whiteboard (max-width:329px) {
+  .os-whiteboard .wb-ballots .wb-icon-only {display:none}
+  .os-whiteboard .wb-vote-filter .wb-search {padding-left:6px}
+  .os-whiteboard .wb-vote-filter .wb-search svg {display:none}
+}
+@container whiteboard (max-height:510px) {
+  .os-whiteboard .wb-totals {padding:8px 0}
+  .os-whiteboard .wb-totals b {font-size:17px;display:inline;margin-right:5px}
+  .os-whiteboard .wb-vote-controls {padding:8px 10px;gap:5px}
+  .os-whiteboard .wb-vote-foot {padding:8px 12px}
+  .os-whiteboard .wb-vote-foot p {display:none}
+}
+@container whiteboard (max-height:396px) {
+  .os-whiteboard .wb-box.wb-pop.wb-voting {top:8px;max-height:calc(100% - 16px);scroll-padding-top:58px}
+  .os-whiteboard .wb-voting .wb-ballots {max-height:none;overflow:visible;flex:none}
+  .os-whiteboard .wb-voting .wb-heading {position:sticky;top:0;background:var(--wb-paper);z-index:1}
+}

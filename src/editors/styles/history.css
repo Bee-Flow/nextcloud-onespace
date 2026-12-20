@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.oe-history :is(p,strong){
+  display:flex;
+  align-items:center;
+  gap:9px;
+  overflow-wrap:anywhere;
+}
+.oe-history svg {width:18px;height:18px;flex-shrink:0}
+.oe-history p {color:var(--wp-dim);margin:8px 0 16px}
+#wp-workspace .oe-history ul {
+  max-height: min(390px,44dvh);
+  overflow:auto;
+  padding:0;
+  margin:0;
+  list-style:none;
+  border-top: 1px solid var(--wp-line);
+}
+#wp-workspace .oe-window .oe-history a.oe-btn {
+  display:flex;
+  gap:12px;
+  width:100%;
+  height:auto;
+  min-height:48px;
+  padding:10px;
+  font-weight:520;
+  white-space:normal;
+}
+.oe-history a span {overflow-wrap:anywhere;flex:1;text-align:start}
+.oe-history bdi {display:block}
+.oe-history a small {color:var(--wp-dim);font-size:13px;font-weight:450}
+.oe-history a svg {color:var(--wp-accent)}

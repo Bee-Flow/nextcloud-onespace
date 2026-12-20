@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { engine, launch } from './launch.mjs'
+import { fileLookup } from './file-lookup.mjs'
+import { dailyWork } from './daily-work.mjs'
 import { build } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
@@ -24,9 +26,10 @@ async function bundle(name) {
 const [layout,home]=await Promise.all(['layout','home'].map(bundle))
 const browser=await launch()
 const errors=[]
-async function fixture(lang,width,dark,sample=false) {
+async function fixture(lang,width,dark,sample=false,time) {
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:820},locale:lang,timezoneId:'Europe/Amsterdam',
     colorScheme:dark?'dark':'light',reducedMotion:'reduce'})
+  if(time)await page.clock.setFixedTime(new Date(time))
   page.setDefaultTimeout(5000)
   page.on('pageerror',e=>errors.push(e.message))
   const body='<!doctype html><html lang="'+lang+'" data-locale="'+lang+'"><head data-requesttoken="test"><title>OneSpace</title><style>'+
@@ -57,7 +60,7 @@ async function fixture(lang,width,dark,sample=false) {
     const xml=(href,props)=>new Response('<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'+
       '<d:response><d:href>'+href+'</d:href><d:propstat><d:prop>'+props+'</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>',{status:207})
     const root='/remote.php/dav/calendars/test/'
-    const mock=window.mock={writes:[],fail:false}
+    const mock=window.mock={writes:[],fail:false,discovery:0}
     const board={id:'atlas',title:'Project Atlas',role:'owner',owner:'test',version:1,color:'#1463c8',
       people:[],members:[],labels:[],sprints:[],lists:[{id:'todo',title:'Te doen',color:'#1463c8'}],
       cards:[{id:'one',number:1,type:'task',title:'Review',status:'todo',list:'todo',priority:'normal',
@@ -90,6 +93,7 @@ async function fixture(lang,width,dark,sample=false) {
         return new Response(null,{status:201})
       }
       if(options.method==='PROPFIND'){
+        mock.discovery++
         if(mock.fail)return new Response('{}',{status:403})
         return xml(list,'<d:resourcetype><c:calendar/></d:resourcetype><d:displayname>Project</d:displayname>'+
           '<c:supported-calendar-component-set><c:comp name="VTODO"/><c:comp name="VEVENT"/></c:supported-calendar-component-set>'+
@@ -121,6 +125,10 @@ async function fixture(lang,width,dark,sample=false) {
 }
 
 try {
+  await fileLookup(fixture)
+  console.log('✓ '+engine+' · File lookup, cancellation, pagination and retry')
+  await dailyWork(fixture)
+  console.log('✓ '+engine+' · My day, concurrent calendars, access changes, linked file drafts and keyboard filters')
   for(const [lang,width,dark] of [['nl',390,false],['en',320,true]]) {
     const page=await fixture(lang,width,dark)
     const field=page.locator('#onespace-home dialog input[type=checkbox]')

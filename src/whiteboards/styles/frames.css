@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.os-whiteboard .wb-frames.wb-box {left:var(--wb-gap);right:auto;width:min(330px,100% - 2*var(--wb-gap))}
+.os-whiteboard .wb-frame-list {overflow:auto;scrollbar-width:thin}
+.os-whiteboard .wb-frame-list>div {display:flex;align-items:center;gap:4px;padding-right:4px}
+.os-whiteboard .wb-frame-list .wb-frame-row {flex:1;justify-content:flex-start;gap:12px;padding:8px;text-align:left}
+.os-whiteboard .wb-frame-row .wb-preview {flex:none;width:84px;height:68px;padding:5px;border-radius:7px;background:var(--wb-hover)}
+.os-whiteboard .wb-frame-row span {flex:1;min-width:0}
+.os-whiteboard .wb-frame-row b,.os-whiteboard .wb-frame-row small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-whiteboard .wb-frame-row b {font-weight:620;font-size:15px}
+.os-whiteboard .wb-frame-row small {margin-bottom:5px;color:var(--wb-sub);font-weight:450;font-size:12px}
+.os-whiteboard .wb-map.wb-box {top:auto;bottom:calc(var(--wb-gap) + 60px);width:min(270px,100% - 2*var(--wb-gap))}
+.os-whiteboard .wb-map>svg {background:var(--wb-hover);cursor:crosshair;border-radius:7px;overflow:hidden}
+.os-whiteboard .wb-show {position:absolute;inset:0;outline:none}
+.os-whiteboard .wb-show:focus {outline:0}
+.os-whiteboard .wb-spotlight {position:absolute;box-shadow:0 0 0 300vmax var(--wb-canvas);border-radius:18px;pointer-events:none}
+.os-whiteboard .wb-show-bar.wb-box {
+  left:50%;
+  bottom:var(--wb-gap);
+  transform:translateX(-50%);
+  color:white;
+  background:#243354;
+  box-shadow:0 10px 24px #13214b26;
+  border:1px solid #ffffff20;
+  padding-left:16px;
+  max-width:calc(100% - 24px);
+  width:max-content;
+}
+.os-whiteboard .wb-show-bar b {max-width:240px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin:0 14px 0 8px;font-weight:600}
+.os-whiteboard .wb-show-bar span {font-size:14px;min-width:43px;text-align:center;white-space:nowrap}
+.os-whiteboard .wb-show-bar .wb-divider {background:#fff3}
+.os-whiteboard .wb-show-bar button:not(:disabled):hover {background:#ffffff21;color:white}
+@container whiteboard (max-width:700px) or (max-height:530px) {
+  .os-whiteboard .wb-map.wb-box {bottom:118px}
+  .os-whiteboard .wb-show-bar b {max-width:130px}
+}

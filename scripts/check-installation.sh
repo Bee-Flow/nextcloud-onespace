@@ -24,6 +24,7 @@ wait_for_nextcloud() {
 wait_for_nextcloud
 occ status --exit-code
 occ config:system:set appstoreenabled --type=boolean --value=false
+occ app:disable firstrunwizard
 docker exec -i -u www-data "$box" tar xzf - --no-same-owner -C /var/www/html/custom_apps < onespace.tar.gz
 docker exec "$box" find custom_apps/onespace -name '*.php' -exec php -l '{}' ';'
 for user in member outside; do

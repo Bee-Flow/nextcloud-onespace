@@ -8,10 +8,11 @@ export const home = readInitialState('home')
 export const navigation = readInitialState('navigation')
 export const appUrl = (path) => generateUrl('/apps/' + moduleId + '/' + path)
 
-export async function request(url, method = 'GET', data, headers = {}, retry = true) {
+export async function request(url, method = 'GET', data, headers = {}, { signal, retry = true } = {}) {
   const json = data && typeof data === 'object' && !(data instanceof Blob || data instanceof FormData)
   const response = await fetch(url, {
     method,
+    signal,
     headers: {
       requesttoken: getRequestToken(),
       Accept: 'application/json',
@@ -27,7 +28,7 @@ export async function request(url, method = 'GET', data, headers = {}, retry = t
   // DAV also returns 412 for uploads with an existing filename.
   if (retry && [401, 412].includes(response.status) && /CSRF/i.test(await response.clone().text())) {
     await fetchRequestToken()
-    return request(url, method, data, headers, false)
+    return request(url, method, data, headers, { signal, retry: false })
   }
   if (!response.ok || response.redirected) throw new Error(t('Verzoek mislukt'), { cause: response.status })
   return response

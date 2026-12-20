@@ -31,7 +31,7 @@ function validInput(key, el, value, fields, info) {
 
 // Keep field values inside the Vue editor. The layout bundle gets the names
 // of the edited fields, a revision and a small set of permitted UI operations.
-export function taskEdits(props, dialog, fields, { tag, done, confirm, source, addTag, submit }) {
+export function taskEdits(props, dialog, fields, { tag, done, confirm, source, addTag, submit, linked }) {
   const keys = Object.keys(fields)
   // Label edits replace the array. All other fields are primitive values.
   const initial = Object.fromEntries(keys.map((key) => [key, fields[key].value]))
@@ -41,7 +41,7 @@ export function taskEdits(props, dialog, fields, { tag, done, confirm, source, a
     manual = false,
     revision = 0
   watch(
-    [...Object.values(fields), tag, done, confirm, source],
+    [...Object.values(fields), tag, done, confirm, source, ...(linked ? [linked] : [])],
     () => {
       revision++
       if (!updating) manual = true

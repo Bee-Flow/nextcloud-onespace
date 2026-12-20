@@ -7,6 +7,8 @@ namespace OCA\OneSpace\Controller;
 
 use OCA\OneSpace\AppInfo\Application;
 use OCA\OneSpace\Http\HomeResponse;
+use OCA\OneSpace\Service\Editors\BoardRoom;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -30,7 +32,7 @@ final class PageController extends Controller {
     #[NoAdminRequired]
     #[NoCSRFRequired]
     #[FrontpageRoute(verb: 'GET', url: '/')]
-    public function index(IInitialState $state, ITemplateManager $templates, IURLGenerator $urls, IGroupManager $groups): TemplateResponse|DataResponse {
+    public function index(IInitialState $state, ITemplateManager $templates, IURLGenerator $urls, IGroupManager $groups, BoardRoom $room, IAppManager $apps): TemplateResponse|DataResponse {
         $user = $this->session->getUser();
         if ($user === null) {
             return new DataResponse([], 401);
@@ -45,6 +47,12 @@ final class PageController extends Controller {
             'hasEmail' => (bool)$user->getEMailAddress(),
             'user' => $user->getUID(),
             'creators' => $types,
+            'editors' => [
+                'actor' => $room->actor($user),
+                'versions' => $apps->isEnabledForUser('files_versions', $user),
+                'script' => $urls->linkTo(Application::ID, 'js/editors.js', ['v' => $apps->getAppVersion(Application::ID)]),
+                'style' => $urls->linkTo(Application::ID, 'css/editors.css', ['v' => $apps->getAppVersion(Application::ID)]),
+            ],
             'extensionsUrl' => $groups->isAdmin($user->getUID())
                 ? $urls->linkToRoute('settings.AdminSettings.index', ['section' => Application::ID]) : null,
             'templates' => trim($templates->getTemplatePath(), '/'),

@@ -30,13 +30,21 @@ const sameFields = (a, b) =>
   b && Object.keys(a).every((key) => (Array.isArray(a[key]) ? sameRows(a[key], b[key]) : a[key] === b[key]))
 
 export function useTasks() {
+  const errors = reactive({ dav: '', planner: '' })
+  const intent = shallowRef(null)
   const sources = shallowRef([])
   const dav = shallowRef([])
+  // My tasks may keep the last view during an outage. My day only offers
+  // actions for sources confirmed by the most recent refresh.
+  const unverified = shallowRef(new Set())
+  function available(task) {
+    if (task.boardId) return !errors.planner
+    return !!unverified.value && !unverified.value.has(task.sourceKey)
+  }
   const boards = shallowRef([])
   const loading = ref(true)
   const refreshing = ref(false)
   const busy = reactive(new Set())
-  const errors = reactive({ dav: '', planner: '' })
   const tasks = computed(() => [...dav.value, ...boards.value])
   const writable = computed(() => sources.value.filter((list) => list.add))
   const projects = computed(() => {
@@ -102,11 +110,12 @@ export function useTasks() {
       }
       if (!pending.length) {
         if (!sameRows(all, sources.value)) sources.value = all
+        unverified.value = new Set()
         errors.dav = ''
         return
       }
       const changed = new Set(pending.map((list) => list.key))
-      const failed = [],
+      const failed = new Map(),
         denied = new Set(),
         rows = dav.value.filter((item) => !changed.has(item.sourceKey))
       let errorsInFiles = 0
@@ -119,7 +128,7 @@ export function useTasks() {
             errorsInFiles += result.errors
             rows.push(...result.items)
           } catch (e) {
-            failed.push(list.name)
+            failed.set(list.key, list.name)
             if (accessLost(e)) {
               denied.add(list.key)
               if (current()) discardList(list.key)
@@ -131,8 +140,9 @@ export function useTasks() {
       if (!current()) return
       sources.value = all.filter((list) => !denied.has(list.key))
       dav.value = rows
+      unverified.value = new Set(failed.keys())
       errors.dav = [
-        failed.length ? t('Niet bijgewerkt: {lists}.', { lists: failed.join(', ') }) : '',
+        failed.size ? t('Niet bijgewerkt: {lists}.', { lists: [...failed.values()].join(', ') }) : '',
         errorsInFiles ? t('Enkele taken konden niet worden gelezen.') : '',
       ]
         .filter(Boolean)
@@ -143,6 +153,7 @@ export function useTasks() {
         sources.value = []
         dav.value = []
       }
+      unverified.value = null
       errors.dav = t('De takenlijsten konden niet worden bijgewerkt.')
     }
   }
@@ -159,7 +170,14 @@ export function useTasks() {
     loading.value = false
     refreshing.value = false
   }
-  function pause() {
+  let owner
+  function activate(surface) {
+    owner = surface
+    return refresh(true)
+  }
+  function pause(surface) {
+    if (owner !== surface) return
+    owner = null
     // Committed writes must still read back canonical data and ETags.
     if (busy.size) return
     if (loading.value) lastFullRead = 0
@@ -213,6 +231,7 @@ export function useTasks() {
     } catch (e) {
       if (listVersion.get(list.key) !== version) return
       if (accessLost(e)) discardList(list.key)
+      if (unverified.value) unverified.value = new Set(unverified.value).add(list.key)
       errors.dav = t('De wijziging is opgeslagen. Vernieuw de lijst voor de laatste versie.')
     }
   }
@@ -238,6 +257,7 @@ export function useTasks() {
   }
   return {
     tasks,
+    available,
     sources,
     writable,
     projects,
@@ -246,6 +266,8 @@ export function useTasks() {
     busy,
     errors,
     refresh,
+    activate,
+    intent,
     pause,
     planner,
     save,

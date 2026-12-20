@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.os-diagrams .od-stage {
+  position:relative;
+  overflow:hidden;
+  min-width:0;
+  min-height:0;
+  flex:1;
+  background:color-mix(in srgb,var(--od-paper) 90%,#627fab);
+  container: diagram-stage / inline-size;
+}
+.os-diagrams .od-viewport {
+  position:absolute;
+  inset:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  direction:ltr;
+}
+.os-diagrams .od-desk {
+  display:grid;
+  place-items:center;
+  min-width:100%;
+  min-height:100%;
+  width:max-content;
+  padding:20px;
+}
+.os-diagrams .od-paper {
+  position:relative;
+  background:#fff;
+  box-shadow:0 0 0 1px #172a4615,0 2px 6px #19314d0d,0 6px 18px #19314d09;
+}
+.os-diagrams .od-sheet {
+  touch-action:none;
+  outline:0;
+  user-select:none;
+  -webkit-user-select:none;
+  color-scheme:light;
+}
+.os-diagrams .od-sheet:focus-visible { outline:2px solid #166acc;outline-offset:3px }
+.os-diagrams .od-sheet [data-item] { cursor:move }
+.os-diagrams .od-sheet.od-tool-connect,.os-diagrams .od-tool-connect [data-item] { cursor:crosshair }
+.os-diagrams .od-tool-pan,.os-diagrams .od-tool-pan [data-item] { cursor:grab }
+.os-diagrams .od-panning,.os-diagrams .od-panning [data-item] { cursor:grabbing }
+.os-diagrams .od-sheet.od-tool-connect [data-item]:hover path:first-of-type { stroke:#1561c1;stroke-width:3px }
+.os-diagrams .od-paper textarea.od-edit-label {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  z-index:1;
+  max-width:95%;
+  text-align:center;
+  font:15px/1.25 Arial,sans-serif;
+  color:#14283f;
+  background:#fff;
+  border:2px solid #1468d7;
+  box-shadow:var(--od-shadow);
+  border-radius:5px;
+}
+.os-diagrams .od-picker-wrap {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:safe center;
+  justify-content:center;
+  overflow:auto;
+  padding:18px;
+  pointer-events:none;
+}
+.os-diagrams .od-picker {
+  pointer-events:auto;
+  width:min(100%,520px);
+  padding:20px;
+  border:1px solid var(--od-line);
+  border-radius:14px;
+  background:var(--od-paper);
+  box-shadow:var(--od-shadow);
+}
+.os-diagrams .od-picker h3 { font-size:18px;line-height:1.2 }
+.os-diagrams .od-picker .od-alt { color:var(--od-accent);border-color:var(--od-line);font-weight:600 }
+.os-diagrams .od-template-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px }
+.os-diagrams .od-template-grid button {
+  flex-direction:column;
+  align-items:stretch;
+  border:1px solid var(--od-line);
+  border-radius:9px;
+  background:var(--od-tone);
+  overflow:hidden;
+  padding:0;
+  gap:0;
+  font-weight:600;
+}
+.os-diagrams .od-template-grid button:hover { border-color:var(--od-accent);background:var(--od-active);color:var(--od-accent) }
+.os-diagrams .od-template-grid svg { width:100%;height:clamp(72px,20cqw,123px);background:#fff;pointer-events:none }
+.os-diagrams .od-template-grid span { display:block;padding:9px 10px }
+.os-diagrams .od-notice {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  position:absolute;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:7px 8px 7px 14px;
+  border:1px solid var(--od-line);
+  border-radius:10px;
+  min-width:min(90%,320px);
+  background:var(--od-paper);
+  box-shadow:var(--od-shadow);
+  z-index:2;
+}
+@container diagram-stage (max-width:480px) {
+  .os-diagrams .od-picker-wrap { padding:9px }
+  .os-diagrams .od-picker { padding:13px }
+  .os-diagrams .od-picker .od-row { flex-wrap:wrap }
+  .os-diagrams .od-picker h3 { font-size:16px }
+  .os-diagrams .od-template-grid { gap:8px;margin-top:12px }
+  .os-diagrams .od-template-grid span { padding:8px;font-size:13px }
+}
+@media (max-height:540px) {
+  .os-diagrams .od-template-grid svg { height:53px }
+  .os-diagrams .od-picker { padding:11px }
+  .os-diagrams .od-template-grid { gap:6px;margin-top:7px }
+}

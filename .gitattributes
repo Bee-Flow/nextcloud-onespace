@@ -9,9 +9,12 @@ onespace/licenses/SortableJS.txt whitespace=cr-at-eol
 onespace/fonts/OFL.txt -text linguist-vendored
 
 # Compiled by Vite.
+onespace/js/editors.js linguist-generated
+onespace/css/editors.css linguist-generated
 onespace/js/extensions.js linguist-generated
 onespace/css/extensions.css linguist-generated
 onespace/js/layout.js linguist-generated
+onespace/js/file-actions.js linguist-generated
 onespace/js/home.js linguist-generated
 # Style modules are assembled by scripts/styles.mjs.
 onespace/css/apps.css linguist-generated

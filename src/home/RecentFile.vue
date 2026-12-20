@@ -3,9 +3,10 @@ import { t } from '../shared/i18n.js'
 import { ref } from 'vue'
 import { Star } from '@lucide/vue'
 import { openFile, previewUrl, kind, changed, locationName } from './files.js'
+import FileMenu from './FileMenu.vue'
 import FileIcon from './FileIcon.vue'
 defineProps({ file: Object, now: Date, busy: Boolean })
-defineEmits(['favorite'])
+defineEmits(['favorite', 'copy'])
 const failed = ref(false)
 </script>
 <template>
@@ -40,5 +41,6 @@ const failed = ref(false)
     >
       <Star :fill="file.favorite ? 'currentColor' : 'none'" />
     </button>
+    <FileMenu :file="file" preview @copy="$emit('copy', $event)" />
   </article>
 </template>

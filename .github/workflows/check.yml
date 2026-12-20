@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 22
+          node-version: 24
           package-manager-cache: false
       - name: Scan for secrets and lint workflows
         run: bash scripts/check-ci.sh
@@ -62,6 +62,8 @@ jobs:
           npm run test:extensions
       - name: Test Planner permissions, concurrent writes and upgrades
         run: npm run test:planner
+      - name: Test editor permissions, file conflicts and live collaboration
+        run: npm run test:editors
       - name: Record the tested candidate
         if: inputs.prd
         run: python3 scripts/release.py candidate

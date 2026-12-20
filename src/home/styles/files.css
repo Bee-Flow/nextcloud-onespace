@@ -1,5 +1,39 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-#onespace-home .wp-tools { margin-top:8px;margin-bottom:12px }
+#onespace-home .wp-tools {margin-top:8px;margin-bottom:12px;flex-wrap:wrap}
+#onespace-home .wp-found {font:460 14px/1.3 var(--wp-font);color:var(--wp-dim);letter-spacing:normal;margin-inline-start:6px}
+#onespace-home .wp-file-search {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-inline:10px 6px;
+  width:clamp(182px,20cqi,250px);
+  min-width:0;
+  background:var(--wp-paper);
+  color:var(--wp-dim);
+  border:1px solid var(--wp-line);
+  border-radius:8px;
+}
+#onespace-home .wp-file-search:focus-within {outline:2px solid var(--wp-accent);outline-offset:-1px}
+#onespace-home .wp-file-search input[type=search] {
+  flex:1;
+  width:0;
+  min-width:0;
+  min-height:34px;
+  margin:0;
+  padding:0;
+  border:none;
+  outline:none;
+  box-shadow:none;
+  background:none;
+  font:440 15px/1.4 var(--wp-font);
+  color:var(--wp-ink);
+}
+#onespace-home .wp-file-search input::placeholder {color:var(--wp-dim);opacity:1}
+#onespace-home .wp-file-search input::-webkit-search-cancel-button {display:none}
+#onespace-home .wp-file-search kbd {padding:0 6px;border:1px solid var(--wp-line);border-radius:4px;background:none;color:inherit;box-shadow:none;font:500 14px/1.35 var(--wp-font)}
+#onespace-home .wp-file-search:focus-within kbd {visibility:hidden}
+#onespace-home .wp-file-search button {min-width:30px;min-height:30px;margin-inline-end:-3px}
+#onespace-home .wp-filter.wp-filtered {background:var(--wp-select);color:var(--wp-accent)}
 #onespace-home .wp-tabs {gap:20px}
 #onespace-home .wp-tabs button {
   position:relative;
@@ -45,6 +79,7 @@
 #onespace-home .wp-columns { min-height:43px; font-size:14px; font-weight:550 }
 #onespace-home .wp-columns button { font:inherit; margin-inline-start:-8px; padding-inline:7px;gap:5px }
 #onespace-home .wp-columns .wp-col-name { padding-inline-start:44px }
+#onespace-home .wp-row > div {min-width:0}
 #onespace-home .wp-col-name a { display:flex;align-items:center;gap:15px;min-height:55px; border-radius:4px }
 #onespace-home .wp-col-name strong {font-weight:540;font-size:16px;color:var(--wp-ink)}
 #onespace-home .wp-col-name a:hover strong {color:var(--wp-accent)}
@@ -53,3 +88,32 @@
 #onespace-home .wp-more { display:flex;width:fit-content;margin:20px auto }
 #onespace-home .wp-empty { padding:54px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:13px;color:var(--wp-dim) }
 #onespace-home .wp-empty svg.lucide { width:38px;height:38px;color:var(--wp-accent) }
+#onespace-home .wp-lookup-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;color:var(--wp-dim)}
+#onespace-home .wp-lookup-actions:has(button,span:not(:empty)) {padding:10px}
+#onespace-home :is(.wp-lookup-heading,.wp-lookup-row) {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:4px 14px;
+  color:var(--wp-dim);
+}
+#onespace-home .wp-lookup-heading strong {font-weight:550;font-size:14px;flex:1}
+#onespace-home .wp-lookup-summary {font-size:14px;font-variant-numeric:tabular-nums}
+@container library (width < 470px) {
+  #onespace-home .wp-lookup-summary {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+#onespace-home .wp-lookup-row {border-top:1px solid var(--wp-line)}
+#onespace-home .wp-lookup-row:hover {background:var(--wp-soft)}
+#onespace-home .wp-lookup-row > a {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex:1;
+  min-width:0;
+  min-height:53px;
+}
+#onespace-home .wp-lookup-row > a span {min-width:0}
+#onespace-home .wp-lookup-row :is(strong,small) {display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#onespace-home .wp-lookup-row strong {color:var(--wp-ink);font-weight:560;font-size:16px}
+#onespace-home .wp-lookup-row small {margin-top:3px;font-size:14px}
+#onespace-home .wp-lookup-row > a:hover strong {color:var(--wp-accent)}

@@ -5,6 +5,8 @@ import { Check, X, Trash2, ListChecks, CornerDownRight, ExternalLink, LockKeyhol
 import { priorities, palette } from '../planner/tasks.js'
 import { dateISO, addDays } from '../shared/dates.js'
 import { showEditor } from '../shared/docked-dialog.js'
+import { localFileUrl } from './dav.js'
+import TaskFileLink from './TaskFileLink.vue'
 import TaskChildren from './TaskChildren.vue'
 import { taskEdits } from './editor-actions.js'
 
@@ -12,6 +14,7 @@ const props = defineProps({
   active: Boolean,
   item: Object,
   prefill: String,
+  fileId: String,
   lists: Array,
   sourceKey: String,
   listEditor: Boolean,
@@ -27,6 +30,8 @@ const emit = defineEmits(['close', 'save', 'remove', 'open', 'addChild', 'toggle
 const dialog = ref(null)
 const titleField = ref(null)
 const row = props.item
+const fileUrl = localFileUrl(row, props.fileId)
+const linked = ref(!!fileUrl)
 const originalTitle = (props.listEditor ? row?.name : row?.title) || ''
 const title = ref(originalTitle || props.prefill || '')
 const description = ref(row?.description || '')
@@ -89,6 +94,7 @@ function submit(request) {
     start: start.value,
     done: done.value,
   }
+  if (fileUrl && (!row || !linked.value)) values.fileUrl = linked.value ? fileUrl : ''
   if (!row && props.parent) values.parent = props.parent.id
   if (request) {
     // Leave unrelated fields, completed state and timed deadlines untouched.
@@ -100,7 +106,8 @@ function submit(request) {
 const changed = computed(
   () =>
     !readOnly &&
-    (title.value !== originalTitle ||
+    (linked.value !== !!fileUrl ||
+      title.value !== originalTitle ||
       description.value !== (row?.description || '') ||
       tag.value ||
       JSON.stringify(labels.value) !== JSON.stringify(row?.labels || []) ||
@@ -117,7 +124,7 @@ const actions =
         props,
         dialog,
         { title, description, priority, start, due, labels },
-        { tag, done, confirm, source, addTag, submit },
+        { tag, done, confirm, source, addTag, submit, linked },
       )
     : null
 function close() {
@@ -138,7 +145,10 @@ function show() {
   showEditor(dialog.value)
   if (isNew) titleField.value?.focus()
 }
-onMounted(show)
+onMounted(() => {
+  show()
+  if (props.active && props.fileId && isNew) titleField.value?.select()
+})
 // Close the native modal when switching surfaces. Keep unsaved values in
 // this mounted editor only, including when a write fails in the background.
 watch(
@@ -225,6 +235,15 @@ onBeforeUnmount(() => dialog.value?.close())
           </select>
         </label>
         <p v-else class="wt-source"><ListChecks />{{ item?.source || selected?.name || t('Taken') }}</p>
+        <TaskFileLink
+          v-if="fileUrl"
+          :href="fileUrl"
+          :name="prefill"
+          :read-only="readOnly"
+          :attached="linked"
+          @toggle="linked = !linked"
+        />
+        <p v-else-if="prefill" class="wt-small">{{ t('Mensen op de gekozen lijst zien de taaktitel.') }}</p>
         <div class="wt-columns">
           <label
             >{{ t('Startdatum')

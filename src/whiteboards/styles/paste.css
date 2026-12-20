@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.os-whiteboard .wb-paste-hint {width:227px;padding:4px 5px 0;font-size:13px;color:var(--wb-sub)}
+.os-whiteboard .wb-paste {
+  position:fixed;
+  inset:0;
+  width:min(440px,100cqw - 24px);
+  max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 36px);
+  padding:0;
+  margin:auto;
+  border:1px solid var(--wb-line);
+  border-radius:20px;
+  overflow:auto;
+  background:var(--wb-paper);
+  color:var(--wb-ink);
+  box-shadow:0 24px 68px #17345134;
+}
+.os-whiteboard .wb-paste::backdrop {background:#13244953;backdrop-filter:blur(3px)}
+.os-whiteboard .wb-paste>div {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:18px}
+.os-whiteboard .wb-paste .wb-heading {padding-left:4px;margin:0}
+.os-whiteboard .wb-paste .wb-heading h3 {font-size:20px}
+.os-whiteboard .wb-pasted-lines {padding:12px 15px;border-radius:12px;margin-bottom:4px;background:var(--wb-hover)}
+.os-whiteboard .wb-pasted-lines p {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  line-height:1.55;
+  font-size:14px;
+}
+.os-whiteboard .wb-paste-choice {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:left;
+  white-space:normal;
+  padding:14px;
+  gap:15px;
+  border:1px solid var(--wb-line);
+  border-radius:12px;
+}
+.os-whiteboard .wb-paste-choice>span:first-child {
+  flex:none;
+  width:38px;
+  height:38px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3px;
+}
+.os-whiteboard .wb-paste-choice i {
+  background:#ffe589;
+  border:1px solid #eec45d;
+  border-radius:3px;
+  box-shadow:0 1px 2px #87551020;
+}
+.os-whiteboard .wb-paste-choice i:only-child {grid-column:span 2}
+.os-whiteboard .wb-paste-choice span:nth-child(2) {flex:1}
+.os-whiteboard .wb-paste-choice b {font-weight:620;font-size:15px}
+.os-whiteboard .wb-paste-choice small {display:block;color:var(--wb-sub);font-weight:420;font-size:14px;margin-top:3px}
+.os-whiteboard .wb-paste-choice svg {color:var(--wb-sub)}
+.os-whiteboard .wb-paste-choice:not(:disabled):hover {border-color:var(--wb-accent)}

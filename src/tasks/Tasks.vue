@@ -17,7 +17,6 @@ import {
 } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { navigate } from '../shared/navigate.js'
-import { useTasks } from './useTasks.js'
 import { useTaskView } from './useTaskView.js'
 import { useTaskActions } from './useTaskActions.js'
 import { useTaskScreen } from './useTaskScreen.js'
@@ -26,9 +25,9 @@ import TaskSidebar from './TaskSidebar.vue'
 import TaskRows from './TaskRows.vue'
 
 defineOptions({ name: 'TasksView' })
-const props = defineProps({ active: Boolean, path: String, draft: Object })
+const props = defineProps({ active: Boolean, path: String, draft: Object, data: { type: Object, required: true } })
 
-const data = useTasks()
+const data = props.data
 const { tasks, writable, projects, loading, refreshing, busy, errors, markers } = data
 const view = useTaskView(data)
 const {
@@ -294,6 +293,7 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
       :key="editor.nonce"
       :active="active"
       :prefill="editor.prefill"
+      :file-id="editor.fileId"
       :item="editor.item"
       :parent="editor.parent"
       :list-editor="editor.listEditor"
@@ -302,7 +302,7 @@ const { reload, menuButton, sidebar, search } = useTaskScreen(props, data, view,
       :task-access="editor.access"
       :save-task="submit"
       :children="childrenOf(editor.item)"
-      :defaults="defaults"
+      :defaults="editor.due ? { due: editor.due, priority: 'normal' } : defaults"
       :busy="saving"
       :error="issue"
       @close="close"

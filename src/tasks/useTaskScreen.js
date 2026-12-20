@@ -6,7 +6,7 @@ import { dateISO } from '../shared/dates.js'
 
 // Keep DOM focus, deep links and refresh subscriptions scoped to the screen.
 export function useTaskScreen(props, data, view, actions) {
-  const { loading, refreshing, busy, refresh, pause, planner } = data
+  const { loading, refreshing, busy, refresh, pause, planner, activate, tasks, intent, errors } = data
   const { today, mobileMenu, unavailable } = view
   const { editor, saving, edit } = actions
   const menuButton = ref(null)
@@ -45,15 +45,25 @@ export function useTaskScreen(props, data, view, actions) {
     { flush: 'post' },
   )
   function runAction() {
-    if (!props.active || props.path !== 'nieuw' || loading.value || unavailable.value) return
-    if (!saving.value && (!editor.value || window.confirm(t('Wil je sluiten zonder je wijzigingen op te slaan?'))))
-      edit()
-    navigate('tasks', '', true)
+    if (!props.active || loading.value || refreshing.value || saving.value) return
+    const action = intent.value
+    if (!action && props.path !== 'nieuw') return
+    if (!action?.key && unavailable.value) return
+    intent.value = null
+    if (!editor.value || window.confirm(t('Wil je sluiten zonder je wijzigingen op te slaan?'))) {
+      if (action?.key) {
+        const row = tasks.value.find((task) => task.key === action.key)
+        if (!row || !data.available(row))
+          actions.tell(errors.dav || t('De taak of lijst bestaat niet meer. Vernieuw het overzicht.'), true)
+        else edit(row)
+      } else edit(null, false, null, action || props.draft)
+    }
+    if (props.path === 'nieuw') navigate('tasks', '', true)
   }
   function reload(resume = false) {
     refreshAt = Date.now()
     today.value = dateISO()
-    return refresh(resume)
+    return resume ? activate('tasks') : refresh()
   }
   function visible() {
     if (!props.active || document.hidden || editor.value || busy.size || refreshing.value) return
@@ -75,7 +85,7 @@ export function useTaskScreen(props, data, view, actions) {
     }
   }
   onMounted(() => {
-    reload()
+    reload(true)
     clock = setInterval(visible, 30000)
     window.addEventListener('focus', visible)
     window.addEventListener('wp:tasks-changed', boardUpdate)
@@ -86,16 +96,18 @@ export function useTaskScreen(props, data, view, actions) {
     () => props.active,
     (active) => {
       if (active) {
-        if (!refreshing.value) reload(true)
+        reload(true)
       } else {
-        if (!saving.value) pause()
+        pause('tasks')
         mobileMenu.value = false
       }
     },
   )
-  watch([() => props.path, () => props.active, loading], runAction)
+  // A task intent and a screen change can arrive together. Let the activation
+  // watcher start permission checks before consuming this one-time draft.
+  watch([() => props.path, () => props.active, loading, refreshing, saving, intent], runAction, { flush: 'post' })
   onBeforeUnmount(() => {
-    pause()
+    pause('tasks')
     clearInterval(clock)
     window.removeEventListener('focus', visible)
     window.removeEventListener('wp:tasks-changed', boardUpdate)

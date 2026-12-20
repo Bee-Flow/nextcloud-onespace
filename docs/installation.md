@@ -14,7 +14,7 @@ For manual installation, [download the prebuilt app and its matching checksum](h
 
 ## Fresh installation
 
-Choose an existing Nextcloud group for the first users. The example uses `pilot`, a Nextcloud root at `/var/www/nextcloud` and the web user `www-data`. Adjust these values to match your installation. Run the commands from an empty directory outside the web root. The example pins a tested release so both downloads refer to the same version.
+Choose an existing Nextcloud group for the first users. The example uses `pilot`, a Nextcloud root at `/var/www/nextcloud` and the web user `www-data`. Adjust these values to match your installation. Run the commands from an empty directory outside the web root. The example pins a tested release so both downloads refer to the same version. For a local test build, put its archive and matching checksum in that directory and skip the two download commands.
 
 ```sh
 set -eu
@@ -50,6 +50,10 @@ For development builds, download the **onespace-nextcloud-35** artifact from a s
 
 On OneSpace 2.7 or later, open **Administration settings → OneSpace → Extensions** to [install Bee Flow from GitHub and select groups](extensions.md#install-bee-flow-from-onespace). OneSpace can run on its own. Each extension is managed separately from the OneSpace package.
 
+## Editors and shared boards
+
+OneSpace 2.8 bundles the editors. Users with Files access can start them under **All apps**. **Version history** requires Nextcloud's Versions app. Follow the [editor deployment checklist](editors.md#before-a-team-rollout) to test storage locking, a shared cache, write limits and recovery in your own setup.
+
 ## Upgrade an existing installation
 
 The earlier 0.1.0 shortcut page installed directly from the repository root. The full workspace uses the nested `onespace/` directory. Keep the Git checkout outside the web root, including when upgrading an installation that used `git clone` inside `custom_apps`.
@@ -79,8 +83,9 @@ Follow [Build and test](../README.md#build-and-test) from the repository root. T
 | `npm run package` | Translation catalogue, matching version numbers, compiled assets, archive and SHA-256 checksum. |
 | `npm test` | Task dates, booking rules, workspace navigation, optional panels, keyboard operation and automated accessibility checks in sample layouts. |
 | `npm run test:packages` | Archive contents, rejected symlinks, excluded files and Nextcloud installation in a container without networking. |
-| `npm run test:groups` | Sign-in, group access, anonymous requests, restart and app deactivation. |
+| `npm run test:groups` | Sign-in, group access, anonymous requests, a Files-to-task round trip in Chromium, restart and app deactivation. |
 | `npm run test:extensions` | Admin permissions, signed test packages, rollback, access changes and removal in disposable Nextcloud. |
+| `npm run test:editors` | A disposable Nextcloud, PostgreSQL and Redis. Checks DAV writes, permissions, concurrent edits, offline recovery, session changes, version history, voting, task drafts, Files launchers and browser reloads. |
 | `npm run test:planner` | Visits from multiple accounts, permissions, concurrent uploads, migrations and reuse of deleted account and group identifiers on SQLite. |
 
 Chromium is the default browser. Install other engines with `npx playwright install --with-deps firefox webkit`, then run `BROWSER=firefox npm test` or `BROWSER=webkit npm test`. The integration suites use Docker, Bash, curl and OpenSSL. Run them on a local Docker host where loopback ports and bind mounts point to the same machine.

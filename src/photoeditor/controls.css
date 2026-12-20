@@ -1,0 +1,227 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.pe-editor .pe-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 23px 26px;
+}
+.pe-editor .pe-title, .pe-editor .pe-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pe-editor .pe-title button.pe-link {
+  min-height: 28px;
+  font-size: 13.5px;
+  color: var(--pe-accent);
+  padding: 0 4px;
+  gap: 5px;
+}
+.pe-editor .pe-link svg { width: 14px; height: 14px }
+.pe-editor .pe-group { display: grid; gap: 11px }
+.pe-editor .pe-group + .pe-group { padding-top: 16px; border-top: 1px solid var(--pe-line) }
+.pe-editor .pe-histogram {
+  width: 100%;
+  height: 76px;
+  border-radius: 9px;
+  background:
+    linear-gradient(to right, #ffffff15 1px, transparent 1px) left top / 25% 100%,
+    linear-gradient(to bottom, #ffffff0f 1px, transparent 1px) left top / 100% 33.333%,
+    #282b35;
+}
+.pe-editor .pe-control { display: grid; gap: 1px; font-size: 14px; font-weight: 500 }
+.pe-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--pe-dim);
+  font-size: 14px;
+  font-weight: 540;
+}
+.pe-editor .pe-fields { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.pe-editor input:is([type=text],[type=number]) {
+  display: block;
+  width: 100%;
+  background: var(--pe-paper);
+  color: var(--pe-ink);
+  height: 37px;
+  padding: 5px 10px;
+  font-size: 15px;
+  border: 1px solid var(--pe-input);
+  appearance: auto;
+  font-weight: 460;
+}
+.pe-editor input::placeholder { opacity: 1; color: var(--pe-dim) }
+.pe-editor .pe-line input[type=number] {
+  width: 54px;
+  height: 26px;
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--pe-wash);
+  padding: 0 4px;
+  text-align: center;
+  font-size: 14px;
+  appearance: textfield;
+}
+.pe-editor .pe-line input::-webkit-inner-spin-button { appearance: none }
+.pe-editor input[type=range] {
+  --pe-track: linear-gradient(to right, var(--pe-accent) var(--pe-level), var(--pe-input) var(--pe-level));
+  appearance: none;
+  background: var(--pe-track) no-repeat center / 100% 4px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--pe-primary);
+}
+.pe-editor .pe-group input[type=range] {
+  --pe-low: min(var(--pe-level), 50%);
+  --pe-high: max(var(--pe-level), 50%);
+  --pe-track: linear-gradient(to right, var(--pe-input) var(--pe-low), var(--pe-accent) var(--pe-low) var(--pe-high), var(--pe-input) var(--pe-high));
+}
+.pe-editor .pe-group input[type=range].pe-warmth { --pe-track: linear-gradient(to right, #5c97f8, #c8c8c5, #efa445) }
+.pe-editor .pe-group input[type=range].pe-saturation {
+  --pe-track: linear-gradient(to right, #b4bbca, #71b3cf, #6cc3a4, #eac45c, #e9746f);
+}
+.pe-editor input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--pe-primary);
+  box-shadow: 0 0 0 1px #23123633,0 1px 4px #23123638;
+}
+.pe-editor input[type=range]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--pe-primary);
+  box-shadow: 0 0 0 1px #23123633,0 1px 4px #23123638;
+}
+.pe-editor :is(.pe-transforms,.pe-ratios,.pe-filters,.pe-formats,.pe-colors) {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pe-editor .pe-transforms { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.pe-editor .pe-ratios { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.pe-editor .pe-formats { grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)) }
+.pe-editor :is(.pe-transforms,.pe-ratios,.pe-formats,.pe-colors) button {
+  padding: 4px;
+  border: 1px solid var(--pe-line);
+}
+.pe-editor :is(.pe-ratios,.pe-formats,.pe-colors) button[aria-pressed=true] {
+  border-color: var(--pe-accent);
+}
+.pe-editor .pe-transforms button { width: 100%; height: 40px }
+.pe-editor .pe-colors span { width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--pe-input) }
+.pe-editor .pe-filters { gap: 13px 10px }
+.pe-editor .pe-filters button { position: relative; flex-direction: column; padding: 4px 4px 7px; gap: 6px }
+.pe-editor .pe-filters button[aria-pressed=true] { border-color: var(--pe-accent) }
+.pe-editor .pe-filters canvas { display: block; width: 100%; border-radius: 4px; background: var(--pe-line) }
+.pe-editor .pe-filters svg {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  background: var(--pe-primary);
+  color: white;
+  padding: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.pe-editor .pe-note {
+  display: flex;
+  gap: 8px;
+  background: var(--pe-wash);
+  border-radius: 7px;
+  color: var(--pe-dim);
+  padding: 12px;
+}
+.pe-editor .pe-note svg { color: var(--pe-accent); margin-top: 1px }
+.pe-editor .pe-filename { font-size: 13px; text-align: center; margin-top: -8px }
+@container photo (max-height: 766px) {
+  .pe-editor .pe-controls { gap: 14px; padding: 15px 20px 18px }
+  .pe-editor .pe-group { gap: 6px }
+  .pe-editor .pe-group + .pe-group { padding-top: 12px }
+  .pe-editor .pe-histogram { height: 61px }
+}
+@container photo (max-width: 760px) {
+  .pe-editor .pe-controls { gap: 12px; padding: 12px 16px 16px }
+  .pe-editor .pe-group { gap: 7px }
+  .pe-editor .pe-histogram { display: none }
+  .pe-editor .pe-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px }
+  .pe-editor .pe-filters button { font-size: 13px }
+  .pe-editor input[type=range] { height: 28px }
+}
+.pe-editor .pe-section-heading { display: flex; align-items: center; gap: 12px }
+.pe-editor .pe-section-heading button.pe-auto {
+  font-size: 13.5px;
+  line-height: 1.15;
+  min-height: 30px;
+  padding: 3px 9px;
+  gap: 5px;
+  background: var(--pe-tint);
+  color: var(--pe-accent);
+  max-width: 62%;
+}
+.pe-editor button.pe-auto svg { width: 16px; height: 16px }
+.pe-editor .pe-feedback:empty, .pe-editor .pe-feedback.pe-quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pe-editor button.pe-reset {
+  color: var(--pe-accent);
+  min-height: 26px;
+  width: 28px;
+  padding: 0;
+  margin-inline: auto -5px;
+}
+.pe-editor .pe-reset svg { width: 15px; height: 15px }
+.pe-editor .pe-section {
+  flex: 1;
+  gap: 9px;
+  padding: 0 4px 0 0;
+  min-height: 28px;
+  font-size: 17px;
+  font-weight: 640;
+  justify-content: flex-start;
+  letter-spacing: -.015em;
+  color: var(--pe-ink);
+}
+.pe-editor .pe-section svg:first-child { color: var(--pe-accent); width: 19px; height: 19px }
+.pe-editor .pe-section svg:last-child { margin-inline-start: auto; color: var(--pe-dim); width: 16px }
+.pe-editor .pe-section[aria-expanded=true] svg:last-child { transform: rotate(180deg) }
+.pe-editor .pe-control .pe-line input:hover { border-color: var(--pe-input) }
+.pe-editor .pe-control .pe-line input:focus { color: var(--pe-accent) }
+.pe-editor .pe-line { font-size: 15px; font-weight: 490 }
+.pe-editor input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--pe-tint), 0 1px 4px #23123638 }
+.pe-editor input[type=range]:hover::-moz-range-thumb { box-shadow: 0 0 0 5px var(--pe-tint), 0 1px 4px #23123638 }
+@container photo (max-height: 680px) or (max-width: 760px) {
+  .pe-editor .pe-controls { gap: 10px }
+  .pe-editor .pe-section { font-size: 16px }
+  .pe-editor h3 { font-size: 19px }
+}
+@container photo (max-width: 760px) {
+  .pe-editor .pe-controls input:is([type=text],[type=number]) { font-size: 16px }
+  .pe-editor .pe-line input[type=number] { width: 59px; height: 32px }
+  .pe-editor button.pe-reset { width: 32px; min-height: 32px }
+  .pe-editor button.pe-section,.pe-editor .pe-section-heading button.pe-auto { min-height: 32px }
+}
+@container photo (max-width: 530px) and (max-height: 510px), photo (max-height: 300px) {
+  .pe-editor .pe-controls { gap: 7px; padding: 8px 12px 12px }
+  .pe-editor .pe-alert { gap: 4px; padding: 4px 8px; font-size: 13px }
+  .pe-editor .pe-group { gap: 3px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pe-editor button, .pe-editor .pe-separator span { transition: background-color .12s, color .12s, transform .12s }
+  .pe-editor .pe-section svg:last-child { transition: transform .12s }
+}
