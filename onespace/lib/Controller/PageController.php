@@ -74,10 +74,16 @@ final class PageController extends Controller {
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'PUT', url: '/layout')]
-    public function layout(bool $enabled, bool $resume, bool $compact, ?bool $start = null, ?bool $preload = null): DataResponse {
+    public function layout(bool $enabled, bool $resume, bool $compact, ?bool $start = null, ?bool $preload = null, ?string $theme = null): DataResponse {
         $uid = $this->session->getUser()?->getUID();
         if ($uid === null) {
             return new DataResponse([], 401);
+        }
+        if ($theme !== null) {
+            if (!in_array($theme, ['ocean', 'lagoon', 'forest', 'slate', 'ember', 'midnight'], true)) {
+                return new DataResponse([], 400);
+            }
+            $this->preferences->setValueString($uid, Application::ID, 'theme', $theme);
         }
         $this->preferences->setValueBool($uid, Application::ID, 'layout', $enabled);
         $this->preferences->setValueBool($uid, Application::ID, 'resume', $resume);

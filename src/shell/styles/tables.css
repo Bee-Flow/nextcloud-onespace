@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+body.wp-modern .app-tables .app-content {
+  --tables-inset:clamp(48px,4vw,60px);
+  background:var(--wp-native-canvas);
+  color:var(--wp-ink)
+}
+body.wp-modern .app-tables .main-table-view {
+  box-sizing:border-box;
+  inline-size:100%;
+  min-inline-size:0;
+  padding-inline:var(--tables-inset) var(--wp-native-gutter);
+  padding-block-end:var(--wp-native-gutter)
+}
+body.wp-modern .app-tables .main-table-view .first-row {
+  box-sizing:border-box;
+  max-inline-size:100%;
+  padding-inline:0
+}
+body.wp-modern .app-tables :is(.main-table-view .first-row,.NcTable .options.row,.NcTable .pagination-items) {
+  background:var(--wp-native-canvas)
+}
+body.wp-modern .app-tables .main-table-view .first-row h1 {
+  font-size:clamp(24px,2.4vw,32px);
+  font-weight:650;
+  letter-spacing:-.03em;
+  color:var(--wp-ink);
+  overflow-wrap:anywhere
+}
+body.wp-modern .app-tables .NcTable .options.row {
+  margin-block-end:8px
+}
+body.wp-modern .app-tables .NcTable > :is(.options.row,.custom-table.row) {
+  inline-size:100%;
+  max-inline-size:100%;
+  box-sizing:border-box
+}
+body.wp-modern .app-tables .NcTable .actionButtonsLeft > .button-vue--secondary:has(.plus-icon):not(:disabled) {
+  background:var(--wp-hot);
+  border-color:var(--wp-hot);
+  color:#fff;
+  font-weight:600
+}
+body.wp-modern .app-tables .NcTable .actionButtonsLeft > .button-vue--secondary:has(.plus-icon):not(:disabled):hover {
+  background:color-mix(in srgb,var(--wp-hot) 88%,#001033)
+}
+body.wp-modern .app-tables .NcTable .searchAndFilter .input-field__input:not(:focus):not([aria-invalid=true]) {
+  background:var(--wp-paper);
+  border-color:var(--wp-native-field-line)
+}
+body.wp-modern .app-tables .NcTable .custom-table > .container {
+  background:var(--wp-paper);
+  max-inline-size:100%;
+  border-radius:12px;
+  box-shadow:0 0 0 1px var(--wp-line),var(--wp-card)
+}
+body.wp-modern .app-tables .tables-list__table {
+  background:var(--wp-paper);
+  border-color:var(--wp-line)
+}
+body.wp-modern .app-tables .tables-list__thead th {
+  color:var(--wp-dim);
+  background:var(--wp-native-heading-bg);
+  border-color:var(--wp-line);
+  font-size:14px;
+  font-weight:650
+}
+body.wp-modern .app-tables .tables-list__table td {
+  border-color:var(--wp-line)
+}
+body.wp-modern .app-tables .tables-list__table .number-display,
+body.wp-modern .app-tables .NcTable .pagination-items {
+  font-variant-numeric:tabular-nums
+}
+@media(max-width:720px) {
+  body.wp-modern .app-tables .app-content {--tables-inset:12px}
+  body.wp-modern .app-tables .main-table-view .first-row {padding-inline-start:38px}
+  body.wp-modern .app-tables .NcTable .pagination-items {max-inline-size:100%}
+  body.wp-modern .app-tables .NcTable .page-number:has(> .nc-select) {
+    flex:0 1 92px;min-inline-size:0
+  }
+  body.wp-modern .app-tables .NcTable .page-number > .nc-select {
+    inline-size:100%;
+    /* NcSelect sets a 120px minimum inline. Keep the pager controls in view. */
+    min-width:0!important
+  }
+  body.wp-modern .app-tables .NcTable .page-number .nc-select :is(.vs__dropdown-toggle,.vs__selected-options,.vs__search) {
+    min-inline-size:0
+  }
+  body.wp-modern .app-tables .NcTable .page-number .nc-select .vs__selected {
+    padding-inline:8px 36px
+  }
+}
+@media(max-width:380px) {
+  body.wp-modern .app-tables .app-content {--tables-inset:8px;--wp-native-gutter:8px}
+  body.wp-modern .app-tables .NcTable .pagination-items {
+    display:grid;
+    grid-template-columns:34px 34px minmax(60px,1fr) 88px 34px 34px;
+    gap:0;
+    padding:0
+  }
+  body.wp-modern .app-tables .NcTable .pagination-items .page-label {
+    position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)
+  }
+  body.wp-modern .app-tables .NcTable .pagination-items > .button-vue {inline-size:34px}
+}

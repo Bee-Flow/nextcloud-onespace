@@ -62,7 +62,9 @@ Open the grid in the top left or choose **All apps**. Search for an app and use 
 
 The bar uses the apps available to your Nextcloud account. When you select an internal app, the current screen stays visible while the next one loads. Returning to an open app can preserve its current folder, message or search. If loading takes longer, you can cancel or open the app separately. External destinations can open in another tab.
 
-Use **Appearance** to set OneSpace as your personal start page, hide the recent cards, use a compact file list or turn the shared layout off in other apps. Turning off the start-page option restores your previous personal setting when OneSpace is still selected.
+Open **Appearance** and choose a color theme to preview it. **Ocean** is the original OneSpace blue. Try **Lagoon**, **Forest**, **Slate**, **Ember** or **Midnight** for a different header and accents. **Save** applies the theme to your account, including other apps that use the OneSpace layout. **Cancel** restores your previous colors. Light and dark mode still follow your Nextcloud settings.
+
+You can also set OneSpace as your personal start page, hide the recent cards, use a compact file list or turn the shared layout off in other apps. Turning off the start-page option restores your previous personal setting when OneSpace is still selected.
 
 The **Preload frequently used apps** option lets OneSpace prepare pinned landing pages for Home, Files, Mail and Calendar while a desktop browser is idle. This uses some memory and can make background requests to those apps. Preloading skips phones, hidden tabs, data-saving mode and known slow connections. It leaves individual documents and chats unopened.
 

@@ -12,24 +12,94 @@ body.wp-modern .app-office :is(.template-section__heading,.office-overview__file
 body.wp-modern .app-office .office-overview__list {padding:7px;border-radius:12px;background:var(--wp-paper);border:var(--wp-shadow-border)}
 body.wp-modern .app-office .office-overview__list .list-item-content__name {font-weight:555}
 body.wp-modern .app-photos .photos-navigation {background:var(--wp-paper);box-shadow:0 1px 0 var(--wp-line)}
-body.wp-modern .app-photos .photos-navigation__title {font-size:24px;font-weight:645;letter-spacing:-.55px}
+body.wp-modern .app-photos .timeline {background:var(--wp-native-canvas)}
+body.wp-modern .app-photos .photos-navigation__title__main {
+  color:var(--wp-ink);font-size:clamp(21px,2vw,28px);font-weight:650;letter-spacing:-.035em
+}
+body.wp-modern .app-photos .timeline__header__left .button-vue--vue-secondary:not(:disabled) {
+  background:var(--wp-paper);color:var(--wp-ink);border:1px solid var(--wp-line);border-radius:8px
+}
+body.wp-modern .app-photos .timeline__header__left .button-vue--vue-secondary:not(:disabled):hover {
+  background:var(--wp-hover)
+}
+body.wp-modern .app-photos .timeline__header__left > .button-vue:has(.plus-box-multiple-outline-icon):not(:disabled) {
+  color:#fff;background:var(--wp-hot);border-color:var(--wp-hot);font-weight:600
+}
+body.wp-modern .app-photos .timeline__header__left > .button-vue:has(.plus-box-multiple-outline-icon):not(:disabled):hover {
+  background:color-mix(in srgb,var(--wp-hot) 88%,#001033)
+}
+body.wp-modern .app-photos .timeline__file-list .section-header {
+  color:var(--wp-dim);font-size:20px;font-weight:500;letter-spacing:-.015em
+}
+body.wp-modern .app-photos .timeline__file-list .section-header b {color:var(--wp-ink);font-weight:650}
+body.wp-modern .app-photos .timeline__file-list :is(.file,.file__images,.file__layer) {border-radius:8px}
 body.wp-modern .app-photos .timeline .empty-content {background:var(--wp-wash);border-radius:14px}
 body.wp-modern .app-photos .empty-content__name {font-weight:575;color:var(--wp-ink)}
+@media(min-width:1025px) {
+  body.wp-modern .app-photos .timeline .photos-navigation--root {padding-inline-start:64px}
+}
+@media(max-width:380px) {
+  body.wp-modern .app-photos .timeline .photos-navigation__title__main {font-size:18px}
+  /* Match the adjacent icon actions while retaining the accessible name. */
+  body.wp-modern .app-photos .timeline__header__left .action-item__menutoggle:has(.view-grid-outline-icon) {
+    width:34px;padding-inline:0
+  }
+  body.wp-modern .app-photos .timeline__header__left .action-item__menutoggle:has(.view-grid-outline-icon) .button-vue__text {
+    position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)
+  }
+}
 
 /* Personen, teams en notities */
-body.wp-modern .app-contacts .app-content-details {background:var(--wp-wash)}
-body.wp-modern .app-contacts .contact-header {color:var(--wp-ink);padding-block:36px 26px}
+body.wp-modern .app-contacts .app-content-details {
+  --people-label-width:clamp(86px,9vw,144px);
+  background:var(--wp-native-canvas)
+}
+body.wp-modern .app-contacts .contact-header {color:var(--wp-ink);padding-block:26px 20px}
 body.wp-modern .app-contacts .contact-title {font-weight:650;letter-spacing:-.7px}
 body.wp-modern .app-contacts .contact-header__infos-subtitle {color:var(--wp-dim);font-size:16px}
-body.wp-modern .app-contacts .contact-header-avatar__wrapper img {box-shadow:0 0 0 4px var(--wp-paper),0 4px 16px #132f561f}
-body.wp-modern .app-contacts .contact-details-wrapper {border-radius:14px;background:var(--wp-paper);box-shadow:var(--wp-card);border:var(--wp-shadow-border)}
+body.wp-modern .app-contacts .contact-header-avatar__wrapper :is(.contact-header-avatar__photo,.avatardiv__initials-wrapper,.avatardiv__initials,img) {
+  border-radius:50%
+}
+/* The avatar component sets its clipping radius inline. */
+body.wp-modern .app-contacts .contact-header-avatar__wrapper .contact-header-avatar__photo {border-radius:50%!important}
+body.wp-modern .app-contacts .contact-header-avatar__wrapper .avatardiv__initials-wrapper {background:var(--wp-select)}
+/* Initials carry a generated inline foreground colour. Use the adaptive ink on the tint. */
+body.wp-modern .app-contacts :is(.contact-header-avatar__wrapper,.contacts-list) .avatardiv__initials {
+  color:var(--wp-ink)!important;font-weight:650
+}
+body.wp-modern .app-contacts .contact-header-avatar__wrapper {
+  border-radius:50%;
+  box-shadow:0 0 0 3px var(--wp-paper),0 3px 12px #132f5624
+}
+body.wp-modern .app-contacts .contact-details-wrapper {
+  display:block;
+  border-radius:14px;background:var(--wp-paper);box-shadow:var(--wp-card);border:var(--wp-shadow-border);
+  box-sizing:border-box;max-inline-size:100%
+}
 body.wp-modern .app-contacts .contact-details {padding-block:15px}
-body.wp-modern .app-contacts .contact-details .property__label {font-weight:520;color:var(--wp-dim)}
-body.wp-modern .app-contacts .contact-details .property__value {color:var(--wp-ink)}
+body.wp-modern .app-contacts .contact-details-wrapper .property__label {font-weight:520;color:var(--wp-dim);opacity:1}
+body.wp-modern .app-contacts .contact-details-wrapper .property__label > span {color:inherit;opacity:1}
+body.wp-modern .app-contacts .contact-details-wrapper .property__value {color:var(--wp-ink);min-inline-size:0;overflow-wrap:anywhere}
+body.wp-modern .app-contacts .contact-details-wrapper-read-only .property--title .property__value {font-weight:650}
+body.wp-modern .app-contacts .contact-details-wrapper-read-only .property--title .property__label {color:var(--wp-alt)}
+body.wp-modern .app-contacts .contact-details-wrapper-read-only .property--title {
+  border-block-start:1px solid var(--wp-line);
+  padding-block-start:6px
+}
+body.wp-modern .app-contacts .contact-details > :first-child .property--title {border-block-start:0;padding-block-start:0}
+body.wp-modern .app-contacts .related-resources:has(.empty-content) {margin-block:16px}
+body.wp-modern .app-contacts .related-resources .empty-content {gap:6px;color:var(--wp-dim)}
+body.wp-modern .app-contacts .related-resources .empty-content__icon {width:32px;height:32px;margin:0}
+body.wp-modern .app-contacts .related-resources .empty-content__icon :is(span,svg) {width:32px;height:32px}
+body.wp-modern .app-contacts .related-resources .empty-content__name {font-size:15px;margin-block:0}
 body.wp-modern .app-contacts .contacts-list .list-item-content__name {font-weight:600;letter-spacing:-.15px}
 body.wp-modern .app-contacts .contacts-list .list-item--active {background:var(--wp-select)}
-body.wp-modern .app-contacts .import-and-new-contact-buttons .button-vue--wide {color:white;background:var(--wp-base);border-color:transparent}
-body.wp-modern .app-contacts .import-and-new-contact-buttons .button-vue--wide:hover {background:#0b4ea5}
+body.wp-modern .app-contacts .import-and-new-contact-buttons .new-contact-button-wide:not(:disabled) {
+  color:#fff;background:var(--wp-hot);border-color:var(--wp-hot);font-weight:600
+}
+body.wp-modern .app-contacts .import-and-new-contact-buttons .new-contact-button-wide:not(:disabled):hover {
+  background:color-mix(in srgb,var(--wp-hot) 88%,#001033)
+}
 body.wp-modern .app-teams [class*="home-view__banner_"] {background:linear-gradient(102deg,var(--wp-glow) 35%,color-mix(in srgb,#75cfdf 30%,var(--wp-paper)));border:var(--wp-shadow-border);box-shadow:var(--wp-card);border-radius:15px}
 body.wp-modern .app-teams [class*="home-view__title_"] {color:var(--wp-ink);font-weight:650;letter-spacing:-.7px}
 body.wp-modern .app-teams [class*="home-view__subtitle_"] {color:var(--wp-dim)}
@@ -37,6 +107,59 @@ body.wp-modern .app-notes .app-content:has(.welcome-content){background:var(--wp
 body.wp-modern .app-notes .welcome-content h2 {font-size:26px;letter-spacing:-.65px;font-weight:650}
 body.wp-modern .app-notes .welcome-content .feature {border-radius:9px}
 body.wp-modern .app-notes .app-navigation :is(.app-navigation-entry.active,.app-navigation-entry--active){box-shadow:inset 3px 0 var(--wp-base)}
+body.wp-modern .app-notes .app-navigation :is(.app-navigation-entry.active,.app-navigation-entry--active):dir(rtl){box-shadow:inset -3px 0 var(--wp-base)}
+body.wp-modern .app-notes .notes-list .list-item__wrapper--active .list-item__anchor {
+  background:var(--wp-select);color:var(--wp-alt);font-weight:650;border-radius:8px
+}
+body.wp-modern .app-notes .notes-list .list-item-content__subname {color:var(--wp-dim)}
+body.wp-modern .app-notes .content-list > h3.name:has(+ .notes-list) {
+  margin-block:12px 4px;
+  padding:0 20px;
+  min-block-size:0;
+  block-size:auto;
+  line-height:1.4;
+  font-size:14px;
+  font-weight:650;
+  opacity:1;
+  color:var(--wp-dim)
+}
+body.wp-modern .app-notes .content-list > h3.name + .notes-list {margin-block:0}
+body.wp-modern :is(.app-notes,.app-contacts) .app-content-list .input-field__input:not(:focus):not([aria-invalid=true]) {
+  background:var(--wp-paper);border-color:var(--wp-native-field-line)
+}
+body.wp-modern .app-notes .text-editor-wrapper {
+  --notes-paper-inset:clamp(16px,2.4vw,32px)
+}
+body.wp-modern .app-notes .text-editor-wrapper .editor__content-wrapper {
+  background:var(--wp-native-canvas);
+  padding-block:clamp(10px,1.8vw,26px)
+}
+body.wp-modern .app-notes .text-editor-wrapper .text-menubar {
+  background:var(--wp-paper);box-shadow:0 1px 0 var(--wp-line)
+}
+/* The back button has its own row on phones. The editor's bottom toolbar
+   must stay inside the remaining height, above the pinned app bar. */
+body.wp-modern .app-notes .app-content-wrapper--mobile:has(> .app-details-toggle--mobile)
+  > .app-content-details:has(> .text-editor-wrapper.is-mobile) {
+  height:calc(100% - var(--default-clickable-area,34px))
+}
+body.wp-modern .app-notes .text-editor-wrapper.is-mobile .text-menubar.is-mobile {
+  margin-inline:0
+}
+body.wp-modern .app-notes .text-editor-wrapper .text-editor__content {
+  background:var(--wp-paper);border-radius:10px;
+  box-shadow:0 0 0 1px var(--wp-line),var(--wp-card)
+}
+body.wp-modern .app-notes .text-editor__content > .tiptap.ProseMirror {
+  box-sizing:border-box;
+  padding-block-start:var(--notes-paper-inset);
+  padding-inline:var(--notes-paper-inset);
+  color:var(--wp-ink);
+  line-height:1.55
+}
+body.wp-modern .app-notes .text-editor__content > .tiptap.ProseMirror > :is(h1,h2,h3) {
+  color:var(--wp-ink);letter-spacing:-.022em;font-weight:650
+}
 body.wp-modern .app-notes .app-content :is(.note-header,.note-toolbar){border-bottom:var(--wp-shadow-border);background:var(--wp-paper)}
 body.wp-modern .app-notes .app-content .note-title {font-size:24px;letter-spacing:-.35px;font-weight:620}
 
@@ -53,7 +176,27 @@ body.wp-modern #app-dashboard .panel--header h2 {color:var(--wp-ink)}
 @media(max-width:680px){
   body.wp-modern .app-office .template-section {padding:14px}
   body.wp-modern .app-contacts .contact-header{padding-block:20px}
+  body.wp-modern .app-contacts .contact-details-wrapper {
+    inline-size:100%;min-inline-size:0;padding-inline:12px
+  }
+  body.wp-modern .app-contacts .contact-details-wrapper .property__value {
+    flex:1 1 0;inline-size:auto;max-inline-size:100%
+  }
   body.wp-modern .app-activity .activity-entry {padding:8px}
+}
+@media(min-width:681px) {
+  body.wp-modern .app-contacts .app-content-details > :is(.contact-header,.contact-details-wrapper,.related-resources,.last-edit) {
+    box-sizing:border-box;
+    float:none;
+    inline-size:100%;
+    max-inline-size:min(100%,720px);
+    margin-inline:auto
+  }
+  body.wp-modern .app-contacts .contact-header__avatar,
+  body.wp-modern .app-contacts .contact-details-wrapper .property__label {
+    inline-size:var(--people-label-width);
+    max-inline-size:var(--people-label-width)
+  }
 }
 
 /* In a narrow Talk pane the mobile drawer would cover half of the

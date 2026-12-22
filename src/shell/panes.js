@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { localView } from './bridge.js'
 import { moduleId } from '../shared/initial-state.js'
+import { applyTheme } from '../shared/theme.js'
 import { node } from './dom.js'
 import { selectMail } from './mail.js'
 import { preloader } from './preload.js'
@@ -77,6 +78,9 @@ export function createPanes({ state, apps, session, onResume, mark }) {
     const frame = pane?.frame
     const target = frame ? frame.contentWindow : window
     const nextKey = frame ? pane.key : topKey
+    // A native host remains clickable outside the embedded Appearance dialog.
+    // Do not carry an unsaved preview into another app.
+    if (session.activeKey === moduleId && nextKey !== moduleId) applyTheme(document, state.theme)
     session.activeKey = nextKey
     session.entry = view
     // Keep the previous surface on screen until the next is actually mounted.

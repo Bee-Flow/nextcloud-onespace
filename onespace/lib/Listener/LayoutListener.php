@@ -102,6 +102,7 @@ final class LayoutListener implements IEventListener {
                 'apps' => $apps,
                 'current' => $current,
                 'enabled' => $enabled,
+                'theme' => $this->preferences->getValueString($user->getUID(), Application::ID, 'theme', 'ocean'),
                 'preload' => $this->preferences->getValueBool($user->getUID(), Application::ID, 'preload', true),
             ];
         });
