@@ -54,16 +54,34 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm test
-      - name: Check the archive and group access on Nextcloud 35
+      - name: Test the archive, access, extensions, Planner and editors on Nextcloud 35
+        shell: bash
         run: |
           docker pull nextcloud:35.0.3-apache
-          npm run test:packages
-          npm run test:groups
-          npm run test:extensions
-      - name: Test Planner permissions, concurrent writes and upgrades
-        run: npm run test:planner
-      - name: Test editor permissions, file conflicts and live collaboration
-        run: npm run test:editors
+          sha256sum --check onespace.tar.gz.sha256
+
+          # Editors use a separate PostgreSQL/Redis network. Keep the SQLite
+          # suites sequential so at most two Nextcloud instances run at once.
+          editor_log=$(mktemp)
+          trap 'rm -f "$editor_log"' EXIT
+          npm run test:editors >"$editor_log" 2>&1 &
+          editors=$!
+          (
+            npm run test:packages &&
+            npm run test:groups &&
+            npm run test:extensions &&
+            npm run test:planner
+          ) &
+          sqlite=$!
+
+          # Collect both results before allowing a release candidate or upload.
+          failed=0
+          wait "$sqlite" || { echo "::error::SQLite integration tests failed"; failed=1; }
+          wait "$editors" || { echo "::error::Editor integration tests failed"; failed=1; }
+          echo "::group::Editor permissions, file conflicts and live collaboration"
+          cat "$editor_log"
+          echo "::endgroup::"
+          exit "$failed"
       - name: Record the tested candidate
         if: inputs.prd
         run: python3 scripts/release.py candidate
