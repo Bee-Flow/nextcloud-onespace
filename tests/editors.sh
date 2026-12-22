@@ -56,7 +56,7 @@ done
 occ app:enable onespace --groups=workspace-test
 test "$(occ config:system:get dbtype)" = pgsql
 test "$(occ config:system:get memcache.locking)" = '\OC\Memcache\Redis'
-for suite in collaboration workshops storage transfer files multiuser sync-browser recovery history decisions launchers; do
+for suite in collaboration workshops storage transfer files multiuser sync-browser recovery history decisions launchers photos; do
     echo "Testing $suite on Nextcloud with PostgreSQL and Redis"
     node "tests/editors/$suite.mjs"
 done

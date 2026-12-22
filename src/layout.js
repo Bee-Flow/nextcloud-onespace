@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { moduleId, readInitialState } from './shared/initial-state.js'
+import { applyTheme } from './shared/theme.js'
 import { loadPanel, panelEntry } from './shared/workspace-panel.js'
 import { connectNative } from './shell/native.js'
 import { connectEmbedded } from './shell/bridge.js'
@@ -11,6 +12,7 @@ function setup() {
   if (!header || !state?.links?.[moduleId] || document.body.classList.contains('wp-modern')) return
   const { current, user } = state
   document.body.dataset.wpApp = current
+  applyTheme(document, state.theme)
   document.body.classList.add('wp-modern')
   if (current === moduleId) document.body.classList.add('wp-home')
   // An app running in a pane keeps its own original JS context, styles and CSP.

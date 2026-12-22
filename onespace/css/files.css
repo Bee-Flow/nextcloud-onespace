@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* All controls, scrolling, selection and folder navigation remain native to Files. */
 body.wp-modern .app-files {
-  --files-inset:clamp(16px,2vw,36px);
+  --files-inset:var(--wp-native-gutter);
   --files-radius:12px;
   --files-border:1px solid var(--wp-line);
   --files-subtle:color-mix(in srgb,var(--wp-ink) 9%,var(--wp-paper));
@@ -22,12 +22,11 @@ body.wp-modern .app-files .files-navigation .app-navigation__content {
 body.wp-modern .files-navigation .app-navigation-entry.active .app-navigation-entry-icon {color:var(--wp-accent)}
 body.wp-modern .files-navigation .app-navigation-entry__settings {border-top:1px solid var(--files-subtle)}
 body.wp-modern .files-navigation .app-navigation-search .input-field__input:not(:focus) {
-  background-color:var(--wp-shell-bg);
-  box-shadow:0 0 0 1px var(--wp-line)
+  background-color:var(--wp-paper)
 }
 body.wp-modern .app-files .app-content {
   color:var(--wp-ink);
-  background:linear-gradient(180deg,var(--wp-glow),var(--wp-shell-bg) 265px)
+  background:var(--wp-native-canvas)
 }
 body.wp-modern .app-files .files-list__header {
   margin-block:14px;
@@ -50,7 +49,7 @@ body.wp-modern .app-files .files-list {
 /* A folder description (Nextcloud Text) stays editable. Keep its menu
    outside the clipping path and leave folders without a README untouched. */
 body.wp-modern .app-files .files-list__header-workspace:has(.is-rich-workspace) {
-  margin-block-end:12px;
+  margin-block-end:16px;
   background:var(--wp-paper);
   box-shadow:inset 0 0 0 1px var(--wp-line);
   border-radius:var(--files-radius)
@@ -58,6 +57,18 @@ body.wp-modern .app-files .files-list__header-workspace:has(.is-rich-workspace) 
 body.wp-modern .app-files .files-list__header-workspace :is(.text-editor,.editor):has(.is-rich-workspace),
 body.wp-modern .app-files .files-list__header-workspace .is-rich-workspace .editor {
   background-color:transparent
+}
+body.wp-modern .app-files .files-list__header-workspace .is-rich-workspace .editor__content {
+  padding-block-end:0
+}
+body.wp-modern .app-files .files-list__header-workspace .is-rich-workspace .editor__content-wrapper {padding-block-end:4px}
+body.wp-modern .app-files .files-list__header-workspace .is-rich-workspace .tiptap.ProseMirror {
+  color:var(--wp-ink)
+}
+body.wp-modern .app-files .files-list__header-workspace .is-rich-workspace .tiptap.ProseMirror > h1 {
+  font-size:clamp(20px,1.65vw,24px);
+  font-weight:650;
+  letter-spacing:-.025em
 }
 
 /* The first few items are provided by the optional Recommendations app.
@@ -105,12 +116,12 @@ body.wp-modern .app-files #recommendations .thumbnail {
   flex:none;
   width:48px;
   height:48px;
-  background-size:contain;
+  background-size:auto 78%;
   background-position:center;
   background-repeat:no-repeat;
   border-radius:6px;
   margin-inline:0 12px;
-  background-color:var(--wp-soft)
+  background-color:var(--wp-select)
 }
 body.wp-modern .app-files #recommendations .details {min-width:0;flex:1}
 @container recommendations (min-width:520px) {
@@ -172,7 +183,7 @@ body.wp-modern .app-files .files-list__table {
   box-shadow:var(--wp-card)
 }
 body.wp-modern .app-files .files-list__thead {
-  background:color-mix(in srgb,var(--wp-paper) 56%,var(--wp-soft));
+  background:var(--wp-native-heading-bg);
   border-start-start-radius:inherit;
   border-start-end-radius:inherit;
   color:var(--wp-dim)

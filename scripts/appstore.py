@@ -3,14 +3,13 @@
 import json
 import os
 from pathlib import Path
-import re
 import ssl
 import subprocess
 import sys
 import tarfile
 import xml.etree.ElementTree as ET
 
-from release import ARCHIVE, CHECKSUM, VERSION, digest, require, summary
+from release import ARCHIVE, CHECKSUM, digest, github_version, require, summary
 
 SIGNED = 'onespace-signed.tar.gz'
 SIGNATURE = 'onespace/appinfo/signature.json'
@@ -18,12 +17,13 @@ CERT_URL = 'https://raw.githubusercontent.com/nextcloud/app-certificate-requests
 
 
 def release_tag(version, latest, info):
-    require(re.fullmatch('v?' + VERSION, version), 'Enter a stable X.Y.Z version.')
-    tag = 'v' + version.removeprefix('v')
+    require(info.findtext('id') == 'onespace' and info.findtext('name') == 'OneSpace',
+            'App ID or name mismatch.')
+    release = github_version(info.findtext('version', ''))
+    tag = 'v' + release
+    require(version in (release, tag), 'GitHub release does not match the Nextcloud app version.')
     require(latest['tag_name'] == tag and not latest['draft'] and not latest['prerelease'],
             'Select the latest stable OneSpace GitHub release.')
-    require(info.findtext('id') == 'onespace' and info.findtext('name') == 'OneSpace'
-            and info.findtext('version') == tag[1:], 'App ID, name or version mismatch.')
     return tag
 
 
@@ -64,7 +64,8 @@ def prepare(directory):
     require(env['GITHUB_REF'] == 'refs/heads/main', 'Select main.')
     repo = env['GITHUB_REPOSITORY']
     latest = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/releases/latest']))
-    tag = release_tag(env['VERSION'], latest, ET.parse('onespace/appinfo/info.xml'))
+    info = ET.parse('onespace/appinfo/info.xml')
+    tag = release_tag(env['VERSION'], latest, info)
     ref = 'refs/tags/' + tag
     commit = subprocess.check_output(['git', 'rev-parse', '--verify', ref + '^{commit}'], text=True).strip()
     subprocess.run(['git', 'merge-base', '--is-ancestor', commit, env['GITHUB_SHA']], check=True)
@@ -89,7 +90,8 @@ def prepare(directory):
                     'Wrong checksum for the signed archive.')
     with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
         print(f'tag={tag}\ncommit={commit}\nchecksum={digest(Path(ARCHIVE).read_bytes())}', file=output)
-    summary(f'### OneSpace {tag} · Nextcloud App Store\n\nVerified the public GitHub release against '
+    summary(f"### OneSpace {tag} · Nextcloud App Store · {info.findtext('version')}\n\n"
+            f'Verified the public GitHub release against '
             f'commit `{commit}`.\n\nThe stable submission uses `{SIGNED}`.')
 
 

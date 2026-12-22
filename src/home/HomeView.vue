@@ -18,6 +18,7 @@ import {
 } from '@lucide/vue'
 import { t, locale } from '../shared/i18n.js'
 import { home, navigation } from '../shared/nextcloud.js'
+import { themeId } from '../shared/theme.js'
 import { navigate } from '../shared/navigate.js'
 import Popover from '../shared/ActionPopover.vue'
 import { kind } from './files.js'
@@ -60,6 +61,7 @@ function tell(text) {
   }, 5500)
 }
 const settings = ref({
+  theme: themeId(navigation.theme),
   enabled: navigation.enabled,
   preload: navigation.preload !== false,
   resume: home.resume,

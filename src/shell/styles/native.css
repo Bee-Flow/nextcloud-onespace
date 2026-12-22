@@ -10,6 +10,15 @@ body.wp-modern {
   --wp-light:var(--wp-select);
   --wp-shadow-border:1px solid var(--wp-line)
 }
+body.wp-modern:where([data-wp-app=files],[data-wp-app=photos],[data-wp-app=notes],[data-wp-app=contacts],[data-wp-app=spreed],[data-wp-app=tables]) {
+  --wp-native-canvas:color-mix(in srgb,var(--wp-shell-bg) 60%,var(--wp-soft));
+  --wp-native-heading-bg:color-mix(in srgb,var(--wp-paper) 50%,var(--wp-soft));
+  --wp-native-field-line:color-mix(in srgb,var(--wp-ink) 24%,var(--wp-paper));
+  --wp-native-gutter:clamp(16px,2.4vw,36px)
+}
+body.wp-modern[data-themes*="highcontrast"] {
+  --wp-native-field-line:var(--wp-line)
+}
 body.wp-modern:not(.wp-home) :is(#content-vue,#content) {
   --color-primary-element:var(--wp-hot);
   --color-primary-element-text:#fff;
@@ -34,10 +43,29 @@ body.wp-modern .app-navigation .app-navigation-entry.active :is(.app-navigation-
 body.wp-modern .app-navigation .app-navigation-entry.active::before{background-color:var(--wp-alt)}
 body.wp-modern .app-navigation .app-navigation-entry-icon{color:var(--wp-dim)}
 body.wp-modern .app-navigation .app-navigation-caption__name {font-size:14px;letter-spacing:.02em;color:var(--wp-dim);font-weight:600}
+body.wp-modern :where(.app-files,.app-photos,.app-notes,.app-contacts,.app-talk,.app-tables) .app-navigation
+  :is(.app-navigation-entry.active,.app-navigation-entry--active,.list-item--active)
+  :is(.app-navigation-entry-icon,.app-navigation-entry__icon,.app-navigation-entry__name,.list-item-content__name) {
+  color:var(--wp-alt);
+  font-weight:650
+}
 body.wp-modern :is(.app-navigation,.app-content,.app-sidebar) :is(.input-field__input,.vs__dropdown-toggle):not(:focus):not([aria-invalid=true]) {
   border-radius:8px;border-color:color-mix(in srgb,var(--wp-ink) 20%,var(--wp-paper));box-shadow:0 1px 2px #12264705
 }
 body.wp-modern .app-navigation .input-field__input {background-color:var(--wp-paper)}
+body.wp-modern :where(.app-files,.app-photos,.app-notes,.app-contacts,.app-talk,.app-tables) .app-navigation .input-field__input:not(:focus):not([aria-invalid=true]) {
+  background-color:var(--wp-paper);
+  border-color:var(--wp-native-field-line)
+}
+body.wp-modern[data-wp-app] :is(
+  .app-files .app-navigation,.app-photos .app-navigation,.app-tables .app-navigation,
+  .app-tables .searchAndFilter,.app-notes .content-list__search,.app-contacts .search-contacts-field,
+  .app-talk .conversations-search,.app-talk .search-form
+) .input-field__main-wrapper:has(> input:not(:focus):not([aria-invalid=true])) {
+  border-radius:8px;
+  background-color:var(--wp-paper);
+  box-shadow:0 0 0 1px var(--wp-native-field-line)
+}
 body.wp-modern :is(.app-content,.app-navigation) :is(.button-vue--primary,.button-vue--vue-primary):not(:disabled) {
   background:var(--wp-hot);border-color:var(--wp-hot);border-radius:8px;color:white;box-shadow:0 1px 3px #12294318;font-weight:595
 }

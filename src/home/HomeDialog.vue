@@ -4,6 +4,8 @@ import { ExternalLink, Puzzle, X } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { appUrl, home, request } from '../shared/nextcloud.js'
 import { openResource } from '../shared/navigate.js'
+import { applyTheme } from '../shared/theme.js'
+import ThemePicker from './ThemePicker.vue'
 import { create, openFile } from './files.js'
 
 const props = defineProps({ settings: Object })
@@ -17,6 +19,7 @@ const error = ref('')
 const saving = ref(false)
 const draft = reactive({})
 function show(type, heading, value = '') {
+  if (saving.value) return
   name.value = value
   error.value = ''
   title.value = heading
@@ -28,8 +31,21 @@ function show(type, heading, value = '') {
     if (type === 'copy') link.value?.select()
   })
 }
+function previewTheme(theme) {
+  draft.theme = theme
+  applyTheme(document, theme)
+  window.dispatchEvent(new CustomEvent('wp:theme-preview', { detail: theme }))
+}
 function closed() {
+  if (mode.value === 'preferences') previewTheme(props.settings.theme)
   if (location.hash === '#weergave') history.replaceState(null, '', location.pathname + location.search)
+}
+function leaveHome({ detail }) {
+  // The host rail is still reachable when Home is embedded in another app.
+  if (detail.app !== 'home' && mode.value === 'preferences' && dialog.value.open) {
+    previewTheme(props.settings.theme)
+    dialog.value.close()
+  }
 }
 function preferences(e) {
   if (!dialog.value.open && (location.hash === '#weergave' || e?.type === 'wp:preferences'))
@@ -60,7 +76,9 @@ async function submit() {
 
       emit('saved', submitted)
       window.dispatchEvent(
-        new CustomEvent('wp:preference-saved', { detail: { enabled: submitted.enabled, preload: submitted.preload } }),
+        new CustomEvent('wp:preference-saved', {
+          detail: { enabled: submitted.enabled, preload: submitted.preload, theme: submitted.theme },
+        }),
       )
       dialog.value.close()
       emit(
@@ -81,6 +99,10 @@ async function submit() {
     openResource(resource)
     emit('created')
   } catch (e) {
+    if (mode.value === 'preferences' && !dialog.value.open) {
+      window.dispatchEvent(new Event('wp:preference-failed'))
+      return
+    }
     error.value =
       mode.value === 'preferences'
         ? t('Opslaan is niet gelukt.')
@@ -94,10 +116,12 @@ async function submit() {
 
 onMounted(() => {
   preferences()
+  window.addEventListener('wp:view', leaveHome)
   window.addEventListener('wp:preferences', preferences)
   window.addEventListener('hashchange', preferences)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('wp:view', leaveHome)
   window.removeEventListener('wp:preferences', preferences)
   window.removeEventListener('hashchange', preferences)
 })
@@ -117,6 +141,12 @@ defineExpose({ show, copy })
         <button type="button" :aria-label="t('Sluiten')" :disabled="saving" @click="dialog.close()"><X /></button>
       </div>
       <template v-if="mode === 'preferences'">
+        <ThemePicker
+          :model-value="draft.theme"
+          :label="t('Kleurthema')"
+          :disabled="saving"
+          @update:model-value="previewTheme"
+        />
         <label class="wp-checkbox"
           ><input type="checkbox" v-model="draft.start" :disabled="saving" />{{
             t('OneSpace als startpagina na inloggen')

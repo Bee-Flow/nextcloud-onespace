@@ -63,6 +63,49 @@ export async function installedFiles(client, origin, requesttoken) {
     const found = page.locator('.wp-lookup-row > a').filter({ hasText: name })
     assert.equal(new URL(await found.getAttribute('href'), origin).href, href)
     console.log('Native Files action, task save, My day and search across file names')
+
+    // Appearance runs inside the Home pane when a native app owns the shell.
+    await page.goto(origin + '/apps/files/files', { waitUntil: 'domcontentloaded' })
+    async function saveWhileLeaving(app, fail = false) {
+      await page.locator('#wp-rail .wp-preferences').click()
+      await workspace.locator('label[data-palette="forest"]').click()
+      await page.locator('body[data-wp-theme="forest"]').waitFor()
+      let release
+      const pending = new Promise((resolve) => { release = resolve })
+      const url = '**/apps/onespace/layout'
+      await page.route(url, async (route) => {
+        await pending
+        if (fail) await route.fulfill({ status: 500 })
+        else await route.continue()
+      }, { times: 1 })
+      const writing = page.waitForRequest(url)
+      await workspace.locator('#onespace-home dialog[open] button[type="submit"]').click()
+      await writing
+      try {
+        await page.locator('#wp-rail [data-app=' + app + ']').click()
+        await page.locator('body:not([data-wp-theme])').waitFor()
+        await workspace.locator('#onespace-home dialog[open]').waitFor({ state: 'detached' })
+      } finally {
+        release()
+      }
+    }
+    // Planner shares Home's document. A hidden modal must not trap focus.
+    await saveWhileLeaving('planner', true)
+    await page.locator('#wp-preference-error').waitFor()
+    await workspace.locator('body:not([data-wp-theme])').waitFor()
+    await workspace.locator('#wt-sidebar [data-destination="all"]').click()
+    await workspace.locator('#wp-tasks').waitFor()
+    // A successful save still reaches the host after Home becomes inactive.
+    await saveWhileLeaving('files')
+    await page.locator('body[data-wp-view="files"][data-wp-theme="forest"]').waitFor()
+    const invalid = await client.put('/apps/onespace/layout', {
+      headers: { requesttoken, accept: 'application/json' },
+      data: { enabled: false, compact: true, resume: false, theme: 'unknown' },
+    })
+    assert.equal(invalid.status(), 400)
+    await page.goto(origin + '/apps/files/files', { waitUntil: 'domcontentloaded' })
+    await page.locator('body.wp-modern[data-wp-theme="forest"]').waitFor()
+    console.log('Saved theme restored on Files, invalid update rejected before changing layout')
   } finally {
     await browser.close()
   }

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Latest stable GitHub release (for example 2.6.5)
+        description: Latest stable GitHub tag (for example v2026.12.22 or v2026.12.22.2)
         required: true
         type: string
       mode:

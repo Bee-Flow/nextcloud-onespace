@@ -84,13 +84,41 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.version_available('2.9.5-beta', tags)
 
+    def test_calendar_releases_follow_nextcloud_upgrade_order(self):
+        tags = ['v2.9.0', 'preview']
+        for version, tag in [
+            ('2026.1222.1', 'v2026.12.22'), ('2026.1222.2', 'v2026.12.22.2'),
+            ('2026.1223.1', 'v2026.12.23'),
+            ('2027.105.1', 'v2027.01.05'), ('2027.1001.1', 'v2027.10.01'),
+            ('2028.229.1', 'v2028.02.29'),
+        ]:
+            with self.subTest(version=version):
+                self.assertEqual('v' + gate.github_version(version), tag)
+                self.assertEqual(gate.tag_order(tag), tuple(map(int, version.split('.'))))
+                self.assertTrue(gate.version_available(version, tags))
+                tags.append(tag)
+                self.assertFalse(gate.version_available(version, tags))
+        self.assertFalse(gate.version_available('2026.1222.2', ['v2.9.0']))
+        self.assertFalse(gate.version_available('2026.1222.4', ['v2026.12.22']))
+        self.assertTrue(gate.version_available('2026.1222.10', ['v2026.12.22.9', 'v2026.12.22']))
+        self.assertFalse(gate.version_available('2026.1222.3', ['v2026.12.22.10']))
+        self.assertFalse(gate.version_available('2.10.0', ['v2027.01.05.2']))
+        for invalid in ['2026.229.1', '2026.1301.1', '2026.1222.0', '2026.0105.1',
+                        '2026.1222.01', '2026.12.22.2', '2026.1222.1-rc1']:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                gate.github_version(invalid)
+
     def test_check_reports_existing_version_but_publish_refuses(self):
+        xml = Path('onespace/appinfo/info.xml')
+        xml.write_text(xml.read_text().replace('2.6.1', '2026.1222.2'))
+        self.info = gate.manifest(REPO, SHA, 42, 2)
+        self.assertEqual(self.info['tag'], 'v2026.12.22.2')
         artifact, data = self.candidate()
         responses = {
             'commits/main': {'sha': SHA}, 'actions/runs/42': RUN,
             'actions/runs/42/artifacts?name=onespace-prd-2': {'artifacts': [artifact]},
             'actions/artifacts/1/zip': data,
-            'git/matching-refs/tags/v': [{'ref': 'refs/tags/v2.6.1'}],
+            'git/matching-refs/tags/v': [{'ref': 'refs/tags/v2026.12.22.2'}],
         }
 
         def request(args):
@@ -111,9 +139,11 @@ class ReleaseTest(unittest.TestCase):
             os.environ['MODE'] = 'publish'
             with self.assertRaisesRegex(ValueError, 'blocked'):
                 gate.main()
-            responses['git/matching-refs/tags/v'] = []
+            responses['git/matching-refs/tags/v'] = [{'ref': 'refs/tags/v2026.12.22'}]
             gate.main()
             self.assertIn('Ready to publish', Path('summary').read_text())
+            self.assertIn('version=2026.12.22.2', Path('output').read_text().splitlines())
+            self.assertIn('app_version=2026.1222.2', Path('output').read_text().splitlines())
             responses['commits/main'] = {'sha': 'new'}
             with self.assertRaisesRegex(ValueError, 'Main has changed'):
                 gate.main()

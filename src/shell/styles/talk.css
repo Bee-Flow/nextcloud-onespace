@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* Talk */
-body.wp-modern[data-wp-app=spreed] {
-  --wp-hot:#5c4bc6;--wp-alt:color-mix(in srgb,var(--wp-ink) 49%,#886aff);--wp-light:color-mix(in srgb,#8a73ff 15%,var(--wp-paper));
-  --talk-shadow:0 2px 4px #28206505,0 7px 22px #32296d05
-}
 body.wp-modern #content-vue.app-talk .app-navigation {background:var(--wp-paper)}
-body.wp-modern .app-talk .navigation-top {border-bottom:1px solid var(--wp-line);background:var(--wp-shell-bg)}
+body.wp-modern .app-talk .navigation-top {border-bottom:1px solid var(--wp-line);background:var(--wp-paper)}
 body.wp-modern .app-talk .navigation-top .active {background:var(--wp-light);color:var(--wp-alt);font-weight:625}
 body.wp-modern .app-talk .list-item-content__name {font-weight:610}
 body.wp-modern .app-talk .list-item .list-item-content__subname {font-size:14px;color:var(--wp-dim)}
 body.wp-modern .app-talk .counter-bubble__counter {color:var(--wp-alt);font-weight:620;background:var(--wp-light)}
-body.wp-modern .app-talk .list-item--active {background:var(--wp-light)}
+body.wp-modern .app-talk .conversation--active .list-item__anchor {
+  background:var(--wp-light);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wp-alt) 24%,var(--wp-paper))
+}
+body.wp-modern .app-talk .conversation--active .list-item-content__name {color:var(--wp-alt);font-weight:650}
 body.wp-modern .app-talk .app-content:has(.talk-dashboard-wrapper){background:linear-gradient(155deg,var(--wp-light),var(--wp-shell-bg) 350px)}
 body.wp-modern .app-talk .talk-dashboard-wrapper {padding:12px 18px 34px;max-width:1070px;height:auto;gap:21px}
 body.wp-modern .app-talk .talk-dashboard__header {font-weight:650;color:var(--wp-ink);font-size:clamp(24px,2.4vw,32px);line-height:1.2;letter-spacing:-.035em;margin:28px 0 20px}
@@ -20,7 +19,7 @@ body.wp-modern .app-talk .talk-dashboard__actions .button-vue {min-height:42px}
 body.wp-modern .app-talk .talk-dashboard__actions .button-vue--secondary {color:var(--wp-ink);border-color:var(--wp-line)}
 body.wp-modern .app-talk .talk-dashboard__actions .button-vue--secondary .button-vue__icon {color:var(--wp-alt)}
 body.wp-modern .app-talk :is(.talk-dashboard__items,.talk-dashboard__chats){gap:17px}
-body.wp-modern .app-talk .dashboard-section {border:var(--wp-shadow-border);box-shadow:var(--talk-shadow);border-radius:15px;background:var(--wp-paper);color:var(--wp-ink)}
+body.wp-modern .app-talk .dashboard-section {border:var(--wp-shadow-border);box-shadow:var(--wp-card);border-radius:15px;background:var(--wp-paper);color:var(--wp-ink)}
 body.wp-modern .app-talk .dashboard-section--background::before {
   background-size:87px auto;background-repeat:no-repeat;background-position:27px 24px;filter:none;opacity:1
 }
@@ -28,28 +27,36 @@ body.wp-modern .app-talk .dashboard-section--background.dashboard-section--veile
 body.wp-modern .app-talk .talk-dashboard__unread-mentions .dashboard-section--background::before {background-image:url(../img/mentions.svg)}
 body.wp-modern .app-talk .talk-dashboard__upcoming-reminders .dashboard-section--background::before {background-image:url(../img/reminder.svg)}
 body.wp-modern .app-talk .event-section .dashboard-section--background::before {background-image:url(../img/meet.svg);background-size:min(40%,350px) auto;background-position:right 7% center}
-body.wp-modern .app-talk .event-section .dashboard-section {background:linear-gradient(107deg,var(--wp-paper) 26%,color-mix(in srgb,var(--wp-paper) 82%,#aea6ff))}
+body.wp-modern .app-talk .event-section .dashboard-section {background:linear-gradient(107deg,var(--wp-paper) 26%,var(--wp-glow))}
 body.wp-modern .app-talk .dashboard-section__title {font-size:21px;line-height:1.25;font-weight:640;letter-spacing:-.45px;color:var(--wp-ink)}
 body.wp-modern .app-talk .dashboard-section__subtitle {font-weight:580;font-size:16px}
 body.wp-modern .app-talk .dashboard-section__description {color:var(--wp-dim);line-height:1.45;font-size:15px}
 body.wp-modern .app-talk .event-section--empty .dashboard-section__content {padding:26px 28px;max-width:63%}
 body.wp-modern .app-talk .dashboard-section__action {display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding-top:16px}
 body.wp-modern .app-talk .dashboard-section__action .button-vue {background:var(--wp-hot);color:white;border-color:transparent}
-body.wp-modern .app-talk .dashboard-section__action .button-vue:hover {background:#4938b2}
+body.wp-modern .app-talk .dashboard-section__action .button-vue:hover {background:var(--color-primary-element-hover)}
 body.wp-modern .app-talk .talk-dashboard__chats .dashboard-section--background:not(.dashboard-section--list) .dashboard-section__content {padding:114px 26px 28px;justify-content:flex-start;max-width:none}
 body.wp-modern .app-talk .talk-dashboard__chats .dashboard-section :is(.dashboard-section__title,.dashboard-section__description) {max-width:none}
 body.wp-modern .app-talk .talk-dashboard__chats .dashboard-section {min-height:225px}
 body.wp-modern .app-talk .top-bar {background:var(--wp-paper);border-bottom:var(--wp-shadow-border);box-shadow:var(--wp-card)}
 body.wp-modern .app-talk .conversation-header .title {font-weight:650;letter-spacing:-.22px;font-size:17px;color:var(--wp-ink)}
 body.wp-modern .app-talk .conversation-header .description {color:var(--wp-dim)}
-body.wp-modern .app-talk .chatView {background:linear-gradient(180deg,var(--wp-shell-bg),color-mix(in srgb,var(--wp-paper) 96%,#7d78b0))}
+body.wp-modern .app-talk .chatView {background:var(--wp-native-canvas)}
 body.wp-modern .app-talk .chatView .messages-date .static-datetime {font-size:14px;color:var(--wp-dim);border-radius:20px;box-shadow:0 1px 3px #15365a09;background:var(--wp-paper);border:var(--wp-shadow-border);font-weight:515}
 body.wp-modern .app-talk .message-main__text {line-height:1.45}
+body.wp-modern .app-talk .messages__author {color:var(--wp-ink);font-weight:620}
+body.wp-modern .app-talk .message-main__info .date {color:var(--wp-dim);font-variant-numeric:tabular-nums}
+body.wp-modern .app-talk .message--sided.incoming > .message-body:has(.markdown-message):not(.system) {
+  background-color:var(--wp-paper)
+}
+body.wp-modern .app-talk .message--sided.outgoing > .message-body:has(.markdown-message):not(.system) {
+  background-color:var(--wp-light)
+}
 body.wp-modern .app-talk .message-body.system {color:var(--wp-dim)}
-body.wp-modern .app-talk .new-message-form__input {border:1px solid var(--wp-line);background:var(--wp-paper);border-radius:11px;box-shadow:0 2px 8px #152b5809;min-height:42px;align-items:center}
+body.wp-modern .app-talk .new-message-form__input {border:1px solid var(--wp-native-field-line);background:var(--wp-paper);border-radius:12px;box-shadow:var(--wp-card);min-height:42px;align-items:center}
 body.wp-modern .app-talk .new-message-form__input:focus-within {box-shadow:inset 0 -2px var(--wp-hot);border-color:var(--wp-hot)}
 body.wp-modern .app-talk .new-message-form .rich-contenteditable {font:440 16px/1.45 var(--wp-font)}
-body.wp-modern .app-talk .app-sidebar .content__header {background:linear-gradient(155deg,var(--wp-light),var(--wp-paper))}
+body.wp-modern .app-talk .app-sidebar .content__header {background:var(--wp-paper)}
 @media(max-width:1120px) {
   body.wp-modern .app-talk .event-section--empty .dashboard-section__content {max-width:68%;padding:20px 21px}
   body.wp-modern .app-talk .event-section .dashboard-section--background::before {background-size:33% auto;background-position:right 4% center}

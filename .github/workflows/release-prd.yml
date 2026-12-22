@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.verify.outputs.version }}
+      app_version: ${{ steps.verify.outputs.app_version }}
       artifact: ${{ steps.verify.outputs.artifact }}
       zip_hash: ${{ steps.verify.outputs.zip_hash }}
       checksum: ${{ steps.verify.outputs.checksum }}
@@ -64,6 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILD_ID: ${{ inputs.build_run_id }}
           VERSION: ${{ needs.verify.outputs.version }}
+          APP_VERSION: ${{ needs.verify.outputs.app_version }}
           ARTIFACT: ${{ needs.verify.outputs.artifact }}
           ZIP_HASH: ${{ needs.verify.outputs.zip_hash }}
           CHECKSUM: ${{ needs.verify.outputs.checksum }}
@@ -80,6 +82,7 @@ jobs:
           cat > notes.md <<NOTES
           [Download OneSpace]($base/releases/download/$tag/onespace.tar.gz) · [SHA-256]($base/releases/download/$tag/onespace.tar.gz.sha256) · [Installation and upgrades]($base/blob/$tag/docs/installation.md)
 
+          Nextcloud app version **$APP_VERSION** corresponds to GitHub release **$tag**.
           Use **onespace.tar.gz** under Assets. It contains compiled files and needs no source build.
           This reproducible archive has no embedded signature. See the installation guide for signed packages. Start with a test group on a supported Nextcloud version.
           Download both files, run \`sha256sum --check onespace.tar.gz.sha256\`, then follow the installation guide.

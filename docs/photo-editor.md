@@ -4,6 +4,8 @@
 
 Open **Photo editor** in OneSpace. Try the sample landscape, open a photo from Nextcloud Files or choose a file from your device. Editing and rendering happen in the browser. A local photo stays on your device until you save it to Nextcloud.
 
+With the OneSpace layout enabled in **Photos**, open a photo and select the **Edit** pencil. The editor opens the photo currently on screen, even after you browse to another image. Choose **Save a copy** to keep your original unchanged.
+
 ## Remove an object or fill a black rectangle
 
 1. Open **Retouch**. **Rectangle** and **Smart fill** are selected when you start.

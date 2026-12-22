@@ -2,6 +2,7 @@
 import { t } from '../shared/i18n.js'
 import { connectRecommendations } from './files-recommendations.js'
 import { calendarNavigation } from './calendar.js'
+import { connectPhotos } from './photos.js'
 import { panelEntry, requestDraft } from '../shared/workspace-panel.js'
 import { moduleId } from '../shared/initial-state.js'
 import { button, node, setupIcons } from './dom.js'
@@ -13,6 +14,7 @@ export function connectNative(state, embedded) {
   const { current, links } = state
   if (current === moduleId) return
   if (current === 'files') connectRecommendations()
+  if (current === 'photos' && state.enabled && links.files && local(links[moduleId])) connectPhotos()
   const send = (app, path = '', draft) => {
     window.dispatchEvent(new CustomEvent('wp:navigate', { detail: { app, path, draft }, cancelable: true }))
   }

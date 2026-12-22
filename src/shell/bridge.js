@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { local } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
+import { applyTheme, themeId } from '../shared/theme.js'
+import { t } from '../shared/i18n.js'
+import { node } from './dom.js'
 import { watchMail } from './mail.js'
 
 export function localView(view) {
@@ -45,6 +48,10 @@ export function connectEmbedded(state, panelId) {
     for (const name of ['keydown', 'pointerdown', 'wheel'])
       document.addEventListener(name, () => notify('activity'), { capture: true, passive: true })
   }
+  if (current === moduleId) {
+    window.addEventListener('wp:theme-preview', (e) => notify('previewTheme', e.detail))
+    window.addEventListener('wp:preference-failed', () => notify('preferenceFailed'))
+  }
   window.addEventListener('wp:preference-saved', (e) => notify('preference', e.detail))
   if (current === 'beeflow_mail') watchMail((app, count) => notify('mail', app, count))
   window.showOneSpaceView = localView
@@ -57,7 +64,36 @@ export function connectHost({ state, apps, views, navigation, panel, currentMail
   const { user, current, links } = state
   const { panes, isLive, stage, preload } = views
   const { go, openDocument } = navigation
-  const { id: panelId, invoke, preference } = panel
+  const { id: panelId, invoke } = panel
+  function userPane(frame) {
+    const doc = frame.contentDocument
+    const nav = doc?.defaultView?._nc_initial_state?.get('#initial-state-onespace-navigation')
+    return nav?.user === user && doc?.body?.classList.contains('wp-pane') ? doc : null
+  }
+  function isHome(frame) {
+    return (
+      frame?.parentNode === stage &&
+      panes.get(moduleId)?.frame === frame &&
+      userPane(frame)?.body.dataset.wpApp === moduleId
+    )
+  }
+  function preferenceFailed() {
+    document.getElementById('wp-preference-error')?.remove()
+    const notice = node('div', '', t('Weergave kon niet worden opgeslagen.'))
+    notice.id = 'wp-preference-error'
+    notice.setAttribute('role', 'alert')
+    document.body.append(notice)
+    setTimeout(() => notice.remove(), 6500)
+  }
+  function syncTheme(theme) {
+    if (theme === undefined) return
+    state.theme = themeId(theme)
+    applyTheme(document, state.theme)
+    for (const { frame } of panes.values()) {
+      const doc = userPane(frame)
+      if (doc) applyTheme(doc, state.theme)
+    }
+  }
   window.oneSpaceHost = {
     user,
     panelId,
@@ -79,8 +115,17 @@ export function connectHost({ state, apps, views, navigation, panel, currentMail
     search(frame) {
       if (isLive(frame)) document.querySelector('#header .unified-search-input__field')?.click()
     },
+    previewTheme(frame, theme) {
+      if (isLive(frame) && panes.get(moduleId)?.frame === frame) applyTheme(document, theme)
+    },
     preference(frame, value) {
-      if (isLive(frame)) preference(value)
+      if (isLive(frame)) panel.preference(value)
+      // Saving can finish after the user switches apps. Only the registered
+      // Home document can synchronize a saved palette while inactive.
+      if (isHome(frame)) syncTheme(value?.theme)
+    },
+    preferenceFailed(frame) {
+      if (isHome(frame)) preferenceFailed()
     },
     activity(frame) {
       if (isLive(frame)) preload.pause()
@@ -88,7 +133,11 @@ export function connectHost({ state, apps, views, navigation, panel, currentMail
     mounted(frame) {
       if (frame.parentNode !== stage) return
       const pane = panes.get(frame.dataset.wpPane)
-      if (pane?.frame === frame) pane.check?.()
+      if (pane?.frame === frame) {
+        const doc = userPane(frame)
+        if (doc) applyTheme(doc, state.theme)
+        pane.check?.()
+      }
     },
   }
   window.addEventListener('wp:navigate', (event) => {
@@ -96,7 +145,11 @@ export function connectHost({ state, apps, views, navigation, panel, currentMail
     event.preventDefault()
     go(event.detail)
   })
-  window.addEventListener('wp:preference-saved', (event) => preference(event.detail))
+  window.addEventListener('wp:preference-failed', preferenceFailed)
+  window.addEventListener('wp:preference-saved', (event) => {
+    panel.preference(event.detail)
+    syncTheme(event.detail?.theme)
+  })
   // Delegate explicit, trusted document actions from the start page.
   window.addEventListener('wp:file', (e) => {
     if (!session.allowShell || current !== moduleId || !local(e.detail?.url)) return
