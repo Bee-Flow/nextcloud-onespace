@@ -62,6 +62,17 @@ class AppStoreGate(unittest.TestCase):
             with self.assertRaises(ValueError):
                 store.release_tag('2.6.3', LATEST, wrong)
 
+    def test_calendar_tag_must_match_the_exact_app_version(self):
+        for version, tag in [('2026.1222.1', 'v2026.12.22'), ('2026.1222.2', 'v2026.12.22.2'),
+                             ('2027.105.1', 'v2027.01.05')]:
+            info = ET.fromstring(INFO.replace('2.6.3', version))
+            latest = dict(LATEST, tag_name=tag)
+            for value in (tag, tag[1:]):
+                self.assertEqual(store.release_tag(value, latest, info), tag)
+            for wrong in [tag + '.1', 'v' + version, 'v2026.12.22.3', 'v2027.1.5', 'v2.6.3']:
+                with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                    store.release_tag(wrong, dict(LATEST, tag_name=wrong), info)
+
     def test_existing_package_keeps_all_files_and_only_adds_the_manifest(self):
         package(self.signed, APP + [MANIFEST])
         store.check_package(self.base, self.signed, self.cert)

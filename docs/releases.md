@@ -4,9 +4,22 @@
 
 A PRD build creates a tested archive in GitHub Actions. **Release OneSpace PRD** publishes the tag and GitHub release. [Nextcloud App Store publication](#publish-from-github) is a separate manual action. None of these workflows deploys the app to a running Nextcloud instance.
 
+## Release numbers
+
+Use the planned release date in Amsterdam. The first GitHub release of a day uses `vYYYY.MM.DD`. For another release on that date, append `.2`, then `.3` and so on. Each existing tag reserves its number. Retrying a build before publication keeps the same number.
+
+The [Nextcloud App Store](https://nextcloudappstore.readthedocs.io/en/latest/developer.html) and npm require a three-part stable version. Use the year, the month multiplied by 100 plus the day, and the daily release number starting at 1. Omit leading zeroes in these three numbers. The release workflow derives the GitHub tag from this app version and checks it against existing releases.
+
+| Release | GitHub tag | Nextcloud and npm |
+| --- | --- | --- |
+| First on December 22 | `v2026.12.22` | `2026.1222.1` |
+| Second on December 22 | `v2026.12.22.2` | `2026.1222.2` |
+| First on December 23 | `v2026.12.23` | `2026.1223.1` |
+| First on January 5 | `v2027.01.05` | `2027.105.1` |
+
 ## Build and check
 
-1. Merge changes through a pull request. For a new release, use a higher `X.Y.Z` version in `onespace/appinfo/info.xml`, `package.json` and the lockfile. Run `npm run package` and commit the rebuilt app with the sources. Check the version and compatibility in the installation example.
+1. Set the same new app version in `onespace/appinfo/info.xml`, `package.json` and the lockfile. Update the GitHub tag and app version in the installation example. Run `npm run package` and commit the rebuilt app with the sources. Merge changes through a pull request.
 2. Run [Build OneSpace PRD](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/build-prd.yml) on **main**. Copy the build ID from its summary. The artifact includes `onespace.tar.gz`, its SHA-256 checksum and `release-candidate.json`. Use these files to test on an isolated instance.
 3. Run [Release OneSpace PRD](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/release-prd.yml) on **main** with that ID. Leave **check** selected for a read-only preview. Review the version, commit, checksum and publication status in the summary.
 
@@ -18,7 +31,7 @@ The verifier accepts only a successful manual PRD build of the current main comm
 
 | If the check reports | Next step |
 | --- | --- |
-| The version is already used or older | The build can be tested. For publication, prepare a higher version in a pull request. Existing tags are never replaced. |
+| The version is already used, older or skips a number | Use the next number for the latest date or start a new date at 1. Existing tags are never replaced. |
 | Main changed or the artifact expired | Build current main again and use the new ID. |
 | The archive or digest differs | Inspect the build and the committed app before creating another candidate. |
 | Publication or verification failed | Check the release and tag before retrying. If a release is visible, verify both assets against the build summary. For changed files, publish a corrected version with a new number. |
@@ -29,7 +42,7 @@ The [Nextcloud developer guide](https://nextcloudappstore.readthedocs.io/en/late
 
 ### Publish from GitHub
 
-1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub release version, for example `2.9.0`.
+1. Open [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml). Select **Run workflow**, choose **main** and enter the latest stable GitHub tag, for example `v2026.12.22` or `v2026.12.22.2`. The workflow verifies the matching app version before signing.
 2. Leave **check** selected for the first run. Review the summary. It checks the public download, committed app, Nextcloud certificate and presence of both secrets. It does not sign files, authenticate to the store or submit a release.
 3. Run the same workflow with **publish**. It repeats the checks, matches the signing key to the certificate and runs Nextcloud's signing and integrity commands offline. The signed package contains the same files plus `onespace/appinfo/signature.json`. GitHub receives `onespace-signed.tar.gz` and its SHA-256 checksum. The workflow verifies the public downloads before submitting the versioned URL and detached SHA-512 signature to the stable channel.
 

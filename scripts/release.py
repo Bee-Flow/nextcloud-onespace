@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Bind a OneSpace PRD archive to a specific successful main workflow attempt."""
+from datetime import date
 import hashlib
 import io
 import json
@@ -15,6 +16,7 @@ ARCHIVE = 'onespace.tar.gz'
 CHECKSUM = ARCHIVE + '.sha256'
 MANIFEST = 'release-candidate.json'
 VERSION = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
+CALENDAR_TAG = r'v([2-9][0-9]{3})\.([0-9]{2})\.([0-9]{2})(?:\.([1-9][0-9]*))?'
 
 
 def require(ok, message):
@@ -24,6 +26,30 @@ def require(ok, message):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def github_version(version):
+    """Map the stable Nextcloud version year.(month * 100 + day).N to YYYY.MM.DD[.N]."""
+    require(re.fullmatch(VERSION, version), 'Invalid app version.')
+    year, month_day, sequence = map(int, version.split('.'))
+    if year < 2000:  # Existing OneSpace releases use the same version on both platforms.
+        return version
+    require(year <= 9999, 'Use a four-digit year.')
+    require(sequence > 0, 'Daily releases start at 1.')
+    month, day = divmod(month_day, 100)
+    stamp = date(year, month, day).strftime('%Y.%m.%d')
+    return stamp if sequence == 1 else f'{stamp}.{sequence}'
+
+
+def tag_order(tag):
+    """Compare GitHub tags in the same numeric order as Nextcloud upgrades."""
+    calendar = re.fullmatch(CALENDAR_TAG, tag)
+    if calendar:
+        year, month, day, sequence = calendar.groups()
+        return int(year), int(month + day), int(sequence or 1)
+    if re.fullmatch('v' + VERSION, tag):
+        return tuple(map(int, tag[1:].split('.')))
+    return None
 
 
 def manifest(repo, sha, run_id, attempt):
@@ -37,7 +63,8 @@ def manifest(repo, sha, run_id, attempt):
             'Checksum or archive name does not match.')
     return {
         'repository': repo, 'sha': sha, 'run_id': run_id, 'attempt': attempt,
-        'version': version, 'sha256': checksum, 'size': len(archive),
+        'version': version, 'tag': 'v' + github_version(version),
+        'sha256': checksum, 'size': len(archive),
         'nextcloud': app.find('dependencies/nextcloud').attrib,
     }
 
@@ -74,10 +101,14 @@ def check_artifact(artifact, data, expected):
 
 
 def version_available(version, tags):
-    def parts(value):
-        return tuple(map(int, value.split('.')))
-    require(re.fullmatch(VERSION, version), 'Invalid release version.')
-    return all(parts(version) > parts(tag[1:]) for tag in tags if re.fullmatch('v' + VERSION, tag))
+    current = tag_order('v' + github_version(version))
+    latest = max((key for key in map(tag_order, tags) if key is not None), default=(-1, 0, 0))
+    if current <= latest:
+        return False
+    if current[0] < 2000:
+        return True
+    expected = latest[2] + 1 if current[:2] == latest[:2] else 1
+    return current[2] == expected
 
 
 def summary(text):
@@ -93,7 +124,8 @@ def main():
     if sys.argv[1:] == ['candidate']:
         info = manifest(repo, sha, int(env['GITHUB_RUN_ID']), int(env['GITHUB_RUN_ATTEMPT']))
         Path(MANIFEST).write_text(json.dumps(info, indent=2) + '\n')
-        summary(f"### OneSpace {info['version']} · build {info['run_id']}\n"
+        summary(f"### OneSpace {info['tag']} · build {info['run_id']}\n"
+                f"Nextcloud version `{info['version']}`\n\n"
                 f"Commit `{sha}` · SHA-256 `{info['sha256']}`\n\n"
                 f"Use **Release OneSpace PRD** with build ID **{info['run_id']}** to check or publish.")
         return
@@ -120,12 +152,15 @@ def main():
     version = info['version']
     tags = [ref['ref'].removeprefix('refs/tags/') for ref in api('git/matching-refs/tags/v')]
     available = version_available(version, tags)
-    result = 'Ready to publish.' if available else 'Publication blocked. Use a newer app version.'
-    summary(f"### OneSpace {version} · verified build {run_id}, attempt {attempt}\n"
+    result = ('Ready to publish.' if available else
+              'Publication blocked. Use a newer date starting at 1 or the next daily release number.')
+    summary(f"### OneSpace {info['tag']} · verified build {run_id}, attempt {attempt}\n"
+            f"Nextcloud version `{version}`\n\n"
             f"Commit `{sha}` · SHA-256 `{info['sha256']}`\n\n{result}")
     require(available or env['MODE'] == 'check', result)
     with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-        print(f"version={version}\nartifact={artifact['id']}\nzip_hash={digest(data)}", file=output)
+        print(f"version={info['tag'][1:]}\napp_version={version}", file=output)
+        print(f"artifact={artifact['id']}\nzip_hash={digest(data)}", file=output)
         print(f"checksum={info['sha256']}", file=output)
 
 
