@@ -21,6 +21,7 @@ cleanup() {
 trap cleanup EXIT
 box="$(docker run --detach --publish 127.0.0.1::80 \
     -v "$PWD/onespace:/var/www/html/custom_apps/onespace:ro" \
+    -v "$PWD/tests/planner-youtrack.php:/planner-youtrack.php:ro" \
     -e NEXTCLOUD_ADMIN_USER=planner-admin -e NEXTCLOUD_ADMIN_PASSWORD="$(openssl rand -hex 18)" \
     -e SQLITE_DATABASE=nc -e NEXTCLOUD_TRUSTED_DOMAINS="127.0.0.1 localhost" \
     nextcloud:35.0.3-apache)"
@@ -42,6 +43,7 @@ for user in jamie alice robin; do
     if [[ "$user" != "robin" ]]; then occ group:adduser workspace-test "$user"; fi
 done
 occ app:enable onespace --groups=workspace-test
+docker exec -u www-data "$box" php /planner-youtrack.php
 node tests/planner-api.mjs
 if docker exec "$box" grep -q '"app":"PHP".*/planner/' data/nextcloud.log; then
     echo 'PHP warning during the Planner test.' >&2

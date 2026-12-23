@@ -6,7 +6,7 @@ import { time } from '../../shared/dates.js'
 import Colors from '../components/ColorPicker.vue'
 import SelectMany from '../components/SelectMany.vue'
 
-defineProps({ edit: Boolean, blocked: Boolean, current: Object, parents: Array, links: Array, type: String })
+defineProps({ edit: Boolean, current: Object, parents: Array, links: Array, type: String, status: String })
 const emit = defineEmits(['open'])
 const p = usePlan()
 const priority = defineModel('priority', { type: String })
@@ -18,7 +18,7 @@ const depends = defineModel('depends', { type: Array })
 const color = defineModel('color', { type: String })
 </script>
 <template>
-  <aside class="pl-right">
+  <aside class="pl-right" tabindex="-1" data-section="properties" :aria-label="t('Eigenschappen')">
     <div class="pl-fields">
       <label
         >{{ t('Prioriteit')
@@ -86,7 +86,18 @@ const color = defineModel('color', { type: String })
       :items="links"
       :disabled="!edit"
     />
-    <div v-if="blocked" class="pl-warning"><TriangleAlert />{{ t('Een gekoppelde kaart staat nog open.') }}</div>
+    <div v-if="p.blocked({ depends, status })" class="pl-blockers">
+      <strong><TriangleAlert :size="15" /> {{ t('Wacht op') }}</strong>
+      <button
+        v-for="item in p.blockers({ depends })"
+        :key="item.id"
+        type="button"
+        class="pl-simple"
+        @click="emit('open', item.id)"
+      >
+        {{ p.key(item) }} · {{ item.title }}
+      </button>
+    </div>
     <div v-if="edit" class="pl-field">
       {{ t('Kaartkleur') }}<Colors data-pl-field="color" v-model="color" optional />
     </div>

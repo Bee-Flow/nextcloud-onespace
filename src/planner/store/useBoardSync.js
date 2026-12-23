@@ -157,7 +157,8 @@ export function useBoardSync({ props, state, dialogs, list, index, clear }) {
     if (board.value?.id !== from?.id) return
     // A standalone create/import form contains no data from the old board.
     // Losing that board must not discard an unrelated, in-progress draft.
-    if (from && error.status !== 401 && modals.value.length === 1 && ['new', 'import'].includes(current.value?.name)) {
+    const standalone = modals.value.length === 1 && ['new', 'import', 'youtrack'].includes(current.value?.name)
+    if (from && error.status !== 401 && standalone) {
       board.value = null
       directory.invalidate()
       void ensureBoards(true)

@@ -3,9 +3,9 @@ import { t, n } from '../../shared/i18n.js'
 import { TriangleAlert, ListChecks, MessageSquare, Paperclip, Network, ChevronRight } from '@lucide/vue'
 import { usePlan, doneChecks, isDone, fmtPoints } from '../model.js'
 import CardMenu from '../cards/CardMenu.vue'
-import Avatar from '../components/UserAvatar.vue'
+import Quick from './CardQuickField.vue'
 import Mark from '../components/CardMark.vue'
-import Deadline from '../components/CardDeadline.vue'
+import Pop from '../components/PlannerPopover.vue'
 const p = usePlan()
 
 defineProps({ card: Object })
@@ -27,11 +27,17 @@ const parent = (c) => p.cardById(c.parent)
     <span v-if="card.color" class="pl-strip" :style="{ background: card.color }"></span>
     <div class="pl-card-id">
       <Mark :type="card.type" /><span>{{ p.key(card) }}</span>
-      <span v-if="parent(card)" class="pl-parent" :title="parent(card).title"
-        ><ChevronRight :size="12" />{{ parent(card).title }}</span
+      <button
+        v-if="parent(card)"
+        type="button"
+        class="pl-simple pl-parent"
+        :title="parent(card).title"
+        @click="p.openCard(card.parent)"
       >
+        <ChevronRight :size="12" /><span class="pl-truncate">{{ parent(card).title }}</span>
+      </button>
       <span class="pl-flex"></span>
-      <Mark v-if="card.priority !== 'normal'" :priority="card.priority" />
+      <Quick field="priority" :card="card" compact />
       <CardMenu :card="card" />
     </div>
     <div class="pl-card-title">
@@ -48,7 +54,20 @@ const parent = (c) => p.cardById(c.parent)
       "
       class="pl-tags"
     >
-      <span v-if="p.blocked(card)" class="pl-chip pl-blocked"><TriangleAlert :size="13" />{{ t('Geblokkeerd') }}</span>
+      <Pop
+        v-if="p.blocked(card)"
+        class="pl-chip pl-blocked"
+        align="left"
+        :label="t('Geblokkeerd') + ' · ' + p.key(card)"
+      >
+        <template #trigger><TriangleAlert :size="13" />{{ t('Geblokkeerd') }}</template>
+        <div class="pl-pop-heading">
+          <strong>{{ t('Wacht op') }}</strong>
+        </div>
+        <button v-for="item in p.blockers(card)" :key="item.id" @click="p.openCard(item.id)">
+          <Mark :type="item.type" />{{ p.key(item) }} · {{ item.title }}
+        </button>
+      </Pop>
       <span v-for="l in p.labelList(card)" :key="l.id" class="pl-chip" :style="{ '--pl-color': l.color }">{{
         l.title
       }}</span>
@@ -86,7 +105,7 @@ const parent = (c) => p.cardById(c.parent)
       >
         <Mark :state="card.status" />
       </button>
-      <Deadline v-if="card.due" :card="card" />
+      <Quick field="due" :card="card" compact />
       <span class="pl-flex" />
       <span
         v-if="card.points != null"
@@ -94,12 +113,7 @@ const parent = (c) => p.cardById(c.parent)
         :title="n('{count} story point', '{count} story points', card.points)"
         >{{ fmtPoints(card.points) }}</span
       >
-      <span v-if="card.assignees.length" class="pl-overlap">
-        <Avatar v-for="person in card.assignees.slice(0, 2)" :key="person" :uid="person" />
-        <span v-if="card.assignees.length > 2" class="pl-face" :title="card.assignees.slice(2).map(p.nameOf).join(', ')"
-          >+{{ card.assignees.length - 2 }}</span
-        >
-      </span>
+      <Quick field="assignees" :card="card" compact />
     </div>
   </article>
 </template>

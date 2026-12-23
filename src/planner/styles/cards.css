@@ -70,3 +70,18 @@
 #wp-planner .pl-prose blockquote{border-inline-start:3px solid var(--wp-line);padding-inline-start:10px;color:var(--pl-meta)}
 #wp-planner .pl-prose a{color:var(--wp-accent);text-decoration:underline;line-height:inherit;font-weight:inherit}
 #wp-planner .pl-prose :is(td,th){border:1px solid var(--wp-line);padding:4px;white-space:normal;font:inherit}
+
+#wp-planner .pl-card-sections{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:5px 17px;border-bottom:1px solid var(--pl-stroke);background:var(--pl-canvas)}
+#wp-planner .pl-card-sections button{padding:6px 9px;font-size:14px;min-height:32px;color:var(--pl-text)}
+#wp-planner .pl-card-sections button:is(:hover,:focus-visible){background:var(--wp-select);color:var(--wp-accent)}
+#wp-planner .pl-card-sections button svg{width:15px;height:15px}
+#wp-planner .pl-card-editor [data-section]{scroll-margin-top:12px}
+#wp-planner .pl-card-editor :is(section,aside,h2)[data-section]:focus{outline:2px solid var(--wp-accent);outline-offset:4px;border-radius:4px}
+@container editor (max-width:620px){
+  #wp-planner .pl-card-sections{padding:4px 8px;justify-content:space-between;gap:0}
+  #wp-planner .pl-card-sections button{flex-direction:column;gap:3px;padding:4px;font-size:12px}
+}
+@container editor (max-width:390px){
+  #wp-planner .pl-card-sections{padding-inline:3px}
+  #wp-planner .pl-card-sections button{padding:4px 2px;font-size:11.5px}
+}

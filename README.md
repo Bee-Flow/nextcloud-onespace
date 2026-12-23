@@ -7,7 +7,7 @@
 
 See your next meeting alongside recent documents, turn a file or email into a task and plan a sprint in Nextcloud. Pin your favourite apps and switch between them without losing your place.
 
-**[English screenshot gallery](docs/screenshots.md)** · [Bee Flow in OneSpace](docs/bee-flow.md) · [Install or upgrade](docs/installation.md) · [Build and test](#build-and-test) · [Extensions](docs/extensions.md)
+**[English screenshot gallery](docs/screenshots.md)** · [Bee Flow in OneSpace](docs/bee-flow.md) · [Install or upgrade](docs/installation.md) · [Build and test](#build-and-test) · [Extensions](docs/extensions.md) · [Release guide](docs/releases.md)
 
 [![OneSpace Home showing a meeting in progress, tasks, slides and a forecast](docs/screenshots/my-day.png)](docs/screenshots/my-day.png)
 
@@ -48,6 +48,8 @@ Search for **OneSpace** in your Nextcloud **Apps** menu. For a manual installati
 OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office require their corresponding apps or services. The core works independently of any assistant. See [how optional panels work](docs/extensions.md).
 
 ## Build and test
+
+To try a build in your browser, follow the [local Docker guide](docs/local-testing.md). You can run a temporary Nextcloud alongside your existing installation.
 
 See the [source layout and development guide](docs/architecture.md) for module boundaries, generated assets and testing conventions.
 

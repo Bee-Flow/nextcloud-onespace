@@ -9,10 +9,12 @@ use OCA\OneSpace\AppInfo\Application;
 use OCA\OneSpace\Service\LanguageCatalog;
 use OCA\OneSpace\Service\Planner\PlannerError;
 use OCA\OneSpace\Service\Planner\Input;
+use OCA\OneSpace\Service\Planner\YouTrackImport;
 use OCA\OneSpace\Service\PlannerService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
@@ -24,6 +26,7 @@ final class PlannerController extends Controller {
 
     public function __construct(
         IRequest $request, private PlannerService $planner, private LanguageCatalog $catalog,
+        private YouTrackImport $youTrack,
     ) {
         parent::__construct(Application::ID, $request);
     }
@@ -75,6 +78,16 @@ final class PlannerController extends Controller {
         return $this->respond(fn () => $this->planner->create(
             $title, $color, $description, $template, $seed, $copyFrom, $withCards,
         ));
+    }
+
+    #[NoAdminRequired]
+    #[UserRateLimit(limit: 30, period: 60)]
+    #[FrontpageRoute(verb: 'POST', url: '/planner/import/youtrack/{operation}')]
+    public function youTrack(
+        string $operation, mixed $url = '', #[\SensitiveParameter] mixed $token = '',
+        mixed $boardId = '', mixed $sprintId = '',
+    ): Response {
+        return $this->respond(fn () => $this->youTrack->read($operation, $url, $token, $boardId, $sprintId));
     }
 
     #[NoAdminRequired]

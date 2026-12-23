@@ -96,7 +96,7 @@ function select(e) {
 }
 </script>
 <template>
-  <section class="pl-section">
+  <section class="pl-section" data-section="files" tabindex="-1">
     <div class="pl-line">
       <h3>
         <Paperclip />{{ t('Bijlagen') }} <span class="pl-count">{{ card.attachments.length }}</span>
@@ -130,7 +130,7 @@ function select(e) {
       <button v-if="!uploading" type="button" class="pl-link" @click="files = []">{{ t('Annuleren') }}</button>
     </div>
   </section>
-  <section class="pl-section">
+  <section class="pl-section" data-section="comments" tabindex="-1">
     <h3>
       <MessageSquare />{{ t('Reacties') }} <span class="pl-count">{{ card.comments.length }}</span>
     </h3>

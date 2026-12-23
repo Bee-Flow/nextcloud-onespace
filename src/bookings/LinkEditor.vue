@@ -25,8 +25,9 @@ const props = defineProps({
   duplicate: Object,
   calendars: { type: Array, required: true },
   active: Boolean,
+  newRequested: Boolean,
 })
-const emit = defineEmits(['cancel', 'saved'])
+const emit = defineEmits(['cancel', 'saved', 'start-new', 'resume'])
 const steps = [t('Afspraak'), t('Beschikbaarheid'), t('Agenda en delen')]
 const step = ref(0)
 const d = ref(props.source ? asDraft(props.source) : freshDraft(props.calendars))
@@ -53,12 +54,24 @@ watch(
     d.value.check = d.value.check.filter((v) => v !== target)
   },
 )
+// An explicit New link command may arrive while an existing link is
+// still open in this cached workspace. Never reuse that editor for creation.
 watch(
-  () => props.active,
-  (active) => {
-    if (!active) modal.value?.close()
+  () => [props.active, props.newRequested, saving.value],
+  ([active, requested, pending]) => {
+    if (!active || !requested) modal.value?.close()
+    else if (!pending) cancel()
   },
+  { flush: 'post' },
 )
+function resume() {
+  modal.value.close()
+  if (props.newRequested) emit('resume')
+}
+function discard() {
+  if (props.newRequested) emit('start-new')
+  else emit('cancel')
+}
 
 function jump(index) {
   if (saving.value) return
@@ -82,7 +95,7 @@ function warn(msg) {
 }
 function cancel() {
   if (saving.value) return
-  if (original === JSON.stringify(d.value)) emit('cancel')
+  if (original === JSON.stringify(d.value)) discard()
   else modal.value.showModal()
 }
 async function submit() {
@@ -318,12 +331,12 @@ async function submit() {
         <RuleSummary :draft="d" :calendars="calendars" editing />
       </aside>
     </div>
-    <dialog ref="modal" aria-labelledby="bk-discard-title">
-      <h2 id="bk-discard-title">{{ t('Wijzigingen weggooien?') }}</h2>
+    <dialog ref="modal" aria-labelledby="bk-discard-title" @cancel.prevent="resume">
+      <h2 id="bk-discard-title">{{ newRequested ? t('Nieuwe afspraaklink') : t('Wijzigingen weggooien?') }}</h2>
       <p>{{ t('Je wijzigingen zijn nog niet opgeslagen.') }}</p>
       <div class="bk-actions">
-        <button @click="modal.close()">{{ t('Verder bewerken') }}</button>
-        <button class="bk-delete" @click="emit('cancel')">{{ t('Weggooien') }}</button>
+        <button @click="resume">{{ t('Verder bewerken') }}</button>
+        <button class="bk-delete" @click="discard">{{ t('Weggooien') }}</button>
       </div>
     </dialog>
   </div>

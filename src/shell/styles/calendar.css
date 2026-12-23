@@ -24,6 +24,16 @@ body.wp-modern .wp-calendar-switch > .wp-action-bookings::before {
 body.wp-modern .wp-calendar-tools svg {width:20px;height:20px;flex-shrink:0}
 body.wp-modern .wp-calendar-tools button:focus-visible {outline:2px solid var(--wp-accent);outline-offset:-1px}
 body.wp-modern .wp-calendar-period {display:none}
+body.wp-modern .wp-calendar-create:not([hidden]) {
+  display:flex;flex-wrap:wrap;gap:4px;order:1;flex-basis:100%;justify-content:center;padding-block:4px
+}
+body.wp-modern .wp-calendar-create button {
+  flex:1 1 auto;min-height:36px;max-width:230px;padding:4px 8px;cursor:pointer;white-space:normal;
+  border:1px solid var(--wp-line);border-radius:7px;color:var(--wp-accent);background:var(--wp-paper);
+  font:570 15px/1.2 var(--wp-font)
+}
+body.wp-modern .wp-calendar-create button:hover,
+body.wp-modern .wp-calendar-switch button[aria-expanded=true] {background:var(--wp-hover)}
 
 /* Header, controls and saved calendars in the authenticated Calendar app. */
 body.wp-modern .app-calendar .app-navigation__content {background:var(--wp-paper)}

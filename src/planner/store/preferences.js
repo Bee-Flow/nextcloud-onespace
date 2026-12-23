@@ -12,7 +12,8 @@ export function setting(property, fallback) {
 export function remember(property, value) {
   try {
     localStorage.setItem(storageId + '.' + property, JSON.stringify(value))
+    return true
   } catch {
-    /* browseropslag niet beschikbaar */
+    return false
   }
 }

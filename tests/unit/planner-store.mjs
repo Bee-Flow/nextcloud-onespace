@@ -107,3 +107,26 @@ test('Live updates preserve a local draft and resolve conflicts per field', asyn
   assert.deepEqual(draft.conflicts.value, [])
   assert.deepEqual(draft.changes.value, { title: 'Local', checks: [{ text: 'First step', done: false }] })
 })
+
+test('Shortcut counts reflect the current search, board scope and mutually exclusive assignments', () => {
+  const { plan } = fixture([
+    card('Design', { assignees: ['owner'], due: '2026-03-20' }),
+    card('Design check', { due: '2026-03-21', backlog: true, depends: ['Design'] }),
+    card('Technical review', { due: '2026-03-23' }),
+    card('Design notes', { due: '2026-03-23', status: 'done', depends: ['Design'] }),
+  ])
+  plan.filters.query = 'design'
+  assert.equal(plan.countFor('status', 'blocked', false), 1)
+  assert.equal(plan.blocked(plan.cards[3]), false)
+  assert.deepEqual(plan.blockers(plan.cards[3]), [plan.cards[0]])
+  assert.equal(plan.countFor('due', 'late', true), 1)
+  assert.equal(plan.countFor('due', 'late', false), 2)
+  plan.filters.mine = true
+  assert.equal(plan.countFor('assignee', '-', false), 2)
+  assert.equal(plan.countFor('status', 'blocked', false), 0)
+  assert.equal(plan.filters.mine, true)
+  plan.filters.due = 'today'
+  assert.equal(plan.visible.length, 0)
+  assert.equal(plan.countFor('due', 'late', false), 1)
+  assert.deepEqual(plan.blockers(plan.cards[1]), [plan.cards[0]])
+})

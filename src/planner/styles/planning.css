@@ -70,3 +70,9 @@
 #wp-planner .pl-chart-grid .pl-weekend{background:var(--pl-canvas)}
 #wp-planner .pl-chart-grid .pl-today{background:var(--wp-select);box-shadow:inset 1px 0 var(--wp-accent)}
 #wp-planner .pl-time-bar{grid-row:1;align-self:center;justify-content:flex-start;min-height:26px;padding:3px 6px;border-radius:5px;margin:0 2px;background:color-mix(in srgb,var(--pl-color) 18%,var(--wp-paper));border-inline-start:3px solid var(--pl-color);color:color-mix(in srgb,var(--pl-color) 58%,var(--wp-ink));font-size:12px;font-weight:620}
+#wp-planner .pl-attention-row{padding:7px 4px;justify-content:flex-start;font-size:14.5px;gap:8px;text-align:left}
+#wp-planner .pl-attention-row .pl-truncate{flex:1}
+#wp-planner .pl-attention-row .pl-chip{max-width:45%;text-align:center;justify-content:center}
+#wp-planner .pl-attention>.pl-link{margin-top:auto;align-self:flex-start;text-align:left}
+#wp-planner .pl-attention>h3 svg{color:var(--wp-accent)}
+#wp-planner .pl-overview .pl-metric:is(:hover,:focus-visible) span{color:var(--wp-accent)}

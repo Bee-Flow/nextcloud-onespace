@@ -14,6 +14,7 @@ import {
   CircleCheckBig,
   Circle,
   Columns3,
+  TableProperties,
   ListChecks,
   Goal,
   ChartGantt,
@@ -43,6 +44,7 @@ export const states = {
 }
 export const views = {
   bord: { name: t('Bord'), icon: Columns3 },
+  lijst: { name: t('Lijst'), icon: TableProperties },
   backlog: { name: t('Backlog'), icon: ListChecks },
   sprints: { name: t('Sprints'), icon: Goal },
   tijdlijn: { name: t('Tijdlijn'), icon: ChartGantt },

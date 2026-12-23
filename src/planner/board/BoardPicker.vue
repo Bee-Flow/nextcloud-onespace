@@ -32,7 +32,7 @@ function choose(id, close) {
   close(true)
 }
 function openDialog(kind, close) {
-  close()
+  close(kind === 'youtrack')
   p.open(kind)
 }
 function chooseOnlyBoard(close) {
@@ -123,6 +123,9 @@ function selector() {
         <hr />
         <button type="button" @click="openDialog('new', close)"><Plus />{{ t('Bord maken') }}</button>
         <button type="button" @click="openDialog('import', close)"><FileDown />{{ t('Uit Deck importeren') }}</button>
+        <button type="button" @click="openDialog('youtrack', close)">
+          <FileDown />{{ t('Uit YouTrack importeren') }}
+        </button>
       </template>
     </Pop>
   </h1>

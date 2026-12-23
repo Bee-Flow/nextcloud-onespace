@@ -60,6 +60,7 @@ defineExpose({ el })
         <X />
       </button>
     </div>
+    <slot name="navigation" />
     <div class="pl-dialog-content"><slot /></div>
     <div v-if="p.error" role="alert" class="pl-alert">
       <CircleAlert />{{ p.error

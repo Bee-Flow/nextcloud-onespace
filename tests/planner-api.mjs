@@ -86,6 +86,13 @@ async function permissions() {
   const outside = await connect('robin')
   await outside('boards', undefined, [403, 404, 412])
   await owner('boards', undefined, [401, 403, 412], false, false)
+  const importPath = 'import/youtrack/boards'
+  const unsupported = { url: 'https://tracker.example.invalid', token: 'test-token' }
+  const rejected = await owner(importPath, unsupported, 400, true)
+  assert.match(rejected.headers.get('cache-control'), /no-store/)
+  assert.ok(!(await rejected.text()).includes(unsupported.token))
+  await owner(importPath, unsupported, [401, 403, 412], false, false)
+  await outside(importPath, unsupported, [403, 404, 412])
   console.log('✓ Group access and required Nextcloud request token')
   board = await make({ title, template: 'scrum' })
   assert.equal(board.version, 1)

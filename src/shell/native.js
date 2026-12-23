@@ -2,6 +2,7 @@
 import { t } from '../shared/i18n.js'
 import { connectRecommendations } from './files-recommendations.js'
 import { calendarNavigation } from './calendar.js'
+import { watchMessageFrames } from './mail-frame.js'
 import { connectPhotos } from './photos.js'
 import { panelEntry, requestDraft } from '../shared/workspace-panel.js'
 import { moduleId } from '../shared/initial-state.js'
@@ -13,6 +14,7 @@ import { local } from '../shared/workspace-url.js'
 export function connectNative(state, embedded) {
   const { current, links } = state
   if (current === moduleId) return
+  if (current === 'mail') watchMessageFrames()
   if (current === 'files') connectRecommendations()
   if (current === 'photos' && state.enabled && links.files && local(links[moduleId])) connectPhotos()
   const send = (app, path = '', draft) => {
@@ -50,7 +52,8 @@ export function connectNative(state, embedded) {
   const toolbars = {
     beeflow_mail: '.lees__kop,.zij,.zij__nieuw,.schil__weergave--agenda .hoofd',
     spreed: '.dashboard-section__action',
-    calendar: '.new-event-today-view-section,.calendar-wrapper,.fc-col-header-cell[data-date]',
+    calendar:
+      '.app-navigation-header,.datepicker-button-section,.new-event-today-view-section,button.new-event,.calendar-wrapper,.fc-col-header-cell[data-date]',
     beeflow_agenda: '.zij,.hoofd',
     mail: '#mail-thread-header,#mail-thread-header-fields',
   }
@@ -58,7 +61,8 @@ export function connectNative(state, embedded) {
   if (embedded && (current === 'files' || typeof relevant === 'string')) setupIcons()
   if (typeof relevant !== 'string') return
   function action(kind, label, detail, run) {
-    const el = button(null, kind, 'wp-native-action wp-action-' + kind, detail)
+    const el = button(null, kind === 'tasks' ? 'plus' : kind, 'wp-native-action wp-action-' + kind, detail)
+    if (kind === 'tasks') el.append(node('span', 'wp-task-short', t('Taak')))
     el.append(node('span', '', label))
     el.addEventListener('click', run)
     return el

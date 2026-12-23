@@ -55,3 +55,51 @@ test('Old task bookmarks open inside Planner without adding a Back step or repla
     assert.deepEqual(urls, [globalThis.location.origin + base + prefix + 'planner/tasks/nieuw'])
   }
 })
+
+test('Native Mail and Calendar switches and Back follow the current hash', (t) => {
+  const previous = { window: globalThis.window, document: globalThis.document, location: globalThis.location }
+  t.after(() => Object.assign(globalThis, previous))
+  globalThis.window = new EventTarget()
+  const dataset = {}
+  globalThis.document = { body: { dataset } }
+  const session = {}
+  const visits = []
+  const routes = open('beeflow_mail', '/nc/apps/mail/#/mail')
+  routes.start({
+    session,
+    go(view) {
+      visits.push(view.app)
+      session.entry = view
+      dataset.wpView = view.app
+    },
+  })
+  for (const [hash, name] of [
+    ['#/agenda/week/2026-12-23', 'hashchange'],
+    ['#onespace/planner', 'hashchange'],
+    ['#/agenda/week/2026-12-23', 'popstate'],
+    ['#/mail', 'popstate'],
+  ]) {
+    globalThis.location.hash = hash
+    globalThis.window.dispatchEvent(new Event(name))
+  }
+  assert.deepEqual(visits, ['mail', 'calendar', 'planner', 'calendar', 'mail'])
+})
+
+test('Calendar bookmarks use local calendar roots, validate dates and protect event editors', async () => {
+  const { calendarDestination, canLeaveCalendar } = await import('../../src/shell/calendar-route.js')
+  open('onespace', links.onespace)
+  const info = { key: 'calendar', href: '/nc/index.php/apps/calendar/' }
+  assert.equal(calendarDestination(info, 'dag/2026-03-29').pathname, info.href + 'timeGridDay/2026-03-29')
+  assert.equal(calendarDestination(info, 'week/2026-12-16').pathname, info.href + 'timeGridWeek/2026-12-16')
+  for (const bad of ['week/2026-02-29', 'week/2026-13-02', '../../files', 'dag/2026-02-01/edit', 'bookings/1']) {
+    assert.equal(calendarDestination(info, bad), undefined)
+  }
+  assert.equal(
+    calendarDestination({ ...info, href: 'https://other.invalid/apps/calendar/' }, 'dag/2026-03-29'),
+    undefined,
+  )
+  const doc = { location: { pathname: info.href + 'timeGridDay/2026-03-29' }, querySelector: () => null }
+  assert.equal(canLeaveCalendar(doc), true)
+  doc.location.pathname += '/edit/full/12/next'
+  assert.equal(canLeaveCalendar(doc), false)
+})

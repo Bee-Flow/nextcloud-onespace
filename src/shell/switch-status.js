@@ -42,6 +42,9 @@ export function createSwitchStatus({ views, rail, panel }) {
     invoke('resume')
   }
   function waiting(info) {
+    // A dated Calendar link can wait for both a preload and its destination.
+    // Keep a single timer and a single suspension for the entire switch.
+    if (document.body.dataset.wpOpening === info.id) return
     invoke('suspend', info.id)
     document.body.dataset.wpOpening = info.id
     opening = [...rail.querySelectorAll('a[data-app]')].find((item) => item.dataset.app === (info.parent || info.id))

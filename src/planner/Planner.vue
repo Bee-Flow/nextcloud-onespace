@@ -25,6 +25,7 @@ import {
   RefreshCw,
   LockKeyhole,
   ArrowRight,
+  ChevronDown,
 } from '@lucide/vue'
 import { createPlanner } from './store/create-planner.js'
 import { views, percent, isDone } from './model.js'
@@ -33,6 +34,7 @@ import Avatar from './components/UserAvatar.vue'
 import Pop from './components/PlannerPopover.vue'
 import Filters from './board/BoardFilters.vue'
 import Kanban from './board/KanbanBoard.vue'
+import BoardList from './planning/BoardList.vue'
 import Backlog from './planning/BoardBacklog.vue'
 import Sprints from './planning/SprintList.vue'
 import Timeline from './planning/BoardTimeline.vue'
@@ -42,6 +44,7 @@ import Settings from './board/BoardSettings.vue'
 import CardEditor from './cards/CardEditor.vue'
 import FormDialog from './board/FormDialog.vue'
 import DeckImport from './board/DeckImport.vue'
+import YouTrackImport from './board/YouTrackImport.vue'
 
 import BoardPicker from './board/BoardPicker.vue'
 
@@ -55,13 +58,26 @@ const area = ref(),
 const b = computed(() => p.board)
 const playable = computed(() => b.value?.poker && b.value.poker.status !== 'finished')
 const live = computed(() => p.activeSprint && p.filters.sprint === p.activeSprint.id)
-const tools = computed(() => ['bord', 'backlog', 'tijdlijn'].includes(p.view))
+const tools = computed(() => ['bord', 'lijst', 'backlog', 'tijdlijn'].includes(p.view))
 const sprintProgress = computed(() => {
   const cards = p.cards.filter((c) => c.sprint === p.activeSprint.id)
   const done = cards.filter(isDone).length
   return { percent: percent(done, cards.length), label: t('{done} van {total} klaar', { done, total: cards.length }) }
 })
-const tabs = { bord: Kanban, backlog: Backlog, sprints: Sprints, tijdlijn: Timeline, inzicht: Insights, poker: Poker }
+const tabs = {
+  bord: Kanban,
+  lijst: BoardList,
+  backlog: Backlog,
+  sprints: Sprints,
+  tijdlijn: Timeline,
+  inzicht: Insights,
+  poker: Poker,
+}
+const secondary = { tijdlijn: views.tijdlijn, inzicht: views.inzicht, poker: views.poker }
+function openSecondary(id, close) {
+  close(true)
+  p.go(id)
+}
 function toggleSprint() {
   const selected = live.value
   p.filters.sprint = selected ? '' : p.activeSprint.id
@@ -82,7 +98,7 @@ function keyboard(e) {
 }
 function tabKeys(e) {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-  const buttons = [...e.currentTarget.querySelectorAll('button')]
+  const buttons = [...e.currentTarget.querySelectorAll(':scope > button')].filter((el) => el.offsetWidth)
   const index = buttons.indexOf(e.target)
   if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
   e.preventDefault()
@@ -93,7 +109,8 @@ function tabKeys(e) {
 }
 watch([() => p.view, () => b.value?.id], async () => {
   await nextTick()
-  const tab = area.value?.querySelector('.pl-tabs [aria-current]')
+  if (!area.value) return
+  const tab = [...area.value.querySelectorAll('.pl-tabs > [aria-current]')].find((el) => el.offsetWidth)
   if (tab) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 })
 onMounted(() => document.addEventListener('keydown', keyboard))
@@ -190,13 +207,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', keyboard))
             v-for="(item, id) in views"
             :key="id"
             type="button"
+            :class="{ 'pl-secondary-tab': secondary[id] }"
             :aria-current="p.view === id ? 'page' : undefined"
             :aria-label="id === 'poker' ? item.name : undefined"
             :aria-description="id === 'poker' && playable ? t('Actieve ronde') : undefined"
             @click="p.go(id)"
           >
-            <component :is="item.icon" /><span :class="{ 'pl-full-name': id === 'poker' }">{{ item.name }}</span>
-            <span v-if="id === 'poker'" class="pl-short-name" aria-hidden="true">{{ t('Poker') }}</span>
+            <component :is="item.icon" /><span>{{ item.name }}</span>
             <span
               v-if="id === 'poker' && playable"
               class="pl-live"
@@ -205,8 +222,35 @@ onBeforeUnmount(() => document.removeEventListener('keydown', keyboard))
               :title="t('Actieve stemronde')"
             ></span>
           </button>
+          <Pop
+            class="pl-more-views"
+            :label="secondary[p.view] ? secondary[p.view].name + ' · ' + t('Meer weergaven') : t('Meer weergaven')"
+            :aria-current="secondary[p.view] ? 'page' : undefined"
+          >
+            <template #trigger>
+              <span class="pl-truncate">{{ secondary[p.view]?.name || t('Meer') }}</span><ChevronDown />
+            </template>
+            <template #default="{ close }">
+              <button
+                type="button"
+                v-for="(item, id) in secondary"
+                :key="id"
+                :aria-current="p.view === id ? 'page' : undefined"
+                @click="openSecondary(id, close)"
+              >
+                <component :is="item.icon" />{{ item.name }}
+                <span
+                  v-if="id === 'poker' && playable"
+                  class="pl-live"
+                  role="img"
+                  :aria-label="t('Actieve ronde')"
+                ></span>
+                <Check v-if="p.view === id" class="pl-end" />
+              </button>
+            </template>
+          </Pop>
         </nav>
-        <Filters v-if="tools" ref="filterBar" />
+        <Filters v-if="tools" :key="b.id" ref="filterBar" />
       </div>
     </header>
     <div v-if="p.error && !p.current" class="pl-alert" role="alert">
@@ -275,6 +319,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', keyboard))
       <CardEditor v-if="modal.name === 'card' && b" :params="modal.params" />
       <Settings v-else-if="modal.name === 'settings' && b" :params="modal.params" />
       <DeckImport v-else-if="modal.name === 'import'" />
+      <YouTrackImport v-else-if="modal.name === 'youtrack'" />
       <FormDialog v-else :name="modal.name" :params="modal.params" />
     </template>
   </main>

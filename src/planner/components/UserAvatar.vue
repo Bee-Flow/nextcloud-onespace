@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { avatarColor, letter, usePlan } from '../model.js'
-const props = defineProps({ uid: String, name: String })
+const props = defineProps({ uid: String, name: String, decorative: Boolean })
 const p = usePlan()
 const name = computed(() => props.name || p.nameOf(props.uid))
 </script>
@@ -10,8 +10,10 @@ const name = computed(() => props.name || p.nameOf(props.uid))
     class="pl-face"
     :style="{ '--pl-color': avatarColor(uid || name) }"
     :title="name"
-    role="img"
-    :aria-label="name"
-    >{{ letter(name) }}</span
+    :role="decorative ? undefined : 'img'"
+    :aria-label="decorative ? undefined : name"
+    :aria-hidden="decorative || undefined"
+    :data-initials="decorative ? letter(name) : undefined"
+    >{{ decorative ? '' : letter(name) }}</span
   >
 </template>

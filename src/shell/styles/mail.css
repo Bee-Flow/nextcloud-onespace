@@ -1,7 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* Nextcloud Mail */
-.wp-modern[data-wp-app=mail] #mail-thread-header {gap:8px;padding-inline-end:12px;box-sizing:border-box}
+.wp-modern .wp-action-tasks .wp-task-short {display:none}
+.wp-modern :is(#content,#content-vue) button.wp-action-tasks svg {color:var(--wp-accent)}
+@media(max-width:1120px) {
+  .wp-modern :is(#content,#content-vue) button.wp-action-tasks {gap:3px;padding-inline:7px;min-height:36px}
+  .wp-modern button.wp-action-tasks .wp-task-short {display:inline}
+  .wp-modern button.wp-action-tasks span:not(.wp-task-short) {display:none}
+}
+.wp-modern[data-wp-app=mail] #mail-thread-header {gap:8px;padding-inline-end:12px;box-sizing:border-box!important}
 .wp-modern[data-wp-app=mail] #mail-thread-header-fields {flex:1;min-width:0}
 .wp-modern[data-wp-app=mail] #mail-thread-header-fields h2 {font-size:21px;font-weight:640;letter-spacing:-.3px;overflow-wrap:anywhere}
 .wp-modern[data-wp-app=mail] #mail-message .envelope--expanded {border:var(--wp-shadow-border);border-radius:11px;box-shadow:var(--wp-card)}
@@ -9,8 +16,6 @@
 .wp-modern[data-wp-app=mail] .list__wrapper .list-item {border-radius:8px}
 .wp-modern[data-wp-app=mail] .list__wrapper .envelope__preview-text {font-weight:425}
 @media(max-width:1120px) {
-  .wp-modern[data-wp-app=mail] #mail-thread-header .wp-action-tasks {padding:0 6px}
-  .wp-modern[data-wp-app=mail] #mail-thread-header .wp-action-tasks span {display:none}
   .wp-modern[data-wp-app=mail] #mail-thread-header-fields h2 {font-size:18px}
 }
 
@@ -85,10 +90,6 @@ body.wp-modern #beeflow-mail :is(.mp,.schil,.hoofd,.zij,.lint,.rij,.maprij,.lijs
   .wp-modern #beeflow-mail .lees__snel .mp-knop:not(:first-child) {background:var(--wp-paper)}
   .wp-modern #beeflow-mail .lees__snel .mp-knop:hover {background:var(--wp-hover)}
   .wp-modern #beeflow-mail .raster .afspraak__titel {font-size:13px}
-}
-@media(max-width:1100px) {
-  .wp-modern #beeflow-mail .lees__kop .wp-action-tasks span {display:none}
-  .wp-modern #beeflow-mail .lees__kop .wp-action-tasks {padding:0 5px}
 }
 @media(max-width:600px) {
   .wp-modern #beeflow-mail .mp-kop__naam {font-size:17px}

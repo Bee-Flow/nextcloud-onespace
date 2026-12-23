@@ -2,6 +2,8 @@
 
 # Installing OneSpace on Nextcloud 35
 
+For a local trial, [start a temporary Nextcloud with Docker or check an existing local installation](local-testing.md).
+
 When OneSpace is available in your server's **Apps** menu, install it there. Nextcloud verifies the downloaded archive against its App Store signature. The technical app ID and the directory inside your Nextcloud apps path are both `onespace`.
 
 For manual installation, [download the prebuilt app and its matching checksum](https://github.com/Bee-Flow/nextcloud-onespace/releases/latest). No source build is needed. The reproducible `onespace.tar.gz` build has no embedded signature. When a release also includes `onespace-signed.tar.gz`, it adds a file integrity manifest to the same app. Substitute that filename throughout the commands below and run `php occ integrity:check-app onespace` after installation. Use a test instance first.
@@ -14,7 +16,7 @@ For manual installation, [download the prebuilt app and its matching checksum](h
 
 ## Fresh installation
 
-Choose an existing Nextcloud group for the first users. The example uses `pilot`, a Nextcloud root at `/var/www/nextcloud` and the web user `www-data`. Adjust these values to match your installation. Run the commands from an empty directory outside the web root. The example pins a tested release so both downloads refer to the same version. GitHub release `v2026.12.22` appears as version `2026.1222.1` in Nextcloud. For a local test build, put its archive and matching checksum in that directory and skip the two download commands.
+Choose an existing Nextcloud group for the first users. The example uses `pilot`, a Nextcloud root at `/var/www/nextcloud` and the web user `www-data`. Adjust these values to match your installation. Run the commands from an empty directory outside the web root. The example pins a tested release so both downloads refer to the same version. GitHub release `v2026.12.23` appears as version `2026.1223.1` in Nextcloud. For a local test build, put its archive and matching checksum in that directory and skip the two download commands.
 
 ```sh
 set -eu
@@ -25,7 +27,7 @@ sudo -u www-data php "$nc/occ" group:info "$group"
 test -d "$nc/custom_apps"
 test ! -e "$nc/custom_apps/onespace"
 test ! -L "$nc/custom_apps/onespace"
-release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2026.12.22
+release=https://github.com/Bee-Flow/nextcloud-onespace/releases/download/v2026.12.23
 curl -fSLO "$release/onespace.tar.gz"
 curl -fSLO "$release/onespace.tar.gz.sha256"
 sha256sum --check onespace.tar.gz.sha256

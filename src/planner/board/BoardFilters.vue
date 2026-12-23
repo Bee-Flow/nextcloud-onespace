@@ -1,8 +1,21 @@
 <script setup>
 import { t, n, language } from '../../shared/i18n.js'
 import { computed, ref, nextTick } from 'vue'
-import { ArrowDownUp, Check, ListFilter, RotateCcw, Search, X, UserRound, ArrowRight } from '@lucide/vue'
+import {
+  ArrowDownUp,
+  Check,
+  ListFilter,
+  RotateCcw,
+  Search,
+  X,
+  UserRound,
+  ArrowRight,
+  CalendarClock,
+  TriangleAlert,
+  UserRoundMinus,
+} from '@lucide/vue'
 import { usePlan, types, priorities, states } from '../model.js'
+import SavedFilters from './SavedFilters.vue'
 import Pop from '../components/PlannerPopover.vue'
 const p = usePlan(),
   f = p.filters
@@ -55,6 +68,21 @@ const fields = computed(() => [
   },
   { key: 'parent', label: t('Epic'), empty: t('Alle epics'), items: p.cards.filter((c) => c.type === 'epic') },
 ])
+const shortcuts = computed(() =>
+  [
+    { key: 'due', value: 'late', label: t('Te laat'), icon: CalendarClock },
+    { key: 'status', value: 'blocked', label: t('Geblokkeerd'), icon: TriangleAlert },
+    { key: 'assignee', value: '-', label: t('Niet toegewezen'), icon: UserRoundMinus },
+  ].map((item) => ({ ...item, count: p.countFor(item.key, item.value, p.view === 'bord') })),
+)
+function toggle(item) {
+  if (item.key === 'assignee') f.mine = false
+  f[item.key] = f[item.key] === item.value ? '' : item.value
+}
+function mine() {
+  f.mine = !f.mine
+  if (f.mine && f.assignee === '-') f.assignee = ''
+}
 const active = computed(() =>
   fields.value
     .filter((field) => f[field.key])
@@ -110,10 +138,25 @@ function clearSearch() {
       :aria-label="t('Van mij · Aan mij toegewezen')"
       :title="t('Aan mij toegewezen')"
       :aria-pressed="f.mine"
-      @click="f.mine = !f.mine"
+      @click="mine"
     >
       <UserRound /><span>{{ t('Van mij') }}</span>
     </button>
+    <button
+      v-for="item in shortcuts"
+      :key="item.key"
+      type="button"
+      class="pl-tool-button pl-preset"
+      :data-preset="item.key"
+      :aria-pressed="f[item.key] === item.value"
+      :title="p.view === 'tijdlijn' ? item.label + ' · ' + t('Alle datums') : item.label"
+      @click="toggle(item)"
+    >
+      <component :is="item.icon" /><span>{{ item.label }}</span
+      ><em>{{ item.count }}</em>
+    </button>
+    <span class="pl-flex" />
+    <SavedFilters :fields="fields" :sorts="sorts" />
     <Pop
       stay
       wide
@@ -124,18 +167,30 @@ function clearSearch() {
     >
       <template #trigger
         ><ListFilter /><span>{{ t('Filters') }}</span
-        ><em v-if="number">{{ number }}</em></template
-      >
+        ><em v-if="number" aria-hidden="true" :data-count="number"
+      /></template>
       <template #default="{ close }">
         <div class="pl-pop-heading">
           <strong>{{ t('Filters') }}</strong><button class="pl-icon" :title="t('Sluiten')" @click="close(true)">
             <X />
           </button>
         </div>
+        <div class="pl-narrow-presets">
+          <button
+            v-for="item in shortcuts"
+            :key="item.key"
+            type="button"
+            class="pl-tool-button"
+            :aria-pressed="f[item.key] === item.value"
+            @click="toggle(item)"
+          >
+            <component :is="item.icon" />{{ item.label }}<em>{{ item.count }}</em>
+          </button>
+        </div>
         <div class="pl-fields">
           <label v-for="field in fields" :key="field.key"
             >{{ field.label }}
-            <select v-model="f[field.key]">
+            <select v-model="f[field.key]" @change="field.key === 'assignee' && f.assignee === '-' && (f.mine = false)">
               <option value="">{{ field.empty }}</option>
               <option v-for="item in field.items" :key="item.id" :value="item.id">{{ item.title }}</option>
             </select>
@@ -154,7 +209,9 @@ function clearSearch() {
       class="pl-tool-button"
       :class="{ 'pl-selected': !!f.sort }"
     >
-      <template #trigger><ArrowDownUp /></template>
+      <template #trigger
+        ><ArrowDownUp /><span>{{ t('Sorteren') }}</span></template
+      >
       <div class="pl-pop-heading">
         <strong>{{ t('Sorteren op') }}</strong>
       </div>
@@ -165,7 +222,13 @@ function clearSearch() {
   </div>
   <div v-if="filtered || sorted" class="pl-filter-info">
     <div class="pl-filter-results">
-      <span role="status">{{ n('{count} kaart zichtbaar', '{count} kaarten zichtbaar', results) }}</span>
+      <template v-if="p.view === 'tijdlijn'">
+        <span role="status">{{ t('Alle datums') }} · {{ n('{count} kaart', '{count} kaarten', results) }}</span>
+        <button v-if="results" type="button" class="pl-link" @click="p.go('lijst')">
+          {{ t('Lijst') }}<ArrowRight />
+        </button>
+      </template>
+      <span v-else role="status">{{ n('{count} kaart zichtbaar', '{count} kaarten zichtbaar', results) }}</span>
       <button v-if="backlog && filtered" type="button" class="pl-link" @click="p.go('backlog')">
         {{ t('{count} in de backlog', { count: backlog }) }}<ArrowRight />
       </button>

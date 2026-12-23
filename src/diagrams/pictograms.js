@@ -203,6 +203,13 @@ const office = [
   icon('message', t('Bericht'), pink, 'M3 4h18v13H10l-5 4v-4H3ZM7 9h10m-10 4h6', 'comment chat feedback'),
   icon('email', t('E-mail'), blue, 'M3 5h18v14H3ZM3 6l9 7 9-7', 'email notification message smtp'),
   icon('calendar', t('Agenda'), orange, 'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M8 14h1m5 0h1m-7 3h1', 'calendar schedule'),
+  icon(
+    'kanban',
+    t('Kanbanbord'),
+    blue,
+    'M2 4h20v16H2ZM9 4v16M15 4v16M5 8h1m6 0h.1m6 0h1M5 12h1m12 0h1M5 16h1',
+    'planner board cards tasks workflow',
+  ),
   icon('payment', t('Betaling'), teal, 'M2 5h20v14H2ZM2 10h20M6 15h3', 'credit card finance payment'),
   icon(
     'order',
