@@ -86,7 +86,7 @@ export async function visioBlob(pages) {
   const icons = new Map()
   for (const page of pages) {
     for (const item of page.shapes) {
-      if (!item.icon) continue
+      if (!glyphs.has(item.icon)) continue
       const key = mediaKey(item)
       if (icons.has(key)) continue
       const svg = new Blob([glyphSvg(item.icon, item.type !== 'system', 144)], { type: 'image/svg+xml' })

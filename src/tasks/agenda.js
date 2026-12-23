@@ -18,26 +18,41 @@ export function calendarDay(date, zone = 'local') {
   }
 }
 
-function timestamp(time, prop, zone) {
+function eventTime(time, prop, zone) {
   const preferred = time.isDate ? zone : prop?.getFirstParameter('tzid') || time.zone?.tzid
   const value = DateTime.fromISO(time.toString(), { zone: !preferred || preferred === 'floating' ? zone : preferred })
   if (!value.isValid) throw new RangeError('Invalid event date')
-  return value.toMillis()
+  return value
 }
 
 function instance(component, range) {
   const event = new ICAL.Event(component)
   if (event.isRecurring()) throw new Error('Unexpanded event')
-  const start = timestamp(event.startDate, component.getFirstProperty('dtstart'), range.zone)
-  const end = timestamp(
-    event.endDate,
-    component.getFirstProperty('dtend') || component.getFirstProperty('dtstart'),
-    range.zone,
-  )
-  if (end < start) throw new RangeError('Invalid event duration')
+  const startProp = component.getFirstProperty('dtstart')
+  const initial = eventTime(event.startDate, startProp, range.zone)
+  const start = initial.toMillis()
+  const duration = component.getFirstPropertyValue('duration')
+  const endProp = component.getFirstProperty('dtend')
+  if (duration && (endProp || duration.isNegative)) throw new RangeError('Invalid event duration')
+  // Calendar days follow local time, but hours and minutes are elapsed time
+  // even when a daylight saving transition falls inside the appointment.
+  const end = duration
+    ? initial
+        .plus({
+          weeks: duration.weeks,
+          days: duration.days,
+          hours: duration.hours,
+          minutes: duration.minutes,
+          seconds: duration.seconds,
+        })
+        .toMillis()
+    : eventTime(event.endDate, endProp || startProp, range.zone).toMillis()
+  if (!Number.isFinite(end) || end < start) throw new RangeError('Invalid event duration')
   if (start >= range.until || (start < range.from && end <= range.from)) return
   const original = component.getFirstProperty('recurrence-id')
-  const occurrence = original ? Math.floor(timestamp(original.getFirstValue(), original, range.zone) / 1000) : 'next'
+  const occurrence = original
+    ? Math.floor(eventTime(original.getFirstValue(), original, range.zone).toMillis() / 1000)
+    : 'next'
   return {
     start,
     end,

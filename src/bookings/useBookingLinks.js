@@ -129,7 +129,7 @@ export function useBookingLinks(props) {
   function edit(kind) {
     toast.value = ''
     mode.value = kind
-    if (kind === 'new') navigate('bookings', 'nieuw')
+    if (kind === 'new' && props.path !== 'nieuw') navigate('bookings', 'nieuw')
     goTop()
   }
   function cancel() {
@@ -142,8 +142,9 @@ export function useBookingLinks(props) {
     if (idx >= 0) list.value.splice(idx, 1, config)
     else list.value.push(config)
     filter.value = ''
-    mode.value = ''
-    select(config, true)
+    const startNew = props.active && props.path === 'nieuw' && mode.value !== 'new' && canCreate.value
+    mode.value = startNew ? 'new' : ''
+    if (!startNew) select(config, true)
     goTop()
     message(
       idx >= 0

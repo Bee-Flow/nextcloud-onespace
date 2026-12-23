@@ -6,6 +6,7 @@ import { taskDraft } from '../shared/task-draft.js'
 import { local } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
 import { hasEditor } from './panes.js'
+import { calendarDestination, canLeaveCalendar } from './calendar-route.js'
 import { usePreparedViewer } from './prepared-viewer.js'
 
 export function createNavigation({ state, apps, session, views, panel, status, routes, mark }) {
@@ -101,11 +102,17 @@ export function createNavigation({ state, apps, session, views, panel, status, r
       return
     }
     if (directPanel && view.app === panelId) view.original = true
+    const dateUrl = calendarDestination(info, view.path)
+    if (dateUrl && topKey === 'calendar' && location.pathname !== dateUrl.pathname) {
+      if (canLeaveCalendar(document)) location.assign(dateUrl.href)
+      else blocked({ ...info, href: dateUrl.href })
+      return
+    }
     if (revealCurrent(view, info)) return record()
-    return openPane({ run, view, info, record })
+    return openPane({ run, view, info: dateUrl ? { ...info, href: dateUrl.href } : info, dateUrl, record })
   }
 
-  async function openPane({ run, view, info, record }) {
+  async function openPane({ run, view, info, dateUrl, record }) {
     if (info.external) {
       window.open(info.href, '_blank', 'noopener')
       return
@@ -124,7 +131,18 @@ export function createNavigation({ state, apps, session, views, panel, status, r
       pane.frame.dataset.requested = 'true'
       if (!pane.mounted) await pane.ready
       if (run !== status.token) return
-      if (!pane.frame.contentDocument?.body?.classList.contains('wp-pane')) throw new Error(t('Andere weergave'))
+      const doc = pane.frame.contentDocument
+      if (!doc?.body?.classList.contains('wp-pane')) throw new Error(t('Andere weergave'))
+      if (dateUrl && doc.location.pathname !== dateUrl.pathname) {
+        // Explicit dated bookmarks may reuse a preloaded calendar. A regular
+        // rail click resumes it untouched, including any open event editor.
+        if (!canLeaveCalendar(doc)) return blocked(info)
+        waiting(info)
+        pane.frame.contentWindow.location.replace(dateUrl.href)
+        pane.waitForApp(doc)
+        await pane.ready
+        if (run !== status.token) return
+      }
       reveal(view, info, pane)
       record()
       // Files can finish selecting the row after the editor has taken focus

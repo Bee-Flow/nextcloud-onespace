@@ -17,6 +17,7 @@ export function createPlanner(props) {
     active: computed(() => props.active),
     board: shallowRef(null),
     view: ref('bord'),
+    deadlineList: ref(false),
     today: ref(dateISO()),
     busy: ref(false),
     dragging: ref(false),

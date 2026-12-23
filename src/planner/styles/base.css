@@ -109,3 +109,5 @@
 #wp-planner .pl-drag{opacity:1!important;box-shadow:var(--pl-popup-shadow)!important}
 #wp-planner .pl-meter{height:6px;border-radius:4px;overflow:hidden;background:var(--wp-hover)}
 #wp-planner .pl-meter>span{display:block;height:100%;border-radius:inherit;background:var(--wp-accent)}
+
+#wp-planner .pl-face[data-initials]::after{content:attr(data-initials)}

@@ -16,6 +16,9 @@ const inside = (...args) =>
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const api = '/apps/onespace/extensions'
 const provider = api + '/onespace_beeflow'
+const addressApi = '/apps/onespace/planner/youtrack/addresses'
+const checkAddress = '/apps/onespace/planner/youtrack/check-address'
+const tracker = 'https://tracker.example.invalid/youtrack'
 const token = (html) => html.match(/data-requesttoken="([^"]+)"/)?.[1]
 async function login(user) {
   const page = await browser.newPage({ baseURL: origin, viewport: { width: 1270, height: 900 } })
@@ -59,10 +62,15 @@ try {
     [api + '/groups', 'GET'],
     [provider + '/check', 'POST'],
     [provider + '/change', 'POST'],
+    [addressApi, 'GET'],
+    [addressApi, 'POST'],
   ]) {
     const response = await member.client.fetch(url, { headers: member.headers, method, maxRedirects: 0 })
     assert.ok([401, 403, 404, 412].includes(response.status()), 'Non-admin access ' + response.status())
   }
+  const memberCheck = await member.client.post(checkAddress, { headers: member.headers, data: { url: tracker } })
+  assert.equal(memberCheck.status(), 200)
+  assert.deepEqual(await memberCheck.json(), { url: tracker, approved: false, settingsUrl: null })
   await member.page.close()
   assert.ok(
     !(await client.post(provider + '/check', { headers: { accept: 'application/json' } })).ok(),
@@ -70,6 +78,54 @@ try {
   )
   await page.goto('/settings/admin/onespace')
   await button('Install').waitFor()
+  const addressHeaders = {
+    ...headers,
+    Authorization: 'Basic ' + Buffer.from('test-admin:' + password).toString('base64'),
+  }
+  const adminCheck = await client.post(checkAddress, { headers, data: { url: tracker } })
+  assert.equal(adminCheck.status(), 200)
+  const { approved, settingsUrl } = await adminCheck.json()
+  assert.equal(approved, false)
+  assert.match(settingsUrl, /\/settings\/admin\/onespace#onespace-youtrack-addresses$/)
+  assert.ok(!(await client.post(addressApi, { headers, data: { url: tracker, allow: true } })).ok())
+  assert.ok(
+    !(
+      await client.post(addressApi, {
+        headers: { accept: 'application/json', Authorization: addressHeaders.Authorization },
+        data: { url: tracker, allow: true },
+      })
+    ).ok(),
+  )
+  assert.deepEqual(await (await client.get(addressApi, { headers })).json(), { addresses: [] })
+
+  await page.goto('/apps/onespace/#/planner')
+  const planner = page.locator('#wp-planner')
+  await planner.locator('.pl-title').click()
+  await planner.getByRole('button', { name: 'Import from YouTrack', exact: true }).click()
+  const wizard = planner.getByRole('dialog', { name: 'Import from YouTrack' })
+  await wizard.getByLabel('YouTrack address').fill(tracker)
+  await wizard.getByRole('button', { name: 'Allow address', exact: true }).click()
+  const passwordInput = page.locator('input[type=password]:visible').first()
+  await passwordInput.waitFor()
+  await passwordInput.fill(password)
+  await passwordInput.press('Enter')
+  await wizard.waitFor()
+  assert.equal(await wizard.getByLabel('YouTrack address').inputValue(), tracker)
+  assert.equal(await wizard.getByLabel('YouTrack permanent token').inputValue(), '')
+  assert.deepEqual(await (await client.get(addressApi, { headers })).json(), {
+    addresses: [{ url: tracker, managed: true }],
+  })
+  await page.goto(settingsUrl)
+  const addressSettings = page.locator('#onespace-youtrack-addresses')
+  await addressSettings.getByText(tracker, { exact: true }).waitFor()
+  const revoked = await client.post(addressApi, { headers: addressHeaders, data: { url: tracker, allow: false } })
+  assert.equal(revoked.status(), 200)
+  assert.deepEqual(await revoked.json(), { url: tracker, approved: false, addresses: [] })
+  await page.reload()
+  await button('Install').waitFor()
+  console.log(
+    'Passed · YouTrack URL preflight, admin and CSRF guards, in-wizard password confirmation and settings link',
+  )
   const original = await state()
   assert.equal(original.version, null)
   assert.equal(inside('sh', '-c', 'test ! -f /tmp/fixture-requests && echo ok'), 'ok')

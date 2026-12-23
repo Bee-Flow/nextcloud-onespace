@@ -96,7 +96,13 @@ function remove(list) {
             class="pl-count"
             :class="{ 'pl-at-limit': lane.limit && lane.total >= lane.limit }"
             :title="lane.limit ? n('Maximaal {count} kaart', 'Maximaal {count} kaarten', lane.limit) : ''"
-            >{{ lane.cards.length }}<template v-if="lane.limit">/{{ lane.limit }}</template></span
+            >{{
+              lane.total !== lane.cards.length
+                ? t('{count} van {total}', { count: lane.cards.length, total: lane.total })
+                : lane.limit
+                  ? lane.total + '/' + lane.limit
+                  : lane.total
+            }}</span
           >
         </h2>
         <template v-if="p.edit">
@@ -171,7 +177,7 @@ function remove(list) {
           }"
         >
           <KanbanCard v-for="card in batch.items(lane)" :key="card.id" :card="card" />
-          <div v-if="!lane.cards.length && !p.dragging && !p.edit" class="pl-lane-empty">
+          <div v-if="!lane.cards.length && !p.dragging && (!p.edit || lane.total)" class="pl-lane-empty">
             {{ lane.total ? t('Geen kaarten binnen de filters') : t('Geen kaarten') }}
           </div>
         </div>

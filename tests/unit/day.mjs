@@ -24,6 +24,22 @@ test('Local CalDAV boundaries follow both clock changes and non-integer offsets'
   assert.throws(() => calendarDay('invalid date'))
 })
 
+test('Event duration distinguishes elapsed hours from local days across clock changes', () => {
+  for (const [date, hours] of [
+    ['2026-03-29', 23],
+    ['2026-10-25', 25],
+  ]) {
+    const start = 'DTSTART;TZID=Europe/Amsterdam:' + date.replaceAll('-', '') + 'T013000'
+    const raw = calendar(...['PT2H', 'P1D', 'P1DT30M', 'PT24H'].map((duration) => [start, 'DURATION:' + duration]))
+    const { items, incomplete } = occurrences(raw, calendarDay(date, 'Asia/Tokyo'))
+    assert.equal(incomplete, false)
+    assert.deepEqual(
+      items.map((item) => (item.end - item.start) / 3600000),
+      [2, hours, hours + 0.5, 24],
+    )
+  }
+})
+
 test('All-day, floating, timezone, instant and overlapping events use exclusive ends', () => {
   const raw = calendar(
     ['DTSTART;VALUE=DATE:20260329', 'SUMMARY:Conference'],

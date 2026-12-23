@@ -65,6 +65,9 @@ final class PageController extends Controller {
                 Util::addStyle(Application::ID, $style);
             }
         }
+        if ($groups->isAdmin($user->getUID())) {
+            Util::addStyle(Application::ID, 'home-admin');
+        }
         Util::addScript(Application::ID, 'home');
         if ($this->request->isUserAgent(['~AppleWebKit/[^ ]+ .*Version/[0-9.]+ .*Safari/~'])) {
             return new HomeResponse($urls);

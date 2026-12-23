@@ -8,7 +8,7 @@ const bundles = {
   home: { feature: 'home', parts: ['base', 'recent', 'files', 'day', 'dialogs', 'responsive', 'themes'] },
   planner: {
     feature: 'planner',
-    parts: ['base', 'navigation', 'kanban', 'dialogs', 'cards', 'planning', 'poker', 'responsive'],
+    parts: ['base', 'navigation', 'kanban', 'dialogs', 'cards', 'planning', 'worklist', 'poker', 'responsive'],
   },
   tasks: { feature: 'tasks', parts: ['base', 'workspace', 'agenda'] },
 }

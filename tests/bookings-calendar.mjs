@@ -62,6 +62,34 @@ try {
   const grid=page.locator('.calendar-wrapper')
   await grid.getByRole('button',{name:'Volgende week'}).click()
   assert.equal(await grid.locator('.wp-calendar-period span').innerText(),'Week 52')
+  await page.evaluate(()=>{
+    const picker=document.querySelector('.datepicker-button-section')
+    const replacement=picker.cloneNode(true)
+    replacement.querySelector('input').value='Week 1'
+    replacement.querySelector('button:last-child').onclick=()=>{replacement.querySelector('input').value='Week 2'}
+    picker.replaceWith(replacement)
+    const event=document.createElement('button')
+    event.className='new-event'
+    event.onclick=()=>window.eventsCreated=(window.eventsCreated||0)+1
+    document.querySelector('.new-event-today-view-section').append(event)
+  })
+  await grid.getByText('Week 1').waitFor()
+  await grid.getByRole('button',{name:'Volgende week'}).click()
+  await grid.getByText('Week 2').waitFor()
+  const make=grid.getByRole('button',{name:'Nieuw maken'})
+  await make.press('Enter')
+  const event=grid.getByRole('button',{name:'Nieuwe afspraak',exact:true})
+  await event.press('Escape')
+  assert.ok(await make.evaluate(el=>document.activeElement===el))
+  await make.click()
+  if(process.env.MAIL_SHOTS)await page.screenshot({path:process.env.MAIL_SHOTS+'/calendar.png'})
+  if(engine==='chromium'){
+    await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'})
+    assert.deepEqual(await page.evaluate(async ()=>(await axe.run(document.querySelector('.wp-calendar-tools'))).violations.map(v=>v.id)),[])
+  }
+  await event.click()
+  assert.equal(await page.evaluate(()=>window.eventsCreated),1)
+  await make.click()
   await grid.getByRole('button',{name:'Afspraaklink maken'}).press('Enter')
   assert.deepEqual(await page.evaluate(()=>visits),[['bookings',''],['bookings','nieuw']])
   assert.ok(await grid.locator('.wp-calendar-switch').evaluate(el=>el.scrollWidth<=el.clientWidth))

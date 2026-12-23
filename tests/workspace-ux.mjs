@@ -128,6 +128,33 @@ async function fixture(lang,width,dark,sample=false,time,pins) {
 }
 
 try {
+  const dates=await fixture('en',1180,false)
+  await dates.route('https://onespace.invalid/apps/calendar/**',route=>route.fulfill({
+    contentType:'text/html',body:'<!doctype html><body id="body-user" class="wp-pane" data-wp-app="calendar"><main id="content-vue">Calendar</main></body>',
+  }))
+  const openDate=async path=>dates.evaluate(path=>window.dispatchEvent(new CustomEvent('wp:navigate',{cancelable:true,detail:{app:'calendar',path}})),path)
+  // Start with an in-flight root and redirect before it mounts, as with preloading.
+  await dates.evaluate(()=>{
+    navigate('calendar')
+    window.dispatchEvent(new CustomEvent('wp:navigate',{cancelable:true,detail:{app:'calendar',path:'week/2026-12-16'}}))
+  })
+  const visibleDate=async path=>dates.waitForFunction(path=>document.querySelector('iframe[data-wp-pane=calendar]:not([inert])')?.contentDocument?.location.pathname==='/apps/calendar/'+path,path)
+  await visibleDate('timeGridWeek/2026-12-16')
+  await dates.waitForTimeout(1000) // The delayed loading banner must stay dismissed after 900 ms.
+  assert.equal(await dates.locator('#wp-wait').isVisible(),false)
+  await dates.evaluate(()=>navigate('home'))
+  await openDate('dag/2026-12-20')
+  await visibleDate('timeGridDay/2026-12-20')
+  await dates.evaluate(()=>{
+    document.querySelector('iframe[data-wp-pane=calendar]').contentWindow.history.replaceState({},'','/apps/calendar/timeGridDay/2026-12-20/edit/full/1/next')
+    navigate('home')
+  })
+  await openDate('week/2026-12-23')
+  await dates.locator('#wp-wait.wp-wait-error').waitFor()
+  assert.ok(dates.frames().some(frame=>frame.url().endsWith('/edit/full/1/next')))
+  assert.ok((await dates.locator('#wp-wait a').getAttribute('href')).endsWith('/timeGridWeek/2026-12-23'))
+  await dates.close()
+  console.log('✓ '+engine+' · Calendar date links, reused pane and open editor protection')
   await plannerLauncher(fixture)
   console.log('✓ '+engine+' · Planner shortcuts, old pins, draft resume and quick commands')
   await fileLookup(fixture)
@@ -280,8 +307,30 @@ try {
     await page.evaluate(()=>{mock.revoked=false})
     await refresh.click()
     await page.locator('.bk-detail').waitFor()
+    const bookingName=page.locator('.bk-fields input[type=text]').first()
     await page.locator('.bk-heading .bk-primary').click()
-    await page.locator('.bk-fields input[type=text]').first().fill('Kennismaking')
+    await bookingName.waitFor()
+    await page.locator('.bk-edit .bk-heading .bk-icon').click()
+    await page.locator('.bk-detail').waitFor()
+    const requestNew=async()=>{
+      await page.evaluate(()=>navigate('home'))
+      await bookingName.waitFor({state:'hidden'})
+      await page.evaluate(()=>window.dispatchEvent(new CustomEvent('wp:navigate',{cancelable:true,detail:{app:'bookings',path:'nieuw'}})))
+    }
+    await page.locator('.bk-detail .bk-actions > button:nth-child(2)').first().click()
+    await bookingName.fill('Unsaved draft')
+    await requestNew()
+    const discard=page.locator('.bk-edit dialog[open]')
+    await discard.waitFor()
+    await page.keyboard.press('Escape')
+    await discard.waitFor({state:'hidden'})
+    assert.equal(await bookingName.inputValue(),'Unsaved draft')
+    assert.equal(new URL(page.url()).hash,'#/calendar/bookings/1')
+    await requestNew()
+    await discard.locator('.bk-delete').click()
+    await page.waitForFunction(()=>document.querySelector('.bk-fields input[type=text]')?.value==='')
+    assert.equal(new URL(page.url()).hash,'#/calendar/bookings/nieuw')
+    await bookingName.fill('Kennismaking')
     await page.setViewportSize({width:320,height:820})
     await page.locator('.bk-footer .bk-primary').click()
     // At 320 px whole words should fit without orphaning their last letter.

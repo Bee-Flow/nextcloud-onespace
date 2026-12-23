@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { button, icon, node } from './dom.js'
-import { locale } from '../shared/i18n.js'
+import { locale, t } from '../shared/i18n.js'
 
 // Keep one switch in the tab order. When Calendar closes its drawer (the
 // default on phones) the switch travels with the user to the visible grid.
@@ -15,25 +15,83 @@ export function calendarNavigation(app, { calendar, bookings, create, open, add 
   const links = button(bookings, null, 'wp-calendar-bookings')
   const make = button(null, 'plus', 'wp-action-bookings', create)
   links.addEventListener('click', open)
-  make.addEventListener('click', add)
+  const choices = node('div', 'wp-calendar-create')
+  const event = button(t('Nieuwe afspraak'))
+  const link = button(create)
+  choices.append(event, link)
+  choices.hidden = true
+  const close = () => {
+    choices.hidden = true
+    if (make.hasAttribute('aria-expanded')) make.setAttribute('aria-expanded', 'false')
+  }
+  const eventButton = () => header?.querySelector('.new-event-today-view-section button.new-event')
+  make.addEventListener('click', () => {
+    if (!make.hasAttribute('aria-expanded')) return add()
+    if (!choices.hidden) return close()
+    choices.hidden = false
+    make.setAttribute('aria-expanded', 'true')
+    event.focus()
+  })
+  choices.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      close()
+      make.focus()
+    }
+  })
+  tools.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !tools.contains(e.relatedTarget)) close()
+  })
+  event.addEventListener('click', () => {
+    close()
+    make.focus()
+    eventButton()?.click()
+  })
+  link.addEventListener('click', () => {
+    close()
+    add()
+  })
   tabs.append(current, links, make)
-  tools.append(tabs)
+  tools.append(tabs, choices)
 
-  let header, grid, watcher
+  let header, grid, watcher, picker, sync, newEvent
   return function mount() {
     const nextHeader = document.querySelector(native ? '.app-calendar .app-navigation-header' : root + ' .zij')
     const nextGrid = document.querySelector(native ? '.app-calendar .calendar-wrapper' : root + ' .hoofd')
     if (native && nextGrid) weekLabels(nextGrid)
-    if (!nextHeader || (nextHeader === header && nextGrid === grid && tools.isConnected)) return
+    if (!nextHeader) return
+    const nextPicker = nextHeader.querySelector('.datepicker-button-section')
+    if (
+      nextHeader === header &&
+      nextGrid === grid &&
+      picker === nextPicker &&
+      newEvent === eventButton() &&
+      tools.isConnected
+    ) {
+      sync?.()
+      return
+    }
     watcher?.disconnect()
+    picker?.removeEventListener('input', sync)
+    picker?.removeEventListener('change', sync)
     header = nextHeader
     grid = nextGrid
+    picker = nextPicker
+    newEvent = eventButton()
     const drawer = header.closest('.app-navigation')
     const place = () => {
       const host = grid && drawer?.matches('.app-navigation--closed,.app-navigation--close') ? grid : header
+      const choose = native && !!newEvent && host === grid
+      const title = choose ? t('Nieuw maken') : create
+      if (choose !== make.hasAttribute('aria-expanded') || tools.parentElement !== host) {
+        close()
+        make.title = title
+        make.setAttribute('aria-label', title)
+        if (choose) make.setAttribute('aria-expanded', 'false')
+        else make.removeAttribute('aria-expanded')
+      }
       if (tools.parentElement !== host) host.prepend(tools)
     }
-    const picker = header.querySelector('.datepicker-button-section')
     const filter = header.querySelector('.app-navigation-header__filter')
     if (filter && !filter.querySelector('.wp-calendar-search')) {
       const search = icon('search')
@@ -41,7 +99,9 @@ export function calendarNavigation(app, { calendar, bookings, create, open, add 
       filter.append(search)
     }
     tools.querySelector('.wp-calendar-period')?.remove()
-    const sync = picker && period(tools, picker)
+    sync = picker && period(tools, picker)
+    picker?.addEventListener('input', sync)
+    picker?.addEventListener('change', sync)
     place()
     watcher = new MutationObserver(() => {
       place()
@@ -49,6 +109,7 @@ export function calendarNavigation(app, { calendar, bookings, create, open, add 
       if (native && grid) weekLabels(grid)
     })
     if (drawer) watcher.observe(drawer, { attributes: true, attributeFilter: ['class'] })
+    if (grid && native) watcher.observe(grid, { subtree: true, attributes: true, attributeFilter: ['data-date'] })
     if (sync)
       watcher.observe(picker, {
         attributes: true,
@@ -69,8 +130,14 @@ function period(tools, picker) {
   const next = button(null, 'angle', 'wp-calendar-next')
   range.append(previous, date, next)
   const arrows = () => picker.querySelectorAll(':scope > button')
-  previous.addEventListener('click', () => arrows()[0]?.click())
-  next.addEventListener('click', () => arrows()[1]?.click())
+  const move = (index) => {
+    arrows()[index]?.click()
+    requestAnimationFrame(() => {
+      if (picker.isConnected && range.isConnected) sync()
+    })
+  }
+  previous.addEventListener('click', () => move(0))
+  next.addEventListener('click', () => move(1))
   const sync = () => {
     const [back, forward] = arrows()
     const value = picker.querySelector('input')?.value

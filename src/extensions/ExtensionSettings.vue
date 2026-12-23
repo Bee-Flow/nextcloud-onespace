@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { RefreshCw } from '@lucide/vue'
 import { failure, listExtensions, t } from './api.js'
 import ExtensionItem from './ExtensionItem.vue'
+import YouTrackSettings from './YouTrackSettings.vue'
 
 const entries = ref([])
 const working = ref(false)
@@ -42,4 +43,5 @@ onMounted(refresh)
     @busy="working = $event"
     @changed="entries = $event"
   />
+  <YouTrackSettings :busy="working" @busy="working = $event" />
 </template>

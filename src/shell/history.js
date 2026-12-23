@@ -24,7 +24,11 @@ export function createHistory(state, apps, panel) {
     assistant: panelId,
     alias: panel?.alias,
   })
-  const read = () => routes.read(location.hash)
+  const read = () => {
+    const view = routes.read(location.hash)
+    if (view.original && current === 'beeflow_mail' && !directPanel) view.app = initialApp(current, location.hash)
+    return view
+  }
   function remember(view, replace) {
     const url = routes.url(view)
     if (new URL(url, location.href).href !== location.href)

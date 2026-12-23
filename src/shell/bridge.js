@@ -6,6 +6,21 @@ import { t } from '../shared/i18n.js'
 import { node } from './dom.js'
 import { watchMail } from './mail.js'
 
+function mailShortcuts(links, go) {
+  if (!links.beeflow_mail) return
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || !e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.isComposing || e.repeat) return
+    if (
+      e.target.isContentEditable ||
+      e.target.closest?.('input,textarea,select,[role="textbox"],dialog,[aria-modal=true]')
+    )
+      return
+    if (e.code !== 'Digit1' && e.code !== 'Digit2') return
+    e.preventDefault()
+    go({ app: e.code === 'Digit1' ? 'mail' : 'calendar' })
+  })
+}
+
 export function localView(view) {
   window.oneSpaceView = view
   window.dispatchEvent(new CustomEvent('wp:view', { detail: view }))
@@ -20,6 +35,7 @@ export function connectEmbedded(state, panelId) {
   const target = window.parent.oneSpaceHost
   if (panelId && target.panelId === panelId && target.assistantReady) document.body.classList.add('wp-assistant-ready')
   const notify = (method, ...args) => target[method]?.(window.frameElement, ...args)
+  mailShortcuts(state.links, (view) => notify('navigate', view))
   window.addEventListener('wp:navigate', (event) => {
     event.preventDefault()
     notify('navigate', event.detail)
@@ -156,11 +172,5 @@ export function connectHost({ state, apps, views, navigation, panel, currentMail
     e.preventDefault()
     openDocument(e.detail)
   })
-  window.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || !e.ctrlKey || !e.shiftKey || e.altKey || !links.beeflow_mail) return
-    if (e.code === 'Digit1' || e.code === 'Digit2') {
-      e.preventDefault()
-      go({ app: e.code === 'Digit1' ? 'mail' : 'calendar' })
-    }
-  })
+  mailShortcuts(links, go)
 }

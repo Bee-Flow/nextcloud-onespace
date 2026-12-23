@@ -4,6 +4,20 @@
 
 Use the **Planner** sidebar to switch between personal work and team projects. Choose [My tasks](tasks.md) for personal tasks and assigned cards, or **My day** to plan around meetings. Choose **Boards** to work on cards or **Sprints** to plan an iteration. Under **Project boards**, select the project you want to work on.
 
+## Find the right view
+
+| To do this | Choose |
+| --- | --- |
+| Move work between columns or add a card quickly | **Board** |
+| Review all cards, including backlog items, in one place | **List** |
+| Prioritize work, see the hierarchy or schedule several cards | **Backlog** |
+| Set a goal, start an iteration or review its results | **Sprints** |
+| Compare dates and find work without a schedule | **Timeline** |
+| Check deadlines, blockers, workload and progress | **Insights** |
+| Estimate a card together | **Planning Poker** |
+
+On a phone, open **More** for Timeline, Insights and Planning Poker.
+
 ## Set up a board
 
 Planner stores boards in Nextcloud. You can start with an empty board, use a Kanban or Scrum template, or copy a board you can read in Deck. A new board starts private.
@@ -17,13 +31,29 @@ Planner stores boards in Nextcloud. You can start with an empty board, use a Kan
 
 Drag a card to move it. You can also open its menu, choose **Move** and select a column and position. Moving a card into a completion column finishes it. Moving it back to an open column reopens it.
 
+## Find and update work
+
+Use **/** to search for a title, card number, label, assignee, description, checklist item or comment. **Mine**, **Overdue**, **Blocked** and **Unassigned** narrow the results. On smaller screens, open **Filters** for the shortcuts. Filters follow you between Board, List, Backlog and Timeline. A board search also links to matching work in the backlog.
+
+On **Timeline**, the filter totals cover all dates. If the current period is empty, choose **List** next to the total to see every match without changing your filters.
+
+To reuse a search, open **Saved filters** with the bookmark button, enter a name and choose **Save**. This saves the search text, filters and sort order for your account and board in this browser. Use the same menu to apply or remove a saved filter. **Clear all filters** resets the current selection.
+
+In **List**, group cards by column, priority, type or sprint. Choose **No grouping** for one continuous list. Each group shows its card count and total points. Select a sortable heading or use the sort menu to order the cards within each group. The browser remembers your grouping for this board.
+
+Editors can select the priority, due date or assignees on the board or in the list. Selecting a person adds or removes that person and keeps the other assignees. Use the column and planning fields in the list to move work to another column, a sprint or the backlog. These changes save immediately. Open the card title to edit several fields before saving.
+
 ## Work on a card
 
 Open a card to write a Markdown description, split work into checklist items, add labels or attach a file. Assign people and set dates, dependencies, priority and story points. Planner flags unfinished dependencies. A checklist item stays on the card. A subtask is a separate card with its own status.
 
 [![A card showing its parent epic, assignees, checklist and discussion](screenshots/card.png)](screenshots/card.png)
 
-Use **/** to search, **Mine** to narrow the board to your assignments or **Filters** to combine criteria. Assigned cards also appear in [My tasks](tasks.md). A direct card link works only for people who already have board access.
+Use the shortcuts at the top of an open card to jump to details, the checklist, properties, attachments or comments. Choose **Blocked** on a board card to see what it is waiting for and open the relevant card. Assigned cards also appear in [My tasks](tasks.md). A direct card link works only for people who already have board access.
+
+## See what needs attention
+
+In **Insights**, choose a sprint or the whole board. **Due dates** shows up to five open cards that are overdue or due within seven days. Open the full list from this panel to see deadlines in chronological order across columns. Clearing the filters restores your usual grouping. **Unblock work** ranks up to five dependencies by how many open cards are waiting for them. Completed cards keep their dependencies but no longer count as blocked. Select a total, a team member or a priority to see the matching cards in **List**.
 
 ## Plan a sprint
 
@@ -64,6 +94,25 @@ From the board menu choose **Import from Deck**, review the counts and create a 
 | Archived and deleted work | Archived cards can be included. Deleted items and the activity history stay in Deck. |
 
 The import reads the source board once. The two boards then evolve independently. You can continue to use the original board in Deck.
+
+## Import from YouTrack
+
+1. In **Planner → Boards**, open the board selector and choose **Import from YouTrack**.
+2. Enter the HTTPS address of your YouTrack instance and a [permanent token](https://www.jetbrains.com/help/youtrack/devportal/Manage-Permanent-Token.html) with the YouTrack scope for an account that can read the board and its issues.
+3. Choose a board and sprint. For a Kanban board with sprints disabled, choose the board's default sprint if one is shown.
+4. Review the columns and card count, name the new board and choose **Create private copy**.
+
+The copy includes column order, issue titles, descriptions, completion status, tags as labels and a link back to each issue. Recognised issue types include bugs, epics, stories and subtasks. Planner also copies supported priorities, due dates and story points. Component and environment values go into the card description. Cards without a matching column go into **Unmapped**.
+
+Planner uses the first recognised type for each card and defaults to a task if none match. The preview lists extra or unsupported types that will be saved in the description. If the combined source link, metadata and description exceed 65,535 characters, the preview identifies the affected issues before you create the copy. Open the source link to read the full text.
+
+Preview shows potential Nextcloud matches for YouTrack assignees visible to you. An exact match to your account by login or email keeps your assignment. Other assignee names stay in the card description so you can assign people after sharing the board. The imported board starts private. Comments, attachments and sprint history stay in YouTrack.
+
+Standard YouTrack Cloud addresses work directly. For a custom Cloud domain or YouTrack Server, a Nextcloud administrator can choose **Allow address** in the import wizard or manage addresses under **Administration settings → OneSpace → YouTrack addresses**. Approval applies to that exact HTTPS base URL for all OneSpace users. Nextcloud's outbound connection policy applies.
+
+Administrators can also set exact HTTPS base URLs in the `onespace_youtrack_urls` array in Nextcloud's `config/config.php`. Use lowercase hostnames and omit the trailing slash. The settings page lists these entries, and changes to them are made in the configuration file.
+
+If an address has both a local approval and a server configuration entry, choose **Remove local approval** to revoke the OneSpace approval. The address remains available until the server configuration entry is also removed.
 
 ## Decide who can access the board
 

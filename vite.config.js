@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
       name: 'OneSpace',
       formats: [mode === 'editors' ? 'es' : 'iife'],
       fileName: () => 'js/' + mode + '.js',
-      cssFileName: 'css/' + mode,
+      cssFileName: 'css/' + (mode === 'home' ? 'home-admin' : mode),
     },
     rollupOptions: { output: { banner: '/* SPDX-License-Identifier: AGPL-3.0-or-later */' } },
   },

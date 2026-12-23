@@ -12,6 +12,10 @@ import {
   Plus,
   Link2,
   AlignLeft,
+  ListChecks,
+  SlidersHorizontal,
+  Paperclip,
+  MessageSquare,
   Pencil,
   Eye,
   CornerDownRight,
@@ -60,6 +64,11 @@ const {
 const commands = useCardCommands(p, draft)
 const { form, discussion, local, close, save, addChild, openRelated, duplicate, retire } = commands
 const textarea = ref(null)
+function jump(section) {
+  const target = form.value?.querySelector('[data-section="' + section + '"]')
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView({ block: 'start', inline: 'nearest' })
+}
 function preview() {
   editing.value = !editing.value
   if (editing.value) nextTick(() => textarea.value?.focus())
@@ -94,6 +103,17 @@ const cardCommands = panelEntry(navigation) ? bindCard({ p, fields, ...draft, ..
         </template>
       </Pop>
     </template>
+    <template #navigation v-if="current">
+      <nav class="pl-card-sections" :aria-label="t('Kaartonderdelen')">
+        <button type="button" @click="jump('details')"><AlignLeft />{{ t('Details') }}</button>
+        <button v-if="edit || data.checks.length" type="button" @click="jump('checks')">
+          <ListChecks />{{ t('Checklist') }}
+        </button>
+        <button type="button" @click="jump('properties')"><SlidersHorizontal />{{ t('Eigenschappen') }}</button>
+        <button type="button" @click="jump('files')"><Paperclip />{{ t('Bijlagen') }}</button>
+        <button type="button" @click="jump('comments')"><MessageSquare />{{ t('Reacties') }}</button>
+      </nav>
+    </template>
     <p v-if="existing && !current">{{ t('Deze kaart is niet meer beschikbaar.') }}</p>
     <template v-else>
       <div v-if="existing && !edit && !active(current)" class="pl-info">
@@ -117,6 +137,7 @@ const cardCommands = panelEntry(navigation) ? bindCard({ p, fields, ...draft, ..
         <textarea
           v-if="edit"
           data-pl-field="title"
+          data-section="details"
           v-model="data.title"
           rows="2"
           required
@@ -127,7 +148,7 @@ const cardCommands = panelEntry(navigation) ? bindCard({ p, fields, ...draft, ..
           :placeholder="t('Geef je kaart een titel')"
           @keydown.enter.exact.prevent="!$event.isComposing && save()"
         />
-        <h2 v-else class="pl-read-title">{{ data.title }}</h2>
+        <h2 v-else tabindex="-1" data-section="details" class="pl-read-title">{{ data.title }}</h2>
         <div class="pl-title-fields">
           <label
             >{{ t('Kaarttype')
@@ -240,8 +261,8 @@ const cardCommands = panelEntry(navigation) ? bindCard({ p, fields, ...draft, ..
             :current="current"
             :parents="parents"
             :links="links"
-            :blocked="p.blocked(data)"
             :type="data.type"
+            :status="data.status"
             v-model:priority="data.priority"
             v-model:points="data.points"
             v-model:location="location"

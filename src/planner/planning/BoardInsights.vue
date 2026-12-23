@@ -1,8 +1,10 @@
 <script setup>
 import { t, n } from '../../shared/i18n.js'
 import { computed, ref } from 'vue'
-import { ChevronRight, Goal, UsersRound, Layers, Gauge } from '@lucide/vue'
+import { ChevronRight, Goal, UsersRound, Layers, Gauge, CalendarClock, Network, ArrowRight } from '@lucide/vue'
 import { usePlan, fmtPoints, isDone, sum, percent, priorities } from '../model.js'
+import Deadline from '../components/CardDeadline.vue'
+import { addDays } from '../../shared/dates.js'
 import Avatar from '../components/UserAvatar.vue'
 import Mark from '../components/CardMark.vue'
 const p = usePlan()
@@ -17,6 +19,20 @@ const counts = computed(() => [
   { title: t('Geblokkeerd'), n: cards.value.filter(p.blocked).length, filter: { status: 'blocked' } },
   { title: t('Afgerond'), n: done.value.length, filter: { status: 'done' } },
 ])
+const deadlines = computed(() => {
+  const end = addDays(p.today, 7)
+  return open.value.filter((c) => c.due && c.due <= end).sort((a, b) => a.due.localeCompare(b.due))
+})
+const blockers = computed(() => {
+  const impact = new Map()
+  for (const card of open.value) {
+    for (const dependency of p.blockers(card)) {
+      if (!impact.has(dependency.id)) impact.set(dependency.id, { card: dependency, count: 0 })
+      impact.get(dependency.id).count++
+    }
+  }
+  return [...impact.values()].sort((a, b) => b.count - a.count)
+})
 const load = computed(() =>
   [...p.board.people, { name: t('Niet toegewezen'), id: '-' }]
     .map((person) => {
@@ -54,8 +70,9 @@ const velocity = computed(() =>
 )
 function drill(filter) {
   p.clear()
+  p.deadlineList = filter.sort === 'due'
   Object.assign(p.filters, { sprint: sprint.value, ...filter })
-  p.go('backlog')
+  p.go('lijst')
 }
 </script>
 <template>
@@ -87,6 +104,46 @@ function drill(filter) {
             <strong>{{ item.n }}</strong><span>{{ item.title }} <ChevronRight /></span>
           </button>
         </div>
+        <section class="pl-attention">
+          <h3><CalendarClock />{{ t('Deadlines') }}</h3>
+          <p class="pl-muted">{{ t('Te laat of binnen zeven dagen af te ronden') }}</p>
+          <button
+            type="button"
+            class="pl-attention-row"
+            v-for="card in deadlines.slice(0, 5)"
+            :key="card.id"
+            @click="p.openCard(card.id)"
+          >
+            <Mark :type="card.type" /><span class="pl-truncate">{{ card.title }}</span
+            ><Deadline :card="card" />
+          </button>
+          <p class="pl-muted" v-if="!deadlines.length">
+            {{ t('Geen open kaarten met een naderende of verstreken deadline.') }}
+          </p>
+          <button v-else class="pl-link" @click="drill({ status: 'open', sort: 'due' })">
+            {{ t('Alle open kaarten op deadline') }}<ArrowRight />
+          </button>
+        </section>
+        <section class="pl-attention">
+          <h3><Network />{{ t('Blokkades oplossen') }}</h3>
+          <p class="pl-muted">{{ t('Deze kaarten houden ander werk tegen.') }}</p>
+          <button
+            type="button"
+            class="pl-attention-row"
+            v-for="{ card, count } in blockers.slice(0, 5)"
+            :key="card.id"
+            @click="p.openCard(card.id)"
+          >
+            <Mark :type="card.type" /><span class="pl-truncate">{{ card.title }}</span>
+            <span class="pl-chip pl-blocked">{{
+              n('Blokkeert {count} kaart', 'Blokkeert {count} kaarten', count)
+            }}</span>
+          </button>
+          <p class="pl-muted" v-if="!blockers.length">{{ t('Geen open kaarten wachten op ander werk.') }}</p>
+          <button v-else class="pl-link" @click="drill({ status: 'blocked' })">
+            {{ t('Geblokkeerde kaarten bekijken') }}<ArrowRight />
+          </button>
+        </section>
         <section>
           <h3><UsersRound />{{ t('Werkverdeling') }}</h3>
           <p class="pl-muted">{{ t('Open kaarten en punten per teamlid') }}</p>

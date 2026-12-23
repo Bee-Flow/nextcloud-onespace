@@ -102,9 +102,24 @@ export function useCardFilters(index, uid, today) {
       ? filterCards(index.cards.value, { ...filters }, { uid, index, today: today.value })
       : index.cards.value,
   )
+  // Predict each shortcut's result in the current selection, including work
+  // outside the rendered batches. Unassigned and Mine are mutually exclusive.
+  function countFor(key, value, boardOnly) {
+    const unassigned = key === 'assignee' && value === '-'
+    const replace = filters[key] || (unassigned && filters.mine)
+    const criteria = replace ? { ...filters, sort: '' } : emptyFilters()
+    criteria[key] = value
+    if (unassigned) criteria.mine = false
+    const matches = filterCards(replace ? index.cards.value : visible.value, criteria, {
+      uid,
+      index,
+      today: today.value,
+    })
+    return boardOnly ? matches.filter((card) => !card.backlog).length : matches.length
+  }
   function clear() {
     Object.assign(filters, emptyFilters())
   }
 
-  return { filters, filterCount, visible, clear }
+  return { filters, filterCount, visible, countFor, clear }
 }

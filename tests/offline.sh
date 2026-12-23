@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 node --test tests/unit/*.mjs
-for suite in i18n workspace-url workspace-ux bookings-calendar planner-ui-offline diagrams-ui whiteboard photo-ui-offline; do
+for suite in i18n workspace-url workspace-ux mail-reader bookings-calendar planner-ui-offline diagrams-ui whiteboard photo-ui-offline; do
   echo "Testing $suite"
   node "tests/$suite.mjs"
 done

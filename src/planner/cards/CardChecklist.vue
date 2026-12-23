@@ -33,7 +33,7 @@ function orderStep({ oldIndex, newIndex }) {
 }
 </script>
 <template>
-  <section v-if="edit || checks.length" class="pl-section">
+  <section v-if="edit || checks.length" class="pl-section" data-section="checks" tabindex="-1">
     <h3>
       <ListChecks />{{ t('Checklist')
       }}<span v-if="checks.length" class="pl-count">{{ completed }}/{{ checks.length }}</span>

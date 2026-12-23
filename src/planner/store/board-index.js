@@ -40,12 +40,9 @@ export function boardIndex(board, user) {
   const sprintById = (id) => sprintMap.value.get(id)
   const key = (card) => keyFor(board.value, card)
 
-  function blocked(card) {
-    return card.depends.some((id) => {
-      const dependency = cardById(id)
-      return dependency && !dependency.deleted && !isDone(dependency)
-    })
-  }
+  const unfinished = (dependency) => dependency && !dependency.deleted && !isDone(dependency)
+  const blocked = (card) => !isDone(card) && card.depends.some((id) => unfinished(cardById(id)))
+  const blockers = (card) => card.depends.map(cardById).filter(unfinished)
   const childCards = (card) => byParent.value.get(card.id) || []
   const labelList = (card) => card.labels.map((id) => labelMap.value.get(id)).filter(Boolean)
 
@@ -65,6 +62,7 @@ export function boardIndex(board, user) {
     childCards,
     key,
     blocked,
+    blockers,
     labelList,
   }
 }

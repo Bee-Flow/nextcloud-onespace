@@ -94,7 +94,11 @@ const color = (c) => ['blue', 'teal', 'violet', 'ochre'][Math.max(0, list.value.
       </div>
       <LinkEditor
         v-if="mode"
+        :key="mode"
         :active="active"
+        :new-requested="path === 'nieuw' && mode !== 'new' && canCreate"
+        @start-new="edit('new')"
+        @resume="select(selected, true)"
         :calendars="sources"
         :source="mode === 'edit' ? selected : undefined"
         :duplicate="mode === 'copy' ? selected : undefined"
