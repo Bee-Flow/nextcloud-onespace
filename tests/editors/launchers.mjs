@@ -38,7 +38,10 @@ await testWorkspace(['guest'], async ({ guest }) => {
     await page.getByText(action, { exact: true }).click()
     const pane = page.frameLocator('[data-wp-pane="onespace"]')
     const surface = pane.locator('.oe-window[data-kind="' + kind + '"]:visible')
-    await surface.locator('.oe-identity strong').getByText(filename, { exact: true }).waitFor()
+    await surface
+      .locator('.oe-identity strong')
+      .getByText(filename.replace(/\.drawio$/, ''), { exact: true })
+      .waitFor()
     await surface.locator('.oe-bar button[aria-label="Share"]').waitFor()
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
     await waitFor(() => page.url().endsWith(kind + '/' + id), 'File selection must not replace the editor route')

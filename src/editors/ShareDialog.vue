@@ -1,4 +1,5 @@
 <script setup>
+import { displayName } from './documents.js'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { generateUrl } from '@nextcloud/router'
 import { Link, ExternalLink, UserRoundPlus, Search, UserRound, X } from '@lucide/vue'
@@ -79,7 +80,7 @@ async function copy() {
 </script>
 <template>
   <EditorDialog :title="t('Delen')" :busy="busy" @close="$emit('close')">
-    <p class="oe-filetitle">{{ file.name }}</p>
+    <p class="oe-filetitle">{{ displayName(file.name) }}</p>
     <form v-if="file.shareable" @submit.prevent="send">
       <div v-if="!recipient" class="oe-invite">
         <label class="oe-filter"

@@ -32,12 +32,17 @@ function fields(item, scope, names) {
 
 // Standard GraphML scalar attributes remain available to graph tools that do
 // not implement drawing-specific extensions. A graph represents one page.
-export function graphml(page) {
+export function graphml(pages) {
+  checkLimits(pages)
   const keys = descriptions.flatMap(([scope, names]) =>
     names.map(
       (name) => `<key id="${scope}-${name}" for="${scope}" attr.name="${name}" attr.type="${attributeType(name)}"/>`,
     ),
   )
+  return `<graphml xmlns="${ns}"><desc>OneSpace</desc>` + keys.join('') + pages.map(writePage).join('') + '</graphml>'
+}
+
+function writePage(page) {
   const nodes = page.shapes.map(
     (item) => `<node id="${escapeXml(item.id)}">${fields(item, 'node', shapeFields)}</node>`,
   )
@@ -47,28 +52,30 @@ export function graphml(page) {
       `<edge id="${escapeXml(item.id)}" source="${escapeXml(item.from)}" target="${escapeXml(item.to)}"${directed && item.arrows === 'none' ? ' directed="false"' : ''}>${fields(item, 'edge', edgeFields)}</edge>`,
   )
   return (
-    `<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="${ns}">` +
-    keys.join('') +
     `<graph id="${escapeXml(page.id)}" edgedefault="${directed ? 'directed' : 'undirected'}">` +
     fields(page, 'graph', graphFields) +
     nodes.join('') +
     edges.join('') +
-    '</graph></graphml>'
+    '</graph>'
   )
 }
 
 export class GraphStructureError extends Error {
   constructor() {
-    super(t('Kies een GraphML-bestand met één vlakke graaf, zonder poorten, hyperverbindingen of lussen.'))
+    super(t('Kies een GraphML-bestand met unieke, vlakke grafen zonder poorten, hyperverbindingen of lussen.'))
   }
 }
 
-function flatGraph(root) {
+function flatGraphs(root) {
   if (root.localName !== 'graphml' || (root.namespaceURI && root.namespaceURI !== ns)) invalid()
-  const graphs = root.getElementsByTagNameNS('*', 'graph')
-  if (graphs.length !== 1 || graphs[0].parentElement !== root) throw new GraphStructureError()
-  const graph = graphs[0]
-  if (!['directed', 'undirected'].includes(attr(graph, 'edgedefault'))) invalid()
+  const graphs = children(root, 'graph')
+  if (!graphs.length || graphs.length !== root.getElementsByTagNameNS('*', 'graph').length)
+    throw new GraphStructureError()
+  if (graphs.length > LIMITS.pages) tooLarge()
+  for (const graph of graphs) {
+    if (!['directed', 'undirected'].includes(attr(graph, 'edgedefault'))) invalid()
+    if (graph.childElementCount > LIMITS.perPage + 128) tooLarge()
+  }
   for (const tag of [
     'hyperedge',
     'port',
@@ -82,10 +89,10 @@ function flatGraph(root) {
     if (root.getElementsByTagNameNS('*', tag).length) throw new GraphStructureError()
   }
   for (const tag of ['node', 'edge']) {
-    if (root.getElementsByTagNameNS('*', tag).length !== children(graph, tag).length) throw new GraphStructureError()
+    const count = graphs.reduce((n, graph) => n + children(graph, tag).length, 0)
+    if (root.getElementsByTagNameNS('*', tag).length !== count) throw new GraphStructureError()
   }
-  if (graph.childElementCount > LIMITS.perPage + 128) tooLarge()
-  return graph
+  return graphs
 }
 
 function definitions(root) {
@@ -210,11 +217,30 @@ function uniqueId(key, used) {
 
 export function readGraphml(text) {
   const root = parseXml(text)
-  const graph = flatGraph(root)
+  const graphs = flatGraphs(root)
   const keys = definitions(root)
+  // Check original IDs before normalizing them. Reserve later explicit IDs so
+  // an earlier unnamed page cannot take one of them.
+  const ids = new Set()
+  for (const graph of graphs) {
+    const id = attr(graph, 'id')
+    if (id && ids.has(id)) throw new GraphStructureError()
+    if (id) ids.add(id)
+  }
+  const pages = []
+  for (const graph of graphs) {
+    const number = pages.length + 1
+    const id = attr(graph, 'id')
+    pages.push(readPage(graph, keys, number, validId(id) ? id : uniqueId('p' + number, ids)))
+    checkLimits(pages)
+  }
+  // Foreign metadata and formatting must never be discarded by an in-place save.
+  return { pages, converted: graphml(pages) !== text }
+}
+
+function readPage(graph, keys, number, pageId) {
   const data = values(graph, keys)
-  const page = createPage()
-  if (validId(attr(graph, 'id'))) page.id = attr(graph, 'id')
+  const page = createPage(pageId, t('Pagina {number}', { number }))
   if (data.name) page.name = data.name.slice(0, 100).toWellFormed()
   const nodes = children(graph, 'node')
   const edges = children(graph, 'edge')
@@ -236,6 +262,5 @@ export function readGraphml(text) {
     page.connectors.push(readEdge(edge, keys, id, mapping, directed))
   }
   fitPage(page, numeric(data.width, page.width), numeric(data.height, page.height))
-  checkLimits([page])
-  return { pages: [page], converted: true }
+  return page
 }

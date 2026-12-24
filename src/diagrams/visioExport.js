@@ -121,7 +121,7 @@ function pagePart(page, images) {
 
 export class VisioSizeError extends Error {}
 function tooBig() {
-  throw new VisioSizeError(t('Deze Visio-tekening is te groot. Exporteer als draw.io of splits het diagram.'))
+  throw new VisioSizeError(t('Deze Visio-tekening is te groot. Exporteer als GraphML of splits het diagram.'))
 }
 
 export function visioBytes(pages, icons = new Map()) {

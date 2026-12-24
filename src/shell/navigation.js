@@ -23,7 +23,7 @@ export function createNavigation({ state, apps, session, views, panel, status, r
       return null
     const expected = status.token + 1
     let done = false
-    void go({ app }).then(
+    void go({ app }, false, signal).then(
       () => {
         done = true
       },
@@ -81,7 +81,7 @@ export function createNavigation({ state, apps, session, views, panel, status, r
     return false
   }
 
-  async function go(input, fromHistory = false) {
+  async function go(input, fromHistory = false, signal) {
     const view = destination(input)
     const record = () => {
       if (!fromHistory) remember(view, input.replace)
@@ -109,10 +109,22 @@ export function createNavigation({ state, apps, session, views, panel, status, r
       return
     }
     if (revealCurrent(view, info)) return record()
-    return openPane({ run, view, info: dateUrl ? { ...info, href: dateUrl.href } : info, dateUrl, record })
+    return openPane({ run, view, info: dateUrl ? { ...info, href: dateUrl.href } : info, dateUrl, record, signal })
   }
 
-  async function openPane({ run, view, info, dateUrl, record }) {
+  // Cancel only this switch. A later rail click can reuse the same loading pane.
+  function watchCancellation(run, signal) {
+    const cancel = () => {
+      if (run !== status.token) return
+      beginSwitch()
+      invoke('resume')
+    }
+    if (signal?.aborted) cancel()
+    else signal?.addEventListener('abort', cancel, { once: true })
+    return () => signal?.removeEventListener('abort', cancel)
+  }
+
+  async function openPane({ run, view, info, dateUrl, record, signal }) {
     if (info.external) {
       window.open(info.href, '_blank', 'noopener')
       return
@@ -129,7 +141,14 @@ export function createNavigation({ state, apps, session, views, panel, status, r
       if (!pane) pane = createPane(info, src)
       preload.take(pane)
       pane.frame.dataset.requested = 'true'
-      if (!pane.mounted) await pane.ready
+      if (!pane.mounted) {
+        const cleanup = watchCancellation(run, signal)
+        try {
+          await pane.ready
+        } finally {
+          cleanup()
+        }
+      }
       if (run !== status.token) return
       const doc = pane.frame.contentDocument
       if (!doc?.body?.classList.contains('wp-pane')) throw new Error(t('Andere weergave'))

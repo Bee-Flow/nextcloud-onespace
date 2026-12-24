@@ -4,6 +4,18 @@
 
 A PRD build creates a tested archive in GitHub Actions. **Release OneSpace PRD** publishes the tag and GitHub release. [Nextcloud App Store publication](#publish-from-github) is a separate manual action. None of these workflows deploys the app to a running Nextcloud instance.
 
+## Which workflow do I need?
+
+Run each workflow from **Actions → Run workflow** on `main`. Wait for each run to succeed before continuing.
+
+| Goal | Workflow | Input |
+| --- | --- | --- |
+| Test a OneSpace package | [Build OneSpace PRD](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/build-prd.yml) | No inputs. Save the **run ID** from the build summary. |
+| Publish OneSpace on GitHub | [Release OneSpace PRD](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/release-prd.yml) | Set `build_run_id` to that run ID. Run `check`, review the summary, then run `publish` with the same ID. |
+| Publish that release to Nextcloud | [Publish OneSpace to Nextcloud App Store](https://github.com/Bee-Flow/nextcloud-onespace/actions/workflows/app-store.yml) | Set `version` to the latest stable **GitHub tag**, including the initial `v`. Run `check`, review the summary, then run `publish` with the same tag. |
+
+**Bee Flow Assistant has a separate release cycle.** Its [OneSpace extension workflow](https://github.com/Bee-Flow/Bee-Flow/actions/workflows/onespace-extension.yml) lives in `Bee-Flow/Bee-Flow`. Leave `signature` empty for a test build. Follow the [extension signing and publication guide](https://github.com/Bee-Flow/Bee-Flow/blob/main/nextcloud-onespace-extension/README.md#publish-an-extension-release) to compare the ZIP, sign it locally and submit only the detached signature. The extension uses its own key and skips the App Store. Administrators [install or update it in OneSpace](extensions.md#install-bee-flow-from-onespace).
+
 ## Release numbers
 
 Use the planned release date in Amsterdam. The first GitHub release of a day uses `vYYYY.MM.DD`. For another release on that date, append `.2`, then `.3` and so on. Each existing tag reserves its number. Retrying a build before publication keeps the same number.

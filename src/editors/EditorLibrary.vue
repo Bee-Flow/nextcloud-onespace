@@ -15,7 +15,7 @@ import {
 } from '@lucide/vue'
 import { t, locale } from '../shared/i18n.js'
 import { editorLabel } from '../shared/editor-types.js'
-import { parent, formats, untitled, errorMessage, checkSource } from './documents.js'
+import { displayName, parent, formats, untitled, errorMessage, checkSource } from './documents.js'
 import { recent } from './files.js'
 import FilePicker from './FilePicker.vue'
 
@@ -26,7 +26,7 @@ const choices = previews(props.kind)
 const photo = props.kind === 'photoeditor'
 const description = computed(() => {
   if (photo) return t('Open een JPEG-, PNG- of WebP-bestand en bewaar het resultaat als kopie.')
-  if (props.kind === 'diagrams') return t('Open en exporteer draw.io-, GraphML- en Visio-diagrammen (.vsdx).')
+  if (props.kind === 'diagrams') return ''
   return t('Verzamel ideeën, teken en stem samen op een gedeeld bord.')
 })
 const fileIcon = photo ? Image : props.kind === 'whiteboards' ? PanelsTopLeft : Workflow
@@ -108,7 +108,7 @@ onMounted(() => {
       <div class="oe-titleblock">
         <div>
           <h1>{{ editorLabel(kind) }}</h1>
-          <p>{{ description }}</p>
+          <p v-if="description">{{ description }}</p>
         </div>
         <div class="oe-open">
           <button class="oe-btn oe-secondary" @click="input.click()"><Upload />{{ t('Van apparaat') }}</button>
@@ -159,7 +159,7 @@ onMounted(() => {
           }}
         </div>
         <div v-else :class="photo ? 'oe-gallery' : 'oe-list'">
-          <button v-for="item of items" :key="item.id" :title="item.path" @click="emit('open', item.id)">
+          <button v-for="item of items" :key="item.id" :title="displayName(item.path)" @click="emit('open', item.id)">
             <span v-if="photo" class="oe-preview">
               <Image /><img
                 v-if="item.preview"
@@ -170,7 +170,7 @@ onMounted(() => {
               />
             </span>
             <component :is="fileIcon" v-else class="oe-symbol" />
-            <span class="oe-filename">{{ item.name }}</span>
+            <span class="oe-filename">{{ displayName(item.name) }}</span>
             <span v-if="!photo" class="oe-location">{{
               parent(item.path) === '/' ? t('Mijn bestanden') : parent(item.path)
             }}</span>

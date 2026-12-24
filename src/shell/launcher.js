@@ -7,7 +7,7 @@ import { createLauncherView, bindLauncher, link } from './launcher-view.js'
 const keywords = {
   planner: 'deck kanban board bord sprint planning poker',
   tasks: 'my tasks mijn taken todo to do taak',
-  diagrams: 'diagram visio vsdx drawio flowchart schema',
+  diagrams: 'diagram visio vsdx graphml flowchart schema',
   photoeditor: 'image photo editor photos foto bewerken',
   whiteboards: 'whiteboard miro canvas brainstorm workshop',
   calendar: 'kalender calendar afspraaklinks afspraken vergadering boekingen bookings meeting plannen',

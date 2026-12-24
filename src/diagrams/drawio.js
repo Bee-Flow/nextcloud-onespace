@@ -15,7 +15,6 @@ import { attr, child, children, inflatePage, invalid, numeric, parseXml, plainLa
 import { readBend, translatedBend } from './bends.js'
 import { canHaveDetail, canHaveIcon } from './catalog.js'
 import { glyphs } from './icons.js'
-import { drawio } from './write.js'
 
 function parseStyle(value) {
   if (value.length > 65536) tooLarge()
@@ -254,8 +253,5 @@ export function readDrawio(text) {
     if (!content) invalid()
     root = parseXml(content.startsWith('%3C') ? decodeURIComponent(content) : content)
   }
-  const pages = readPages(root)
-  // Only an exact, lossless round trip can update a file in place. Foreign cells,
-  // metadata, pages in a compressed container and embedded SVGs stay untouched.
-  return { pages, converted: drawio(pages) !== text.trim() }
+  return { pages: readPages(root), converted: true }
 }

@@ -28,13 +28,13 @@ This preview uses a fictional Project Atlas board and a locally tested OneSpace 
 
 ## From a board to one card
 
-Open **Bee Flow** in the top bar and share the Planner board with the chat. This example uses **Ask before each step**. You can also choose **Read only** for a question about the current work.
+Open **Bee Flow** in the top bar and share the Planner board with the chat. This example uses **Ask before each change**. You can also choose **Read only** for a question about the current work.
 
 > Which cards are blocking the sign-in flow? Suggest the next step for each one.
 
 [![Bee Flow beside the Project Atlas board, with a question about blocked cards](images/bee-flow/planner.png)](images/bee-flow/planner.png)
 
-Open a card and check its title above the chat. Here the shared context changes to **ATL-3 · Design the sign-in flow**. With **Ask before each step** you can review proposed changes as you go.
+Open a card and check its title above the chat. Here the shared context changes to **ATL-3 · Design the sign-in flow**. With **Ask before each change** you can review proposed changes as you go.
 
 > Add a checklist item to test password recovery on mobile. Keep the existing steps and save the card.
 
@@ -80,7 +80,7 @@ In a PPTX presentation, select a slide to change its title, edit text or shapes,
 
 ## Work in an editor
 
-OneSpace 2.8 and the optional Bee Flow for OneSpace extension 1.3 add actions for the three editors. Open a file and choose what to share. Examples to try with an available service include the following.
+These actions require OneSpace 2.8 or later and **extension 1.3 or later**. The [1.2.0 release](https://github.com/Bee-Flow/Bee-Flow/releases/tag/onespace-extension-v1.2.0) does not include them. Check the installed version under **Administration settings → OneSpace → Extensions**. [Smart fill](photo-editor.md) requires OneSpace 2.8.1 and extension 1.3.1 or later.
 
 | In this editor | Ask Bee Flow to… |
 | --- | --- |
@@ -92,18 +92,29 @@ The editor supplies limited context for the current view. The photo commands wor
 
 ## Choose what Bee Flow can do
 
-Choose **Screen only** to work with the shared page or **Screen and apps** to include connected Nextcloud tools. Open **Selected** to inspect the shared sections and **Actions** to see available controls. A partial selection is read-only. Choose **Share with this chat** when you are ready.
-
-[![Access menu showing the two sources, four permission modes and controls for sharing across apps](images/bee-flow/permissions.png)](images/bee-flow/permissions.png)
+In the updated panel, open a private chat and choose **Share page**. Check the page name, then choose a permission. Open **Scope** to see what will be shared. **Screen only** uses the visible controls. **Screen and apps** also allows connected Nextcloud tools. Sharing selected sections limits the page to reading.
 
 | Permission | What happens |
 | --- | --- |
-| **Ask before each step** | The default. Review the action, target and input before it runs. |
-| **Remember by action** | Allow a step once or remember that kind of action for this chat. |
-| **Full access** | After you opt in, Bee Flow can make changes and send messages within your permissions. It can still ask when unsure. Use this only with trusted content. |
+| **Ask before changes** | Review each proposed change. This is the default. |
+| **Automatic** | After confirmation, Bee Flow can work through several steps, including sending messages. Some actions still require approval. |
 | **Read only** | Ask questions about the shared information without changing it. |
 
-**Stop sharing** ends live access. It does not undo actions or remove messages. The configured model provider may process shared information and tool results with a question. Replies can contain details from the page.
+For example, with a compatible private chat and a connected calendar, ask Bee Flow to find 30 minutes for focused work today and add a calendar entry. Review the current step above the conversation. Expand it to check recent screen actions and switch back to **Ask first**. **Stop** ends sharing and cancels pending steps. It cannot undo completed actions or recall a request that has already reached an app.
+
+Automatic mode applies to this sharing session. Changing the scope or switching to a partial selection removes automatic permission. A full-screen chat can show a snapshot while the underlying controls are hidden. The configured model provider may process shared information and tool results with a question. Replies can contain details from the page.
+
+The [earlier sharing menu](images/bee-flow/permissions.png) shown in the demo had a fourth option, **Remember by action**. Earlier versions use **Share screen**, **Ask before each change** and **Full access** for the corresponding controls.
+
+## Move items and use other apps
+
+Open the app beside Bee Flow, choose **Share page** and describe the item and its destination. For example, ask “Move Review designs to In progress” or “Move Review designs before Prepare launch.” Planner uses the board’s normal save action and checks the resulting card order. The board must be editable and manual ordering must be available.
+
+Other apps can work without a dedicated integration. Bee Flow looks for visible, named controls, including disclosure buttons, menus, tabs and empty date and time fields. Similar buttons can be distinguished by their row headings. In a long list, **Show more actions** reveals another group of controls.
+
+For drag and drop, Bee Flow can select a visible item and then offer destinations. Selecting an item leaves the app unchanged. With **Ask before changes**, check the item and destination before allowing the drop. **Drop accepted** means the app handled the gesture. Check that the app saved the result. If you see **Check result**, inspect the app before trying again.
+
+Hidden, ambiguous and sensitive targets are excluded. Some apps need a physical pointer, draw controls on a canvas or embed another site. You may need to complete those steps yourself. Full-screen snapshots are read-only.
 
 ## What you need
 

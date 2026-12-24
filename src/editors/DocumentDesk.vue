@@ -19,7 +19,7 @@ import { startFileTask } from '../shared/task-draft.js'
 import BoardConflict from './BoardConflict.vue'
 import HistoryDialog from './HistoryDialog.vue'
 import { editorLabel } from '../shared/editor-types.js'
-import { checkSource, errorMessage, fileStem, formats, parent, untitled } from './documents.js'
+import { displayName, checkSource, errorMessage, fileStem, formats, parent, untitled } from './documents.js'
 import { storeFile } from './files.js'
 import { useBoardSync } from './useBoardSync.js'
 import { useFileAccess } from './useFileAccess.js'
@@ -233,8 +233,8 @@ defineExpose({ path, unsaved, busy })
       >
         <ArrowLeft />
       </button>
-      <div ref="title" class="oe-identity" :title="filename + ' · ' + status">
-        <strong>{{ filename }}</strong>
+      <div ref="title" class="oe-identity" :title="displayName(filename) + ' · ' + status">
+        <strong>{{ displayName(filename) }}</strong>
         <span role="status">
           <LockKeyhole v-if="readOnly" /><LoaderCircle v-else-if="busy || saving" class="oe-spin" />
           <CloudOff v-else-if="conflict || sync.problem.value" /><CloudCheck

@@ -6,7 +6,7 @@ Choose **All apps** and open [Diagrams](diagrams.md), [Photo editor](photo-edito
 
 | Editor | What opens | What Save does |
 | --- | --- | --- |
-| Diagrams | Draw.io XML, embedded Draw.io SVG, GraphML and Visio .vsdx | Creates an editable .drawio file. Only a native diagram that can be read back faithfully can replace the existing file. Use Export to make a .vsdx copy. |
+| Diagrams | GraphML, legacy diagram XML, editable SVG and Visio .vsdx | Saves all pages in an editable .graphml file. Only a native diagram that can be read back faithfully can replace the existing file. Use Export to make a .vsdx copy. |
 | Photo editor | JPEG, PNG and WebP | Renders a new PNG in the folder you choose. The source and its access permissions stay intact. Review your destination folder before sharing a redacted photo. |
 | Whiteboards | OneSpace .osboard files. Use Templates to bring in supported Excalidraw content. | Creates a board in Files, then synchronizes subsequent edits to that board. Local copies and unsaved boards have no live participants. |
 

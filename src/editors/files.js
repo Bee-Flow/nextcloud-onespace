@@ -142,7 +142,7 @@ export async function openDocument(kind, id, signal) {
     return { file, source: boardSource(file, content) }
   }
   const { content, ...file } = await metadata(id, kind === 'diagrams' ? { snapshot: true } : {}, signal)
-  if (kind === 'diagrams' && file.name.toLowerCase().endsWith('.drawio')) {
+  if (kind === 'diagrams' && /\.(?:graphml|drawio)$/i.test(file.name)) {
     checkSource(kind, file.name, file.bytes)
     if (!file.revision || typeof content !== 'string') throw stale()
     const source = new Blob([content], { type: 'application/xml' })
@@ -158,7 +158,7 @@ export async function openDocument(kind, id, signal) {
 export async function storeFile(path, data, original, signal) {
   const headers = { 'Content-Type': data.type || 'application/octet-stream' }
   if (original) {
-    if (!original.revision || !original.editable || !original.name.toLowerCase().endsWith('.drawio')) throw stale()
+    if (!original.revision || !original.editable || !original.name.toLowerCase().endsWith('.graphml')) throw stale()
     const response = await editorRequest(
       original.id,
       'diagram',

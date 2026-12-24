@@ -108,7 +108,7 @@ const events = () => page.evaluate(() => window.events)
 const screenshot = async (name) => {
   if (process.env.DIAGRAM_SHOTS) await page.screenshot({ path: process.env.DIAGRAM_SHOTS + '/' + name + '.png' })
 }
-async function mount(bytes = null, filename = 'Design.drawio', readOnly = false) {
+async function mount(bytes = null, filename = 'Design.graphml', readOnly = false) {
   await page.evaluate(
     (args) => window.mount(...args),
     [bytes == null ? null : Buffer.from(bytes).toString('base64'), filename, readOnly],
@@ -231,11 +231,16 @@ async function interactions() {
   await button('Page 1').click()
   assert.equal((await state()).page.id, 'p1')
   const persisted = await xml()
-  const xmlFile = await exportFile('Draw.io · all pages')
-  assert.equal(xmlFile.filename, 'Design.drawio')
+  const xmlFile = await exportFile('GraphML · all pages')
+  assert.equal(xmlFile.filename, 'Design.graphml')
   assert.equal(xmlFile.bytes.toString(), persisted)
+  assert.equal(persisted.match(/<graph id=/g).length, 2)
+  assert.deepEqual(await mount(persisted.replace('<graph id=', '<graph custom="keep" id=')), ['converted', 'ready'])
+  assert.deepEqual(await mount(xmlFile.bytes, xmlFile.filename), ['ready'])
+  assert.equal((await state()).pages.length, 2)
+  assert.equal(await xml(), persisted)
   const svg = await exportFile('SVG · current page')
-  assert.equal(svg.filename, 'Design.drawio.svg')
+  assert.equal(svg.filename, 'Design.diagram.svg')
   assert.ok(svg.bytes.toString().startsWith('<svg'))
   assert.doesNotMatch(svg.bytes.toString(), /<(?:script|image|foreignObject)\b|(?:href|onload|onclick)=/)
   assert.match(svg.bytes.toString(), /content="&lt;mxfile/)

@@ -11,8 +11,11 @@ export async function readDiagram(blob, filename) {
   const bytes = new Uint8Array(await blob.arrayBuffer())
   if (/\.vsdx$/i.test(filename) || (bytes[0] === 80 && bytes[1] === 75)) return readVisio(bytes)
   if (bytes.length === 0) invalid()
-  if (/\.graphml$/i.test(filename)) return readGraphml(decode(bytes))
-  const result = readDrawio(decode(bytes))
-  if (!/\.drawio$/i.test(filename)) result.converted = true
-  return result
+  if (/\.graphml$/i.test(filename)) {
+    const result = readGraphml(decode(bytes))
+    // TextDecoder removes a UTF-8 BOM. Native saves must match the original bytes.
+    if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) result.converted = true
+    return result
+  }
+  return readDrawio(decode(bytes))
 }

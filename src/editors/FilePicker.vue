@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { ChevronRight, CornerLeftUp, Folder, Cloud, File, Save, Search, LoaderCircle } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { listFiles } from './files.js'
-import { child, parent, formats, saveName, errorMessage } from './documents.js'
+import { displayName, child, parent, formats, saveName, errorMessage } from './documents.js'
 import EditorDialog from './EditorDialog.vue'
 
 const props = defineProps({
@@ -126,10 +126,12 @@ function confirm() {
               class="oe-btn"
               type="button"
               :disabled="save && !item.folder"
-              :title="item.name"
+              :title="item.folder ? item.name : displayName(item.name)"
               @click="choose(item)"
             >
-              <Folder v-if="item.folder" class="oe-folder" /><File v-else /><span>{{ item.name }}</span
+              <Folder v-if="item.folder" class="oe-folder" /><File v-else /><span>{{
+                item.folder ? item.name : displayName(item.name)
+              }}</span
               ><ChevronRight v-if="item.folder" />
             </button>
           </template>

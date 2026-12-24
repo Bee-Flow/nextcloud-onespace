@@ -29,7 +29,7 @@ defineOptions({ name: 'DiagramEditor' })
 const props = defineProps({
   active: Boolean,
   source: { type: Blob, default: null },
-  filename: { type: String, default: 'Diagram.drawio' },
+  filename: { type: String, default: 'Diagram.graphml' },
   readOnly: Boolean,
 })
 const emit = defineEmits(['ready', 'error', 'dirty', 'converted'])

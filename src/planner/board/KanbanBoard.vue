@@ -1,6 +1,9 @@
 <script setup>
 import { t, n } from '../../shared/i18n.js'
 import { ref, computed } from 'vue'
+import { panelEntry } from '../../shared/workspace-panel.js'
+import { navigation } from '../../shared/nextcloud.js'
+import { bindCardMove } from './card-move.js'
 import {
   Plus,
   Ellipsis,
@@ -52,8 +55,11 @@ function move({ to, item, before }) {
   const id = item.dataset.card
   const list = to.dataset.column
   if (!id || !list || id === before) return
-  p.change('card.move', { id, list, before: before || to.dataset.next || '' })
+  return p.change('card.move', { id, list, before: before || to.dataset.next || '' })
 }
+const { locked, vMoveTarget, oneSpaceMove } = bindCardMove({ p, area, lanes, batch, move })
+const connected = !!panelEntry(navigation)
+
 function remove(list) {
   p.confirm(
     t('Kolom verwijderen?'),
@@ -67,6 +73,7 @@ function remove(list) {
   <div
     ref="area"
     class="pl-board"
+    :oneSpaceMove.prop="connected ? oneSpaceMove : null"
     @scroll.passive="scrolled"
     role="region"
     :aria-label="t('Kanbanbord')"
@@ -165,6 +172,7 @@ function remove(list) {
       <div class="pl-lane-scroll">
         <div
           class="pl-stack"
+          v-move-target="lane"
           :data-column="lane.id"
           :data-next="batch.next(lane)"
           v-sort="{
@@ -173,10 +181,10 @@ function remove(list) {
             direction: 'vertical',
             drag,
             change: move,
-            lock: !p.edit || p.busy || !!p.filters.sort,
+            lock: locked,
           }"
         >
-          <KanbanCard v-for="card in batch.items(lane)" :key="card.id" :card="card" />
+          <KanbanCard v-for="card in batch.items(lane)" :key="card.id" v-move-target="card" :card="card" />
           <div v-if="!lane.cards.length && !p.dragging && (!p.edit || lane.total)" class="pl-lane-empty">
             {{ lane.total ? t('Geen kaarten binnen de filters') : t('Geen kaarten') }}
           </div>
