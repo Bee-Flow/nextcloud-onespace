@@ -4,9 +4,27 @@
 
 Keep the work in view while you ask a question or make a change. The Project Atlas team is preparing a client pilot. Follow their work from a blocked card to a review meeting, then open the budget, the research notes and the slides.
 
-[Planner](#from-a-board-to-one-card) · [Calendar](#make-room-for-the-review) · [Excel](#check-the-budget) · [Word and PowerPoint](#prepare-the-brief-and-slides) · [Access](#choose-what-bee-flow-can-do) · [Setup](#what-you-need)
+[Planner and Bee Flow preview](#planner-and-bee-flow-preview) · [Planner](#from-a-board-to-one-card) · [Calendar](#make-room-for-the-review) · [Excel](#check-the-budget) · [Word and PowerPoint](#prepare-the-brief-and-slides) · [Access](#choose-what-bee-flow-can-do) · [Setup](#what-you-need)
 
 These English screenshots show the optional extension in a local OneSpace workspace with fictional data and simulated service responses. The questions are drafts. No prompt was sent to a model. Select any screenshot to open it at full size.
+
+## Planner and Bee Flow preview
+
+This preview uses a fictional Project Atlas board and a locally tested OneSpace and Bee Flow build. The approval and activity screenshots show a simulated card move. The prompt in the Automatic screenshot is a draft.
+
+[![Bee Flow beside the Project Atlas board in Planner](images/bee-flow/atlas-bee-flow.png)](images/bee-flow/atlas-bee-flow.png)
+
+| Page access | Automatic mode |
+| --- | --- |
+| [![Page access with Read only, Ask before changes and Automatic](images/bee-flow/atlas-page-access.png)](images/bee-flow/atlas-page-access.png) | [![Draft request to move a card and find remaining blocked tasks](images/bee-flow/atlas-automatic.png)](images/bee-flow/atlas-automatic.png) |
+
+| Approve a move | Review the activity |
+| --- | --- |
+| [![Approval to move Fix mobile search filters to In review](images/bee-flow/atlas-approve-move.png)](images/bee-flow/atlas-approve-move.png) | [![The moved card in In review and the result in Screen actions](images/bee-flow/atlas-move-activity.png)](images/bee-flow/atlas-move-activity.png) |
+
+| Planner board | Planner insights | Mobile |
+| --- | --- | --- |
+| [![Four columns on the Project Atlas board](images/bee-flow/atlas-board.png)](images/bee-flow/atlas-board.png) | [![Project Atlas due dates, workload and blockers](images/bee-flow/atlas-insights.png)](images/bee-flow/atlas-insights.png) | [![Bee Flow on a phone showing a shared Planner snapshot](images/bee-flow/atlas-mobile.png)](images/bee-flow/atlas-mobile.png) |
 
 ## From a board to one card
 
