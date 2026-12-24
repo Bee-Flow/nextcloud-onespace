@@ -9,7 +9,7 @@ import { mediaKey, visioBytes } from './visioExport.js'
 import { drawio } from './write.js'
 
 export function xmlBlob(pages) {
-  return new Blob([drawio(pages)], { type: 'application/xml;charset=utf-8' })
+  return new Blob([graphml(pages)], { type: 'application/graphml+xml;charset=utf-8' })
 }
 
 // Render from validated model data. Never copy imported SVG, HTML, external
@@ -99,12 +99,12 @@ export async function visioBlob(pages) {
 
 export async function download(editor, filename, format) {
   const page = editor.page
-  const name = filename.replace(/\.(?:drawio(?:\.svg)?|xml|vsdx|graphml)$/i, '').replace(/[/\\]/g, '-') || 'Diagram'
-  const extension = format === 'svg' ? 'drawio.svg' : format
+  const name =
+    filename.replace(/\.(?:diagram\.svg|drawio(?:\.svg)?|xml|vsdx|graphml)$/i, '').replace(/[/\\]/g, '-') || 'Diagram'
+  const extension = format === 'svg' ? 'diagram.svg' : format
   const formats = {
-    drawio: () => xmlBlob(editor.pages),
+    graphml: () => xmlBlob(editor.pages),
     vsdx: () => visioBlob(editor.pages),
-    graphml: () => new Blob([graphml(page)], { type: 'application/graphml+xml;charset=utf-8' }),
     svg: () => svgBlob(page),
     png: () => pngBlob(page),
   }

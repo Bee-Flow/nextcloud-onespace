@@ -105,7 +105,7 @@ export async function imports({ mount, state, item, xml }) {
     }
   }
   const reused = graph.replaceAll('check', 'item1')
-  assert.deepEqual(await mount(reused), ['converted', 'ready'])
+  assert.deepEqual(await mount(reused, 'reused.drawio'), ['converted', 'ready'])
   const rewritten = await xml()
   assert.deepEqual(await mount(rewritten), ['ready'])
   assert.equal((await item('item1')).type, 'decision')
@@ -125,7 +125,7 @@ export async function imports({ mount, state, item, xml }) {
     '<!DOCTYPE x [<!ENTITY x "z">]>' + graph,
     '<mxGraphModel><root><mxCell id="x" parent="x"/></root></mxGraphModel>',
   ]) {
-    const result = await mount(file)
+    const result = await mount(file, 'invalid.xml')
     assert.ok(result[0].startsWith('error:'))
     assert.equal((await state()).ready, false)
   }
@@ -153,14 +153,24 @@ export async function graphs({ mount, item, xml, exportFile }) {
   assert.equal((await item('ab')).arrows, 'none')
   assert.equal((await item('ab')).stroke, '#112233')
   const persisted = await xml()
-  const file = await exportFile('GraphML · current page')
+  const file = await exportFile('GraphML · all pages')
   assert.equal(file.filename, 'external.graphml')
   assert.match(file.bytes.toString(), /edgedefault="undirected"/)
-  assert.deepEqual(await mount(file.bytes, file.filename), ['converted', 'ready'])
+  assert.deepEqual(await mount(file.bytes, file.filename), ['ready'])
   assert.equal(await xml(), persisted)
+  assert.deepEqual(await mount('\uFEFF' + persisted, file.filename), ['converted', 'ready'])
   const graph = '<graph id="x" edgedefault="directed"><node id="a"/></graph>'
+  const mixed = graph.replace(' id="x"', '') + graph.replace('id="x"', 'id="p1"')
+  assert.deepEqual(await mount(`<graphml xmlns="${namespace}">${mixed}</graphml>`, file.filename), [
+    'converted',
+    'ready',
+  ])
+  const normalized = await xml()
+  assert.match(normalized, /<graph id="p1"/)
+  assert.deepEqual(await mount(normalized), ['ready'])
   for (const body of [
     graph + graph,
+    graph.replace('id="x"', 'id="é"').repeat(2),
     '<graph edgedefault="directed"><node id="n">' + graph + '</node></graph>',
     graph.replace('</graph>', '<hyperedge id="h"/></graph>'),
     graph.replace('</graph>', '<edge source="a" target="a"/></graph>'),

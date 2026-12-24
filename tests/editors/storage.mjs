@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { createItem } from '../../src/whiteboards/model.js'
+import { canHaveDetail, canHaveIcon, symbols } from '../../src/diagrams/catalog.js'
+import { graphml } from '../../src/diagrams/graphml.js'
+import { glyphs } from '../../src/diagrams/icons.js'
+import { createPage, makeConnector, makeShape } from '../../src/diagrams/model.js'
 import { account } from './session.mjs'
 
 // Run against the disposable editor fixture, with independent DAV and app sessions.
@@ -44,6 +48,47 @@ async function exercise(extension, render) {
   }
   const first = await open()
   assert.equal(first.content, original)
+  const incompatible = [
+    original.replace('>process<', '>custom<'),
+    original.replace('>cloud<', '>unknown-glyph<'),
+    original.replace('>system<', '>process<'),
+    original.replace('>system<', '>heading<'),
+    original.replace('>system<', '>symbol<'),
+    original.replace('R&amp;D', 'R&#10;D'),
+    original.replace('Original', 'First&#13;Second'),
+    original.replace('key="edge-stroke">#617997<', 'key="edge-stroke">none<'),
+    original.replace('edgedefault="directed"', 'edgedefault="undirected"'),
+    original.replace('edgedefault="undirected"', 'edgedefault="directed"'),
+  ]
+  if (extension === 'graphml') {
+    const manyIcons = graphml([
+      {
+        ...createPage(),
+        shapes: Array.from({ length: 1120 }, (_, i) => makeShape('s' + i, 'system', { icon: 'cloud' })),
+      },
+    ]).replaceAll('>cloud<', '>rust<')
+    assert.equal((await save(first, manyIcons)).status(), 422)
+    for (const invalid of [
+      ...incompatible,
+      diagram('Other'),
+      original.replace(/<graph id=.*<\/graph>/, '<graph/>'),
+      original.replace('id="p2"', 'id="p1"'),
+      original.replace('id="m"', 'id="n"'),
+      original.replace(' target="m"', ''),
+      original.replace(' target="m"', ' target="missing"'),
+      original.replace(' target="m"', ' target="n"'),
+      original.replace('key="node-label"', 'key="node-custom"'),
+      original.replace('attr.name="label"', 'attr.name="custom"'),
+      original.replace('>1200<', '>12001<'),
+      original.replace('Original', 'x'.repeat(1025)),
+      original.replace('<graph id=', '<graph custom="x" id='),
+      original.replace('<node ', '<script '),
+      original.replace('Original', '<![CDATA[Original]]>'),
+    ]) {
+      assert.equal((await save(first, invalid)).status(), 422)
+      assert.equal(await read(), original)
+    }
+  }
   const edited = render('Approved')
   const response = await save(first, edited)
   assert.equal(response.status(), 200)
@@ -74,12 +119,49 @@ async function exercise(extension, render) {
   const retry = await save(await open(), render('Approved again'))
   assert.equal(retry.status(), 200)
   assert.equal(await read(), render('Approved again'))
+  if (extension === 'graphml') {
+    const catalog = graphml([
+      {
+        ...createPage(),
+        shapes: [
+          ...Array.from(symbols.keys(), (type, index) =>
+            makeShape('s' + index, type, {
+              icon: canHaveIcon(type) ? 'cloud' : '',
+              detail: canHaveDetail(type) ? 'Details' : '',
+            }),
+          ),
+          ...Array.from(glyphs.keys(), (icon, index) => makeShape('g' + index, 'system', { icon })),
+        ],
+      },
+    ])
+    assert.equal((await save(await open(), catalog)).status(), 200)
+    assert.equal(await read(), catalog)
+    for (const imported of [...incompatible, original.replace('key="node-label"', 'key="external"')]) {
+      assert.notEqual(imported, original)
+      assert.ok((await owner.client.put(dav, { headers: owner.headers, data: imported })).ok())
+      assert.equal((await save(await open(), original)).status(), 409)
+      assert.equal(await read(), imported)
+    }
+  }
   console.log(extension, 'shared save, same-length DAV update, competing writes, exact readback and retry')
 }
 
 try {
   await exercise('osboard', board)
   await exercise('drawio', diagram)
+  await exercise('graphml', (label) =>
+    graphml([
+      {
+        ...createPage(),
+        shapes: [
+          makeShape('n', 'process', { label }),
+          makeShape('m', 'system', { label: '  ', detail: 'R&D', icon: 'cloud', x: 260 }),
+        ],
+        connectors: [makeConnector('e', 'n', 'm', { bendX: 230, bendY: 110 })],
+      },
+      createPage('p2', 'Blank'),
+    ]),
+  )
 } finally {
   await Promise.all([owner.client.dispose(), editor.client.dispose()])
 }

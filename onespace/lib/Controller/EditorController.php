@@ -68,7 +68,7 @@ final class EditorController extends Controller {
         $best = null;
         foreach ($folder->getById($id) as $file) {
             if (!$file instanceof File || !$file->isReadable() || !$folder->isSubNode($file)
-                || !preg_match('/\.(?:osboard|drawio|drawio\.svg|vsdx|graphml|xml|png|jpe?g|webp)\z/iD', $file->getName())
+                || !preg_match('/\.(?:osboard|drawio|drawio\.svg|diagram\.svg|vsdx|graphml|xml|png|jpe?g|webp)\z/iD', $file->getName())
                 || ($board && !str_ends_with(strtolower($file->getName()), '.osboard'))) {
                 continue;
             }
@@ -123,7 +123,7 @@ final class EditorController extends Controller {
         try {
             [$file, $path] = $this->resolve($user, $id, $join || $leave);
             $result = $this->metadata($file, $path, $user);
-            if (!$leave && preg_match('/\.(?:osboard|drawio)\z/iD', $file->getName())) {
+            if (!$leave && preg_match('/\.(?:osboard|drawio|graphml)\z/iD', $file->getName())) {
                 $result = $this->documents->snapshot($file, $result, $since, $snapshot, $changes);
             }
             if ($join || $leave) {
@@ -235,7 +235,7 @@ final class EditorController extends Controller {
         }
         if (!preg_match('/\A[a-f0-9]{64}\z/D', $revision)
             || ($changes !== '' && (!$board || $content !== ''))
-            || ($changes === '' && !($board ? BoardDocument::valid($content) : DiagramDocument::valid($content)))) {
+            || ($changes === '' && !($board ? BoardDocument::valid($content) : DiagramDocument::valid($expectedPath, $content)))) {
             return $this->reply([], 422);
         }
         $lock = 'onespace/document-' . $id;
@@ -245,7 +245,7 @@ final class EditorController extends Controller {
             $this->locks->acquireLock($lock, ILockingProvider::LOCK_EXCLUSIVE);
             $owned = true;
             [$file, $path] = $this->resolve($user, $id, $board);
-            if (!$board && (!str_ends_with(strtolower($file->getName()), '.drawio') || $expectedPath !== $path)) {
+            if (!$board && $expectedPath !== $path) {
                 return $this->reply([], 409);
             }
             if (!$file->isUpdateable()) {

@@ -1,4 +1,5 @@
 <script setup>
+import { displayName } from './documents.js'
 import { ref, shallowRef, onBeforeUnmount, onMounted } from 'vue'
 import { ExternalLink, History, LoaderCircle } from '@lucide/vue'
 import { t, locale } from '../shared/i18n.js'
@@ -36,7 +37,7 @@ onBeforeUnmount(() => controller.abort())
   <EditorDialog :title="t('Versiegeschiedenis')" @close="$emit('close')">
     <div class="oe-history">
       <strong
-        ><History aria-hidden="true" /><bdi>{{ file.name }}</bdi></strong
+        ><History aria-hidden="true" /><bdi>{{ displayName(file.name) }}</bdi></strong
       >
       <p v-if="loading" role="status"><LoaderCircle class="oe-spin" />{{ t('Versies ophalen…') }}</p>
       <div v-else-if="failed">

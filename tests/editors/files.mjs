@@ -7,6 +7,8 @@ const stamp = String(Date.now()).slice(-8)
 await testWorkspace(['designer'], async ({ designer }) => {
   const { page, visit, client, dav, headers, capture } = designer
   await visit('diagrams')
+  await page.locator('.oe-titleblock h1').waitFor()
+  assert.equal(await page.locator('.oe-titleblock p').count(), 0)
   await button(page, 'Flowchart').click()
   const node = page.locator('.od-sheet [data-item="b"]')
   await node.dblclick()
@@ -16,10 +18,11 @@ await testWorkspace(['designer'], async ({ designer }) => {
   await capture('diagram-flow')
   const filename = 'Invoice ' + stamp
   const id = await saveAs(designer, 'diagrams', filename)
-  const path = dav(filename + '.drawio')
+  const path = dav(filename + '.graphml')
   const source = await (await client.get(path, { headers })).text()
+  assert.match(source, /^<graphml xmlns=/)
   assert.match(source, /Review amount/)
-  console.log('Editable .drawio saved to Nextcloud Files')
+  console.log('Editable .graphml saved to Nextcloud Files')
   const busy = [423, 409]
   await page.route('**/editors/' + id + '/open', (route) => route.fulfill({ status: busy.shift(), json: [] }), {
     times: 2,
@@ -51,7 +54,7 @@ await testWorkspace(['designer'], async ({ designer }) => {
   await button(page, 'Open from Files').click()
   await page
     .locator('.oe-picker')
-    .getByText(filename + '.drawio', { exact: true })
+    .getByText(filename + '.graphml', { exact: true })
     .click()
   await node.waitFor()
   assert.match(await node.textContent(), /Server change/)

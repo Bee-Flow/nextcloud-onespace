@@ -14,7 +14,7 @@ export const numeric = (value, fallback = 0) => {
 }
 
 export function invalid() {
-  throw Error(t('Ongeldig of niet-ondersteund diagram. Kies een draw.io-bestand of een Visio-tekening (.vsdx).'))
+  throw Error(t('Ongeldig of niet-ondersteund diagram. Kies een GraphML-bestand of een Visio-tekening (.vsdx).'))
 }
 
 export function tooLarge() {

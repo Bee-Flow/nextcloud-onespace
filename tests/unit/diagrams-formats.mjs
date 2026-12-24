@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { deflateSync, strToU8, zipSync } from 'fflate'
 import { encodedGlyph, glyphs, glyphStyle, iconGroups } from '../../src/diagrams/icons.js'
+import { symbols } from '../../src/diagrams/catalog.js'
 import { LIMITS, checkLimits, createPage, makeShape } from '../../src/diagrams/model.js'
 import { drawio } from '../../src/diagrams/write.js'
 import { graphml } from '../../src/diagrams/graphml.js'
 import { escapeXml, inflatePage, plainLabel, visioParts } from '../../src/diagrams/xml.js'
+import { displayName, fileStem, saveName, accepts } from '../../src/editors/documents.js'
 import { readDiagram } from '../../src/diagrams/import.js'
+
+test('GraphML storage and the editor support the same shapes and encoded icon sizes', () => {
+  const php = readFileSync(new URL('../../onespace/lib/Service/Editors/GraphmlDocument.php', import.meta.url), 'utf8')
+  const shapes = php.match(/const SHAPES = \[([^\]]+)\]/)[1]
+  assert.deepEqual(new Set(Array.from(shapes.matchAll(/'([^']+)'/g), (match) => match[1])), new Set(symbols.keys()))
+  const sizes = php.match(/const ICON_BYTES = \[([^\]]+)\]/)[1]
+  const entries = Array.from(sizes.matchAll(/'([^']+)' => (\d+)/g), ([, key, size]) => [key, Number(size)])
+  assert.deepEqual(new Map(entries), new Map(Array.from(glyphs.keys(), (key) => [key, encodedGlyph(key).length])))
+})
 
 test('system glyphs are distinct, local, portable and include credits when necessary', () => {
   assert.equal(
@@ -39,7 +51,7 @@ test('literal labels and XML attributes are text, including non-Latin characters
   page.shapes = [
     makeShape('s1', 'system', { label: '<script>test</script>', icon: 'github', detail: 'Deploy & verify' }),
   ]
-  for (const xml of [drawio([page]), graphml(page)]) {
+  for (const xml of [drawio([page]), graphml([page])]) {
     assert.doesNotMatch(xml, /<script>/)
     assert.match(xml, /&lt;script&gt;test/)
     assert.match(xml, /Deploy &amp; verify/)
@@ -92,4 +104,17 @@ test('Visio import reads only required parts and rejects excess entries, misrepo
     ),
   )
   assert.equal(read, false)
+})
+
+test('diagram names use GraphML for saves and keep legacy imports recognizable', () => {
+  for (const suffix of ['.drawio', '.DRAWIO.svg', '.graphml', '.diagram.svg', '.vsdx', '.xml']) {
+    assert.ok(accepts('diagrams', 'Budget' + suffix))
+    assert.equal(fileStem('Budget' + suffix), 'Budget')
+    assert.equal(saveName('diagrams', 'Budget' + suffix), 'Budget.graphml')
+  }
+  assert.equal(saveName('diagrams', 'Budget'), 'Budget.graphml')
+  assert.equal(displayName('Budget.drawio'), 'Budget')
+  assert.equal(displayName('Budget.DRAWIO.svg'), 'Budget.svg')
+  assert.equal(displayName('Budget.graphml'), 'Budget.graphml')
+  assert.equal(saveName('diagrams', '../Budget'), '')
 })

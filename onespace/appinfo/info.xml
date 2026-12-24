@@ -16,7 +16,7 @@ Move to **Boards** to assign work and track progress. Plan a sprint from the bac
 ### Create and collaborate in Files
 
 - **Whiteboards** lets your team sketch ideas, discuss sticky notes and vote together. Turn a decision into a task linked to the board.
-- **Diagrams** helps you map a process or design a network. Save editable draw.io files or exchange Visio drawings. Complex diagrams may need adjustments after conversion.
+- **Diagrams** helps you map a process or design a network. Save editable GraphML diagrams or exchange Visio drawings. Complex diagrams may need adjustments after conversion.
 - **Photo editor** lets you crop, adjust colours and retouch a selection with Magic lasso and Smart fill. Redact sensitive details and save a separate copy.
 
 ### Schedule a meeting
@@ -28,7 +28,7 @@ Share a booking link from **Calendar**. Guests can choose an available time with
 Ask Bee Flow to add a checklist to a Planner card or find time for a review. You decide what to share and when to approve changes. [See the assistant in action](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/bee-flow.md)
 
 OneSpace runs on **Nextcloud 35** and respects your existing permissions. Mail, Calendar, Talk and Office features use the corresponding apps or services on your server. Bee Flow requires a separate extension and service.</description>
-  <version>2026.1223.1</version>
+  <version>2026.1224.1</version>
   <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>

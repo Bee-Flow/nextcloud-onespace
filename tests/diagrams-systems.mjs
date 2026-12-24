@@ -6,7 +6,7 @@ export async function systems({ mount, page, state, item, xml, execute, button, 
   await button('Cloud architecture').click()
   assert.equal((await item('apps')).icon, 'kubernetes')
   const baseline = await xml()
-  assert.match(baseline, /osIcon=postgresql;image=data:image\/svg\+xml,/)
+  assert.match(baseline, /<data key="node-icon">postgresql<\/data>/)
   await node('apps').click({ position: { x: 22, y: 15 } })
   const x = (await item('orders')).x
   await canvas.press('Shift+ArrowLeft')
@@ -40,10 +40,13 @@ export async function systems({ mount, page, state, item, xml, execute, button, 
     return [image.width, image.height]
   }, png.bytes.toString('base64'))
   assert.deepEqual(dimensions, [2400, 1480])
-  const file = await exportFile('GraphML · current page')
+  const file = await exportFile('GraphML · all pages')
   assert.match(file.bytes.toString(), /<data key="node-icon">postgresql<\/data>/)
   for (const download of [file, svg]) {
-    assert.deepEqual(await mount(download.bytes, download.filename), ['converted', 'ready'])
+    assert.deepEqual(
+      await mount(download.bytes, download.filename),
+      download === file ? ['ready'] : ['converted', 'ready'],
+    )
     assert.ok((await xml()) === baseline, 'system nodes, labels and connectors roundtrip via ' + download.filename)
   }
   await mount()
@@ -104,9 +107,9 @@ export async function bendPoints({
   await canvas.focus()
   assert.equal((await item('link0')).bendY, 430)
   const withPoint = await xml()
-  assert.match(withPoint, /<Array as="points"><mxPoint x="\d+" y="430"/)
-  const graph = await exportFile('GraphML · current page')
-  assert.deepEqual(await mount(graph.bytes, graph.filename), ['converted', 'ready'])
+  assert.match(withPoint, /<data key="edge-bendY">430<\/data>/)
+  const graph = await exportFile('GraphML · all pages')
+  assert.deepEqual(await mount(graph.bytes, graph.filename), ['ready'])
   assert.ok((await xml()) === withPoint)
   assert.deepEqual(await mount(withPoint), ['ready'])
   assert.equal((await item('link0')).bendY, 430)
@@ -203,7 +206,7 @@ export async function routedArchitecture({ mount, page, node, execute, item, xml
   assert.match(detour, /Q/)
   assert.equal((await item(added.id)).bendY, null)
   const source = await xml()
-  assert.doesNotMatch(source, /<mxPoint/)
+  assert.doesNotMatch(source, /<data key="edge-bendX"/)
   await execute('select', { ids: [] })
   await screenshot('architecture-routed')
   const vector = await exportFile('SVG · current page')

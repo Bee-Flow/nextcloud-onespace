@@ -92,7 +92,8 @@ final class DocumentStorage {
             $this->checkIdentity($file, $id);
             $previous = $this->read($file);
             if (hash('sha256', $previous) !== $revision
-                || (str_ends_with(strtolower($file->getName()), '.drawio') && !DiagramDocument::valid($previous))) {
+                || (!str_ends_with(strtolower($file->getName()), '.osboard')
+                    && !DiagramDocument::valid($file->getName(), $previous))) {
                 throw new \DomainException();
             }
             $oldTag = trim($file->getEtag(), '"');

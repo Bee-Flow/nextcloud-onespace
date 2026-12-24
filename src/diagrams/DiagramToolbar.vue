@@ -27,9 +27,8 @@ const emit = defineEmits(['shelf', 'panel', 'download', 'focus', 'fit'])
 const menu = ref(false)
 const exportButton = ref(null)
 const formats = [
-  ['drawio', t('Draw.io · alle pagina’s'), FileBox],
+  ['graphml', t('GraphML · alle pagina’s'), FileBox],
   ['vsdx', t('Visio (.vsdx) · alle pagina’s'), FileChartColumn],
-  ['graphml', t('GraphML · huidige pagina'), Waypoints],
   ['svg', t('SVG · huidige pagina'), FileCode2],
   ['png', t('PNG · huidige pagina'), FileImage],
 ]

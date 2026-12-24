@@ -12,7 +12,7 @@ Press **/** on Home to filter by name or location. Choose **Search all files** t
 
 Choose **All apps** to open **Diagrams**, **Whiteboards** or **Photo editor**. You can also start from **New** on Home or the file menu in Files.
 
-- Draw service maps and processes on multiple pages. Open a Visio drawing and save an editable draw.io copy. Check converted shapes and connectors before distributing the copy.
+- Draw service maps and processes on multiple pages. Open a Visio drawing and save an editable GraphML copy. Check converted shapes and connectors before distributing the copy.
 - Invite colleagues to a saved whiteboard. Collect notes, discuss a point, vote and turn a decision into a task. Anyone with edit access can change this file. Keep the tab open until the board reports that it has saved.
 - Crop, adjust or redact a photo. Open **Retouch** to select an object using Magic lasso or Magic wand, fill a background or erase a selection. Apply pending changes before saving a separate PNG in Files. Share the edited copy when the original contains private information.
 

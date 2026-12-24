@@ -4,7 +4,11 @@ import { editorFor } from '../shared/editor-types.js'
 import { fileId } from '../shared/file-id.js'
 
 export const formats = {
-  diagrams: { extensions: '.drawio,.vsdx,.graphml,.xml,.drawio.svg', suffix: '.drawio', max: 12 * 1024 * 1024 },
+  diagrams: {
+    extensions: '.graphml,.vsdx,.diagram.svg,.xml,.drawio,.drawio.svg',
+    suffix: '.graphml',
+    max: 12 * 1024 * 1024,
+  },
   whiteboards: { extensions: '.osboard', suffix: '.osboard', max: 4 * 1024 * 1024 },
   photoeditor: { extensions: '.png,.jpg,.jpeg,.webp', suffix: '.png', max: 32 * 1024 * 1024 },
 }
@@ -24,12 +28,18 @@ export function checkSource(kind, name, size) {
     throw new Error(t('Kies een bestand van maximaal {max} MB.', { max: formats[kind].max / 1024 / 1024 }))
 }
 
+// Keep the stored name for file operations and show a neutral title for legacy diagrams.
+export function displayName(name) {
+  return name.replace(/\.drawio(\.svg)?$/i, '$1') || untitled('diagrams')
+}
+
 export function fileStem(name) {
-  return name.replace(/\.(?:drawio\.svg|drawio|vsdx|graphml|xml|png|jpe?g|webp|osboard)$/i, '')
+  return name.replace(/\.(?:(?:diagram|drawio)\.svg|drawio|vsdx|graphml|xml|png|jpe?g|webp|osboard)$/i, '')
 }
 
 export function saveName(kind, value) {
   let base = value.trim()
+  if (kind === 'diagrams' && accepts(kind, base)) base = fileStem(base).trim()
   const suffix = formats[kind].suffix
   if (base.toLowerCase().endsWith(suffix)) base = base.slice(0, -suffix.length).trim()
   if (
