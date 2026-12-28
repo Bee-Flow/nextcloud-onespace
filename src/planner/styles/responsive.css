@@ -62,7 +62,17 @@
   #wp-planner .pl-sprint-progress{display:none}
 }
 @container planner (max-width:790px){
-  #wp-planner .pl-sprint-shortcut{display:none}
+  #wp-planner .pl-project>.pl-sprint-shortcut { display: none }
+  #wp-planner .pl-pop>button.pl-sprint-shortcut { display: flex; margin-block: 4px }
+  #wp-planner .pl-pop .pl-sprint-summary { flex: 1 }
+  #wp-planner .pl-pop .pl-sprint-summary strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  #wp-planner .pl-pop .pl-sprint-progress { display: grid; margin: 0 }
   #wp-planner .pl-project h1{max-width:58%}
   #wp-planner .pl-project h1 .pl-title{font-size:20px;gap:9px}
   #wp-planner .pl-project-star{display:none}

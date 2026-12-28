@@ -18,7 +18,7 @@ export function useTaskActions(props, data, view) {
   const issue = ref('')
   const quick = ref(null)
 
-  const { notice, problematic, undo, tell, change, reverse } = useTaskFeedback(data, explain)
+  const { notice, problematic, undo, tell, dismiss, change, reverse } = useTaskFeedback(data, explain)
   let editorVersion = 0
   const connected = !!panelEntry(navigation)
   const { canAddByTitle, taskAccess } = useTaskAccess(props, data, view, { connected, editor, saving, issue, newTitle })
@@ -189,6 +189,7 @@ export function useTaskActions(props, data, view) {
     issue,
     notice,
     problematic,
+    dismiss,
     undo,
     quick,
     add,

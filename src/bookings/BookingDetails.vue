@@ -3,13 +3,11 @@
 
 import { computed } from 'vue'
 import {
-  CircleAlert,
   ClipboardCopy,
   Clock3,
   CopyPlus,
   ExternalLink,
   Link2,
-  Mail,
   MapPin,
   MoreHorizontal,
   Pencil,
@@ -19,8 +17,10 @@ import {
 import { t } from '../shared/i18n.js'
 import { navigation } from '../shared/nextcloud.js'
 import { shareUrl } from './api.js'
-import { asDraft, lengthText } from './model.js'
+import { lengthText } from './dates.js'
+import { asDraft } from './draft.js'
 import Popover from '../shared/ActionPopover.vue'
+import BookingInvitation from './BookingInvitation.vue'
 import Preview from './BookingPreview.vue'
 import RuleSummary from './RuleSummary.vue'
 
@@ -36,6 +36,7 @@ const emit = defineEmits(['edit', 'revoke', 'copy'])
 const tab = defineModel('tab', { type: String, required: true })
 const invitation = defineModel('invitation', { type: String, required: true })
 const draft = computed(() => asDraft(props.selected))
+const url = computed(() => shareUrl(props.selected))
 const hasMail = Boolean(navigation.links.beeflow_mail || navigation.links.mail)
 </script>
 <template>
@@ -50,7 +51,7 @@ const hasMail = Boolean(navigation.links.beeflow_mail || navigation.links.mail)
         </div>
       </div>
       <div class="bk-actions">
-        <button class="bk-primary" :disabled="loading" @click="emit('copy', shareUrl(selected))">
+        <button class="bk-primary" :disabled="loading" @click="emit('copy', url)">
           <Link2 />{{ t('Link kopiëren') }}
         </button>
         <button :disabled="loading" @click="emit('edit', 'edit')"><Pencil />{{ t('Bewerken') }}</button>
@@ -75,7 +76,7 @@ const hasMail = Boolean(navigation.links.beeflow_mail || navigation.links.mail)
         <button :aria-pressed="tab === 'invite'" @click="tab = 'invite'">{{ t('Uitnodiging') }}</button>
       </div>
       <a
-        :href="shareUrl(selected)"
+        :href="url"
         target="_blank"
         rel="noopener noreferrer"
         :aria-label="t('Open als bezoeker')"
@@ -85,44 +86,15 @@ const hasMail = Boolean(navigation.links.beeflow_mail || navigation.links.mail)
       </a>
     </div>
     <Preview v-show="tab === 'hours'" :config="selected" :active="active && !loading && tab === 'hours'" />
-    <div v-if="tab === 'invite'" class="bk-invite">
-      <h3>{{ t('Deel je afspraaklink') }}</h3>
-      <p>
-        {{
-          t(
-            'Iedereen met de link kan zonder account een vrij moment kiezen. Na de bevestiging per e-mail staat de afspraak in je agenda.',
-          )
-        }}
-      </p>
-      <label class="bk-field"
-        >{{ t('Afspraaklink') }}
-        <input type="text" :value="shareUrl(selected)" readonly @focus="$event.target.select()" />
-      </label>
-      <label class="bk-field"
-        >{{ t('Uitnodiging') }}
-        <textarea v-model="invitation" rows="9" />
-      </label>
-      <p v-if="!invitation.includes(shareUrl(selected))" class="bk-alert" role="status">
-        <CircleAlert />{{ t('De afspraaklink ontbreekt in je tekst.') }}
-      </p>
-      <div class="bk-actions">
-        <button :disabled="loading || !invitation.trim()" @click="emit('copy', invitation, false)">
-          <ClipboardCopy />{{ t('Uitnodiging kopiëren') }}
-        </button>
-        <button
-          v-if="hasMail"
-          class="bk-primary"
-          :disabled="loading || !invitation.trim()"
-          @click="emit('copy', invitation, false, true)"
-        >
-          <Mail />{{ t('Kopiëren en Mail openen') }}
-        </button>
-        <button v-if="invitation !== standardText" class="bk-text" @click="invitation = standardText">
-          {{ t('Standaardtekst herstellen') }}
-        </button>
-      </div>
-      <small>{{ t('Pas de tekst aan en plak hem in je bericht. De aangepaste tekst wordt niet opgeslagen.') }}</small>
-    </div>
+    <BookingInvitation
+      v-if="tab === 'invite'"
+      v-model="invitation"
+      :url="url"
+      :standard-text="standardText"
+      :loading="loading"
+      :mail-available="hasMail"
+      @copy="(text, openMail) => emit('copy', text, false, openMail)"
+    />
     <RuleSummary :draft="draft" :calendars="sources" />
   </article>
 </template>

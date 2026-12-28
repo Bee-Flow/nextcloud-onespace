@@ -1,11 +1,10 @@
 <script setup>
-import { reactive, ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { ExternalLink, Puzzle, X } from '@lucide/vue'
+import { computed, ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { CircleAlert, X } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
-import { appUrl, home, request } from '../shared/nextcloud.js'
 import { openResource } from '../shared/navigate.js'
-import { applyTheme } from '../shared/theme.js'
-import ThemePicker from './ThemePicker.vue'
+import { previewTheme, saveAppearance } from './dialogs/appearance.js'
+import AppearanceFields from './dialogs/AppearanceFields.vue'
 import { create, openFile } from './files.js'
 
 const props = defineProps({ settings: Object })
@@ -14,27 +13,45 @@ const dialog = ref(null)
 const mode = ref('')
 const title = ref('')
 const name = ref('')
-const link = ref(null)
+const field = ref(null)
 const error = ref('')
 const saving = ref(false)
-const draft = reactive({})
+const draft = ref({})
+const editingSettings = computed(() => mode.value === 'preferences')
+const invalidName = ref(false)
+const action = computed(() => {
+  if (saving.value) return editingSettings.value ? t('Opslaan…') : t('Bezig…')
+  if (mode.value === 'copy') return t('Sluiten')
+  return editingSettings.value ? t('Opslaan') : t('Maken')
+})
+
+function clearError() {
+  error.value = ''
+  invalidName.value = false
+}
+
+function nameError(message) {
+  error.value = message
+  invalidName.value = true
+  nextTick(() => field.value?.focus())
+}
+
 function show(type, heading, value = '') {
   if (saving.value) return
   name.value = value
-  error.value = ''
+  clearError()
   title.value = heading
   mode.value = type
-  Object.assign(draft, props.settings)
+  draft.value = { ...props.settings }
   nextTick(() => {
     dialog.value.showModal()
-    if (type !== 'preferences') link.value?.focus()
-    if (type === 'copy') link.value?.select()
+    if (type !== 'preferences') field.value?.focus()
+    if (type === 'copy') field.value?.select()
   })
 }
-function previewTheme(theme) {
-  draft.theme = theme
-  applyTheme(document, theme)
-  window.dispatchEvent(new CustomEvent('wp:theme-preview', { detail: theme }))
+function chooseTheme(theme) {
+  draft.value.theme = theme
+  previewTheme(theme)
 }
 function closed() {
   if (mode.value === 'preferences') previewTheme(props.settings.theme)
@@ -60,55 +77,47 @@ async function copy(file) {
     show('copy', t('Interne link'), url)
   }
 }
+async function saveSettings() {
+  const submitted = { ...draft.value }
+  const layoutChanged = submitted.enabled !== props.settings.enabled
+  await saveAppearance(submitted, props.settings)
+  emit('saved', submitted)
+  dialog.value.close()
+  emit(
+    'message',
+    layoutChanged ? t('Weergave opgeslagen. Vernieuw de pagina om alle apps bij te werken.') : t('Weergave opgeslagen'),
+  )
+}
+
+async function createFile() {
+  const filename = name.value.trim()
+  if (!filename || filename.startsWith('.') || /[\\/]/.test(filename)) {
+    nameError(t('Kies een naam zonder schuine strepen of een punt aan het begin.'))
+    return
+  }
+  const resource = await create(mode.value, filename)
+  dialog.value.close()
+  openResource(resource)
+  emit('created')
+}
+
 async function submit() {
   if (saving.value) return
-  error.value = ''
+  clearError()
   if (mode.value === 'copy') return dialog.value.close()
   saving.value = true
   try {
-    if (mode.value === 'preferences') {
-      const submitted = { ...draft }
-      const layoutChanged = submitted.enabled !== props.settings.enabled
-      await request(appUrl('layout'), 'PUT', {
-        ...submitted,
-        start: submitted.start === props.settings.start ? undefined : submitted.start,
-      })
-
-      emit('saved', submitted)
-      window.dispatchEvent(
-        new CustomEvent('wp:preference-saved', {
-          detail: { enabled: submitted.enabled, preload: submitted.preload, theme: submitted.theme },
-        }),
-      )
-      dialog.value.close()
-      emit(
-        'message',
-        layoutChanged
-          ? t('Weergave opgeslagen. Vernieuw de pagina om alle apps bij te werken.')
-          : t('Weergave opgeslagen'),
-      )
-      return
-    }
-    const filename = name.value.trim()
-    if (!filename || filename.startsWith('.') || /[\\/]/.test(filename)) {
-      error.value = t('Kies een naam zonder schuine strepen of een punt aan het begin.')
-      return
-    }
-    const resource = await create(mode.value, filename)
-    dialog.value.close()
-    openResource(resource)
-    emit('created')
+    if (editingSettings.value) await saveSettings()
+    else await createFile()
   } catch (e) {
-    if (mode.value === 'preferences' && !dialog.value.open) {
-      window.dispatchEvent(new Event('wp:preference-failed'))
-      return
+    if (editingSettings.value) {
+      if (!dialog.value.open) window.dispatchEvent(new Event('wp:preference-failed'))
+      else error.value = t('Opslaan is niet gelukt.')
+    } else if ([403, 405, 412].includes(e.cause)) {
+      nameError(t('Deze naam is al in gebruik of je hebt geen schrijfrechten. Probeer een andere naam.'))
+    } else {
+      error.value = t('Aanmaken is niet gelukt. Controleer de naam en je verbinding.')
     }
-    error.value =
-      mode.value === 'preferences'
-        ? t('Opslaan is niet gelukt.')
-        : [403, 405, 412].includes(e.cause)
-          ? t('Deze naam is al in gebruik of je hebt geen schrijfrechten. Probeer een andere naam.')
-          : t('Aanmaken is niet gelukt. Controleer de naam en je verbinding.')
   } finally {
     saving.value = false
   }
@@ -135,81 +144,36 @@ defineExpose({ show, copy })
     @close="closed"
     @cancel="saving && $event.preventDefault()"
   >
-    <form @submit.prevent="submit">
+    <form :aria-busy="saving" @submit.prevent="submit" @input="clearError">
       <div class="wp-heading">
         <h3 id="wp-title">{{ title }}</h3>
         <button type="button" :aria-label="t('Sluiten')" :disabled="saving" @click="dialog.close()"><X /></button>
       </div>
-      <template v-if="mode === 'preferences'">
-        <ThemePicker
-          :model-value="draft.theme"
-          :label="t('Kleurthema')"
-          :disabled="saving"
-          @update:model-value="previewTheme"
-        />
-        <label class="wp-checkbox"
-          ><input type="checkbox" v-model="draft.start" :disabled="saving" />{{
-            t('OneSpace als startpagina na inloggen')
-          }}</label
-        >
-        <label class="wp-checkbox"
-          ><input type="checkbox" v-model="draft.resume" :disabled="saving" />{{ t('Verder werken tonen') }}</label
-        >
-        <label class="wp-checkbox"
-          ><input type="checkbox" v-model="draft.compact" :disabled="saving" />{{ t('Compacte bestandslijst') }}</label
-        >
-        <label class="wp-checkbox"
-          ><input type="checkbox" v-model="draft.enabled" :disabled="saving" />{{
-            t('OneSpace ook in andere apps gebruiken')
-          }}</label
-        >
-        <label class="wp-checkbox"
-          ><input type="checkbox" v-model="draft.preload" :disabled="saving || !draft.enabled" />{{
-            t('Veelgebruikte apps vooraf laden')
-          }}</label
-        >
-        <p v-if="draft.preload && draft.enabled">
-          {{
-            t(
-              'Op een snelle verbinding kan OneSpace Start, Bestanden, Mail en Agenda alvast openen als je even niets doet.',
-            )
-          }}
-        </p>
-        <p v-else>
-          {{ t('Wissel via de vaste appbalk tussen je geopende apps. Je keuze geldt alleen voor jouw account.') }}
-        </p>
-        <a
-          v-if="home.extensionsUrl"
-          class="wp-extensions-link"
-          :href="home.extensionsUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Puzzle :size="17" /> {{ t('Extensies beheren') }} <ExternalLink :size="14" />
-        </a>
-      </template>
+      <AppearanceFields v-if="editingSettings" v-model="draft" :disabled="saving" @preview="chooseTheme" />
       <template v-else>
         <label for="wp-name">{{ mode === 'copy' ? t('Alleen voor mensen met toegang') : t('Naam') }}</label>
         <div class="wp-input">
           <input
-            ref="link"
+            ref="field"
             v-model="name"
             id="wp-name"
             required
+            :aria-invalid="invalidName || undefined"
+            :aria-describedby="invalidName ? 'wp-dialog-error' : mode === 'copy' ? undefined : 'wp-name-hint'"
             :readonly="saving || mode === 'copy'"
             autocomplete="off"
           />
           <span v-if="mode.startsWith('.') && !name.toLowerCase().endsWith(mode)">{{ mode }}</span>
         </div>
-        <p v-if="mode !== 'copy'">{{ t('Wordt opgeslagen in Mijn bestanden.') }}</p>
+        <p v-if="mode !== 'copy'" id="wp-name-hint">{{ t('Wordt opgeslagen in Mijn bestanden.') }}</p>
       </template>
-      <p v-if="error" class="wp-error" role="alert">{{ error }}</p>
       <div class="wp-buttons">
+        <p v-if="error" id="wp-dialog-error" class="wp-error" role="alert"><CircleAlert :size="18" />{{ error }}</p>
         <button v-if="mode !== 'copy'" type="button" :disabled="saving" @click="dialog.close()">
           {{ t('Annuleren') }}
         </button>
         <button class="wp-primary" type="submit" :disabled="saving">
-          {{ mode === 'preferences' ? t('Opslaan') : mode === 'copy' ? t('Sluiten') : t('Maken') }}
+          {{ action }}
         </button>
       </div>
     </form>

@@ -1,0 +1,101 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#onespace-extensions :is(.osx-catalog, .osx-cards) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+#onespace-extensions .osx-catalog > .osx-feedback {
+  border-radius: 10px;
+}
+#onespace-extensions .osx-extension {
+  background: var(--osx-paper);
+  border: 1px solid var(--osx-line);
+  border-radius: 16px;
+  box-shadow: var(--wp-card, none);
+  min-width: 0;
+}
+#onespace-extensions .osx-summary {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: var(--osx-gutter) var(--osx-gutter) 10px;
+}
+#onespace-extensions .osx-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--osx-link);
+  background: var(--osx-tint);
+}
+#onespace-extensions .osx-identity { min-width: 0; }
+#onespace-extensions .osx-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+  color: var(--osx-muted);
+  font-size: 13px;
+}
+#onespace-extensions .osx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--osx-surface);
+  font-weight: 650;
+}
+#onespace-extensions .osx-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+#onespace-extensions .osx-enabled {
+  color: var(--osx-ok);
+  background: color-mix(in srgb, var(--osx-ok) 9%, var(--osx-paper));
+}
+#onespace-extensions .osx-details {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 0 var(--osx-gutter) var(--osx-gutter);
+}
+#onespace-extensions :is(.osx-access, .osx-verification) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--osx-ink);
+  font-weight: 550;
+}
+#onespace-extensions .osx-access svg { color: var(--osx-link); }
+#onespace-extensions .osx-requirement {
+  padding: 8px 12px 0;
+  border-inline-start: 3px solid var(--osx-accent);
+  border-radius: 6px;
+  background: var(--osx-tint);
+  align-self: stretch;
+}
+#onespace-extensions .osx-repository {
+  color: var(--osx-muted);
+  font-weight: normal;
+  font-size: 13px;
+}
+#onespace-extensions .osx-details:has(> .osx-repository) { padding-block-end: 4px; }
+#onespace-extensions :is(.osx-card-actions, .osx-form, .osx-extension > .osx-feedback) {
+  padding: 12px var(--osx-gutter);
+  border-top: 1px solid var(--osx-line);
+}
+#onespace-extensions :is(.osx-form, .osx-extension > .osx-feedback):last-child {
+  border-end-start-radius: 15px;
+  border-end-end-radius: 15px;
+}
+@container (max-width: 440px) {
+  #onespace-extensions .osx-card-actions > button { flex: 1 1 150px; }
+}

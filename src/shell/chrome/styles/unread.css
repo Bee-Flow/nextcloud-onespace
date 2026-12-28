@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Mirror the position with the interface, keeping numeric labels like 99+ intact. */
+:is(#wp-rail, #wp-launcher) .wp-shortcut[data-count]::after {
+  content: attr(data-count);
+  direction: ltr;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  background: var(--wp-base);
+  color: white;
+  border-radius: 12px;
+}
+#wp-rail .wp-pinned [data-count]::after {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  max-width: calc(100% - 6px);
+  padding-inline: 3px;
+  border: 1px solid var(--wp-paper);
+  font-size: 11px;
+  line-height: 16px;
+}
+#wp-rail .wp-pinned [data-count]:dir(rtl)::after {
+  right: auto;
+  left: 1px;
+}
+#wp-rail .wp-pinned [data-count] svg {
+  margin-inline-end: 12px;
+}
+#wp-launcher .wp-shortcut[data-count] > span {
+  margin-inline-end: auto;
+}
+#wp-launcher .wp-shortcut[data-count]::after {
+  min-width: 22px;
+  max-width: 45%;
+  padding-inline: 6px;
+  font-size: 13px;
+  line-height: 22px;
+}

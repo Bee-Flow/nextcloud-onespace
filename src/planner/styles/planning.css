@@ -61,11 +61,14 @@
 #wp-planner .pl-timeline{--pl-title-width:255px;overflow:auto;border:1px solid var(--wp-line);border-radius:10px;box-shadow:var(--pl-shadow);background:var(--wp-paper)}
 #wp-planner .pl-chart{display:grid;grid-template-columns:var(--pl-title-width) minmax(0,1fr);min-width:calc(var(--pl-title-width) + var(--pl-days) * 31px)}
 #wp-planner .pl-chart+.pl-chart{border-top:1px solid var(--pl-stroke)}
-#wp-planner .pl-chart-col{display:flex;align-items:center;justify-content:flex-start;gap:8px;position:sticky;left:0;z-index:1;border-inline-end:1px solid var(--wp-line);border-radius:0;background:var(--wp-paper);padding:9px 13px;font-size:14px;text-align:left;min-height:42px}
+#wp-planner .pl-chart-col{display:flex;align-items:center;justify-content:flex-start;gap:8px;position:sticky;inset-inline-start:0;z-index:1;border-inline-end:1px solid var(--wp-line);border-radius:0;background:var(--wp-paper);padding:9px 13px;font-size:14px;text-align:left;min-height:42px}
 #wp-planner .pl-time-caption{font-weight:630;font-size:15px}
 #wp-planner .pl-chart-grid{display:grid;grid-template-columns:repeat(var(--pl-days),minmax(0,1fr));align-items:stretch}
 #wp-planner .pl-chart-grid>i,#wp-planner .pl-chart-grid>button:not(.pl-time-bar){grid-row:1;border-inline-end:1px solid var(--pl-stroke);border-radius:0;font-size:12px;flex-direction:column;gap:2px;color:var(--pl-meta)}
 #wp-planner .pl-chart-grid>button:not(.pl-time-bar){min-height:50px}
+/* Keep focused dates and bars clear of the sticky card titles. */
+#wp-planner .pl-chart-grid>button{scroll-margin-inline-start:var(--pl-title-width)}
+#wp-planner .pl-chart-grid>button:focus-visible{outline-offset:-3px}
 #wp-planner .pl-chart-grid strong{font-size:14px}
 #wp-planner .pl-chart-grid .pl-weekend{background:var(--pl-canvas)}
 #wp-planner .pl-chart-grid .pl-today{background:var(--wp-select);box-shadow:inset 1px 0 var(--wp-accent)}

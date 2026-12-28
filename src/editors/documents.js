@@ -98,5 +98,5 @@ export function errorMessage(error) {
   if (code === 423) return t('Het bestand is in gebruik. Probeer het zo opnieuw.')
   if (code === 422) return t('Het document kon niet worden gevalideerd. Controleer de inhoud en probeer het opnieuw.')
   if (error?.name === 'Error' && !code && error.message) return error.message
-  return t('Kan Nextcloud niet bereiken. Controleer je verbinding en probeer het opnieuw.')
+  return t('Kan OneSpace niet bereiken. Controleer je verbinding en probeer het opnieuw.')
 }

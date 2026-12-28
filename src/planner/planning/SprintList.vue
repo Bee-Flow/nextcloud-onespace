@@ -85,7 +85,13 @@ function board(id) {
             <h3>{{ s.title }}</h3>
             <span class="pl-chip">{{ labels[s.status] }}</span>
             <div class="pl-flex"></div>
-            <button type="button" v-if="s.status !== 'closed'" class="pl-alt" @click="board(s.id)">
+            <button
+              type="button"
+              v-if="s.status !== 'closed'"
+              class="pl-alt"
+              :aria-label="t('Bord') + ' · ' + s.title"
+              @click="board(s.id)"
+            >
               <Columns3 />{{ t('Bord') }}
             </button>
             <template v-if="p.edit && s.status !== 'closed'">
@@ -93,6 +99,7 @@ function board(id) {
                 type="button"
                 v-if="s.status === 'active'"
                 class="pl-primary"
+                :aria-label="t('Sprint afronden') + ' · ' + s.title"
                 @click="p.open('close-sprint', { sprint: s })"
               >
                 <Flag />{{ t('Sprint afronden') }}
@@ -101,6 +108,7 @@ function board(id) {
                 type="button"
                 v-else
                 class="pl-primary"
+                :aria-label="t('Sprint starten') + ' · ' + s.title"
                 :disabled="!!p.activeSprint || p.busy"
                 :title="p.activeSprint ? t('Rond de actieve sprint eerst af') : ''"
                 @click="start(s)"
@@ -156,7 +164,13 @@ function board(id) {
             }}</span>
           </div>
           <div class="pl-line">
-            <button type="button" class="pl-link" :aria-expanded="expanded.has(s.id)" @click="toggle(s.id)">
+            <button
+              type="button"
+              class="pl-link"
+              :aria-expanded="expanded.has(s.id)"
+              :aria-label="(s.report ? t('Sprintresultaat') : t('Kaarten')) + ' · ' + s.title"
+              @click="toggle(s.id)"
+            >
               <ChevronDown v-if="expanded.has(s.id)" /><ChevronRight v-else />{{
                 s.report ? t('Sprintresultaat') : t('Kaarten')
               }}
@@ -166,6 +180,7 @@ function board(id) {
               v-if="p.edit && !s.report"
               type="button"
               class="pl-link"
+              :aria-label="t('Kaart toevoegen') + ' · ' + s.title"
               @click="p.addCard({ sprint: s.id, backlog: false })"
             >
               <Plus />{{ t('Kaart toevoegen') }}

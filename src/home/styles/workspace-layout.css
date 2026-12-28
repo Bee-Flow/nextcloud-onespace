@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The available width depends on the app rail, a docked panel and My day. */
+#onespace-home {
+  container: workspace / inline-size;
+}
+@container workspace (width < 1170px) {
+  #onespace-home .wp-wrap {
+    padding: 28px 3.8% 48px;
+  }
+}
+@container workspace (width < 1010px) {
+  #onespace-home .wp-with-day .wp-desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'day' 'library';
+    gap: 22px;
+  }
+}
+@container workspace (width < 820px) {
+  #onespace-home .wp-welcome {
+    align-items: start;
+    gap: 17px;
+    margin-bottom: 24px;
+    flex-direction: column;
+  }
+  #onespace-home .wp-actions {
+    gap: 8px;
+    width: 100%;
+  }
+}
+@container workspace (width < 720px) {
+  #onespace-home .wp-wrap {
+    padding: 24px 18px 36px;
+  }
+  #onespace-home .wp-welcome p {
+    font-size: 15px;
+  }
+  #onespace-home .wp-actions :is(.wp-primary, .wp-secondary) {
+    font-size: 15px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 720px) {
+  #onespace-home {
+    scrollbar-gutter: auto;
+  }
+  #onespace-home::before {
+    height: 290px;
+    background-size: 145% 100%;
+  }
+  #onespace-home .wp-mobile-settings {
+    display: inline-flex;
+    margin-inline-start: auto;
+    min-width: 40px;
+    padding: 0 10px;
+  }
+  #onespace-home .wp-popover :is(button, a) {
+    min-height: 44px;
+  }
+}
+@container workspace (width < 435px) {
+  #onespace-home .wp-wrap {
+    padding-inline: 12px;
+  }
+  #onespace-home .wp-actions {
+    gap: 5px;
+  }
+  #onespace-home .wp-actions :is(.wp-primary, .wp-secondary) {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  #onespace-home .wp-actions .wp-day-toggle {
+    margin-inline-end: 0;
+  }
+  #onespace-home .wp-actions .wp-mobile-settings {
+    padding-inline: 5px;
+  }
+}
+@container workspace (width < 385px) {
+  #onespace-home .wp-actions :is(.wp-primary, .wp-secondary:not(.wp-mobile-settings)) svg:first-child {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  #onespace-home [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+  #onespace-home::before {
+    display: none;
+  }
+}
+#onespace-home .wp-wrap {
+  min-height: 100%;
+}
+#onespace-home .wp-drop {
+  position: fixed;
+  inset: calc(var(--header-height) + 10px) 12px calc(var(--wp-bottom, 0px) + 10px) calc(var(--wp-rail-width) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--wp-accent);
+  background: color-mix(in srgb, var(--wp-paper) 94%, transparent);
+  z-index: 20;
+  pointer-events: none;
+  font-size: 22px;
+  font-weight: 600;
+  padding: 15px;
+  border: 2px dashed currentColor;
+  border-radius: 14px;
+}
+#onespace-home .wp-drop svg.lucide {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+}

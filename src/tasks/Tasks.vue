@@ -1,22 +1,8 @@
 <script setup>
-import {
-  BadgeCheck,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  CircleCheckBig,
-  Columns3,
-  List,
-  ListFilter,
-  PencilLine,
-  Plus,
-  RefreshCw,
-  Search,
-  X,
-} from '@lucide/vue'
+import { BadgeCheck, Check, ChevronDown, CircleAlert, Columns3, PencilLine, Plus, RefreshCw, Search } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { navigate } from '../shared/navigate.js'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useTaskActions } from './useTaskActions.js'
 import { useTaskScreen } from './useTaskScreen.js'
 import TaskEditor from './TaskEditor.vue'
@@ -24,6 +10,9 @@ import DayStrip from './DayStrip.vue'
 import PlannerAgenda from './PlannerAgenda.vue'
 import { taskDraft } from '../shared/task-draft.js'
 import TaskRows from './TaskRows.vue'
+import QuickTaskForm from './QuickTaskForm.vue'
+import TaskToolbar from './TaskToolbar.vue'
+import TaskNotice from './TaskNotice.vue'
 
 defineOptions({ name: 'TasksView' })
 const props = defineProps({
@@ -72,6 +61,7 @@ const {
   issue,
   notice,
   problematic,
+  dismiss,
   undo,
   quick,
   add,
@@ -84,7 +74,7 @@ const {
   complete,
   reverse,
 } = actions
-const { reload, search } = useTaskScreen(props, data, view, actions)
+const { reload, toolbar } = useTaskScreen(props, data, view, actions)
 const agenda = ref(null)
 function refreshAll() {
   agenda.value?.refresh()
@@ -92,6 +82,19 @@ function refreshAll() {
 }
 function followMeeting(title) {
   edit(null, false, null, { ...taskDraft({ title }), due: chosenDay.value })
+}
+async function toggleFromList(item, event) {
+  const control = event.currentTarget
+  const focused = document.activeElement === control
+  const entries = focused ? [...listArea.value.querySelectorAll('.wt-open')] : []
+  const index = entries.indexOf(control.closest('.wt-row')?.querySelector('.wt-open'))
+  await change(item, { done: !item.done })
+  await nextTick()
+  if (!focused || !props.active || document.activeElement !== document.body) return
+
+  const target = [control, entries[index + 1], entries[index - 1]].find((el) => el?.isConnected && !el.disabled)
+  if (target) target.focus()
+  else toolbar.value?.focusSearch()
 }
 </script>
 <template>
@@ -147,47 +150,17 @@ function followMeeting(title) {
           </button>
         </div>
         <DayStrip v-if="screen === 'day'" v-model="chosenDay" :today="today" />
-        <div class="wt-toolbar">
-          <label class="wt-search"
-            ><Search /><input
-              ref="search"
-              v-model="query"
-              type="search"
-              :placeholder="t('Zoeken in taken')"
-              :aria-label="t('Zoeken in taken')"
-            /><kbd v-if="!query">/</kbd></label
-          >
-          <div class="wt-hflex"></div>
-          <button
-            v-if="screen !== 'done'"
-            class="wt-toggle"
-            :title="showDone ? t('Voltooide taken verbergen') : t('Voltooide taken tonen')"
-            :aria-pressed="showDone"
-            :aria-label="t('Voltooide taken tonen')"
-            @click="showDone = !showDone"
-          >
-            <CircleCheckBig /><span>{{ t('Voltooide taken') }}</span>
-          </button>
-          <label class="wt-select">
-            <ListFilter />
-            <select v-model="groupBy" :aria-label="t('Groeperen op')" @change="collapsed.clear()">
-              <option value="due">{{ t('Einddatum') }}</option>
-              <option value="source">{{ t('Lijst of bord') }}</option>
-              <option value="priority">{{ t('Prioriteit') }}</option>
-              <option value="alpha">{{ t('Taaknaam') }}</option>
-            </select>
-            <ChevronDown />
-          </label>
-          <button
-            class="wt-icon"
-            :disabled="refreshing || busy.size > 0"
-            :aria-label="t('Taken vernieuwen')"
-            :title="t('Vernieuwen')"
-            @click="refreshAll"
-          >
-            <RefreshCw :class="{ 'wt-spin': refreshing }" />
-          </button>
-        </div>
+        <TaskToolbar
+          ref="toolbar"
+          v-model:query="query"
+          v-model:group="groupBy"
+          v-model:show-done="showDone"
+          :hide-completed-toggle="screen === 'done'"
+          :busy="busy.size > 0"
+          :refreshing="refreshing"
+          @group-change="collapsed.clear()"
+          @refresh="refreshAll"
+        />
         <p v-if="errors.dav || errors.planner" class="wt-error" role="alert">
           <CircleAlert />{{ errors.dav }} {{ errors.planner }}
         </p>
@@ -202,31 +175,17 @@ function followMeeting(title) {
           @follow="followMeeting"
         />
         <div class="wt-scroll" ref="listArea">
-          <div
+          <QuickTaskForm
             v-if="
               !unavailable && !list?.board && !list?.readOnly && !list?.deck && !['done', 'assigned'].includes(screen)
             "
-            class="wt-quick"
-          >
-            <Plus />
-            <form style="display: contents" @submit.prevent="add()">
-              <input
-                v-model="newTitle"
-                :disabled="loading"
-                ref="quick"
-                type="text"
-                :aria-label="t('Snel een taak toevoegen')"
-                :placeholder="t('Taak toevoegen')"
-                maxlength="512"
-              />
-              <button v-if="newTitle" class="wt-primary" :disabled="busy.has('new') || loading || !newTitle.trim()">
-                {{ t('Toevoegen') }}
-              </button>
-            </form>
-            <span v-if="!newTitle" class="wt-destination"
-              ><List />{{ writable.find((s) => s.key === assignedSource)?.name || t('Taken') }}</span
-            >
-          </div>
+            ref="quick"
+            v-model="newTitle"
+            :destination="writable.find((s) => s.key === assignedSource)?.name || t('Taken')"
+            :loading="loading"
+            :busy="busy.has('new')"
+            @add="add()"
+          />
           <div v-if="!current.id || (loading && !tasks.length)" class="wt-loading" role="status">
             {{ t('Taken laden…') }}
           </div>
@@ -246,7 +205,7 @@ function followMeeting(title) {
                     : t('Geen open taken')
               }}
             </h3>
-            <button v-if="query" type="button" @click="query = ''">{{ t('Zoekopdracht wissen') }}</button>
+            <button v-if="query" type="button" @click="toolbar?.clearSearch()">{{ t('Zoekopdracht wissen') }}</button>
             <button v-else-if="totalDone && !showDone" @click="showDone = true">
               {{ t('Voltooide taken tonen') }}
             </button>
@@ -280,6 +239,7 @@ function followMeeting(title) {
               :complete="connected ? complete : null"
               @edit="edit"
               @change="change"
+              @toggle="toggleFromList"
             />
           </section>
         </div>
@@ -309,14 +269,13 @@ function followMeeting(title) {
       @add-child="edit(null, false, editor.item)"
       @toggle="(item) => change(item, { done: !item.done })"
     />
-    <div
+    <TaskNotice
       v-if="notice && !editor"
-      class="wt-notice"
-      :class="{ 'wt-problem': problematic }"
-      :role="problematic ? 'alert' : 'status'"
-    >
-      {{ notice }}<button v-if="undo" type="button" @click="reverse">{{ t('Ongedaan maken') }}</button>
-      <button type="button" class="wt-icon" :aria-label="t('Sluiten')" @click="notice = ''"><X /></button>
-    </div>
+      :message="notice"
+      :problem="problematic"
+      :can-undo="!!undo"
+      @undo="reverse"
+      @dismiss="dismiss"
+    />
   </main>
 </template>

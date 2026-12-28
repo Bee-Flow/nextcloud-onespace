@@ -1,28 +1,15 @@
 <script setup>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {
-  ArrowRight,
-  CalendarCheck,
-  CalendarClock,
-  Check,
-  CircleAlert,
-  ExternalLink,
-  Mail,
-  Plus,
-  RefreshCw,
-  Search,
-  Video,
-  X,
-} from '@lucide/vue'
+import { ArrowRight, Check, CircleAlert, ExternalLink, Mail, Plus, RefreshCw, X } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { generateUrl } from '@nextcloud/router'
-import { isExpired, lengthText } from './model.js'
 import { useBookingLinks } from './useBookingLinks.js'
 import BookingDetails from './BookingDetails.vue'
+import BookingList from './BookingList.vue'
 import { home, navigation } from '../shared/nextcloud.js'
 import { navigate } from '../shared/navigate.js'
-import LinkEditor from './LinkEditor.vue'
+import LinkEditor from './editor/LinkEditor.vue'
 
 defineOptions({ name: 'BookingsView' })
 const props = defineProps({ active: Boolean, path: String })
@@ -39,8 +26,7 @@ const {
   loading,
   loadError,
   popup,
-  action,
-  modalText,
+  modal,
   removing,
   toast,
   filtered,
@@ -53,12 +39,12 @@ const {
   cancel,
   saved,
   showModal,
+  closeModal,
   remove,
   copy,
   openMail,
 } = useBookingLinks(props)
 const signInDetails = generateUrl('/settings/user')
-const color = (c) => ['blue', 'teal', 'violet', 'ochre'][Math.max(0, list.value.indexOf(c)) % 4]
 </script>
 
 <template>
@@ -143,48 +129,15 @@ const color = (c) => ['blue', 'teal', 'violet', 'ochre'][Math.max(0, list.value.
           </button>
         </div>
         <div v-else-if="ready && selected" class="bk-layout">
-          <aside class="bk-list">
-            <div class="bk-between">
-              <h2>{{ t('Mijn afspraaklinks') }}</h2>
-              <span class="bk-count">{{ list.length }}</span>
-            </div>
-            <label v-if="list.length > 4" class="bk-search">
-              <Search /><input
-                v-model="filter"
-                type="search"
-                :aria-label="t('Afspraaklinks zoeken')"
-                :placeholder="t('Zoeken')"
-              />
-            </label>
-            <nav :aria-label="t('Mijn afspraaklinks')">
-              <button
-                v-for="item of filtered"
-                :key="item.id"
-                class="bk-entry"
-                :aria-current="selected.id === item.id ? 'true' : undefined"
-                :disabled="loading"
-                @click="select(item)"
-              >
-                <span class="bk-avatar" :data-tone="color(item)"
-                  ><Video v-if="item.createTalkRoom" /><CalendarClock v-else
-                /></span>
-                <span
-                  ><strong>{{ item.name }}</strong>
-                  <small
-                    >{{ lengthText(item.length / 60) }} ·
-                    {{
-                      isExpired(item) ? t('Verlopen') : item.visibility === 'PUBLIC' ? t('Openbaar') : t('Via link')
-                    }}</small
-                  >
-                </span>
-              </button>
-              <p v-if="!filtered.length">{{ t('Geen resultaten') }}</p>
-            </nav>
-            <div class="bk-list-hint">
-              <CalendarCheck />
-              <p>{{ t('Agenda controleert bezette tijden bij het kiezen én bij het bevestigen van een afspraak.') }}</p>
-            </div>
-          </aside>
+          <BookingList
+            v-model:filter="filter"
+            :active="active"
+            :items="filtered"
+            :total="list.length"
+            :selected-id="selected.id"
+            :loading="loading"
+            @select="select"
+          />
 
           <BookingDetails
             :selected="selected"
@@ -205,36 +158,38 @@ const color = (c) => ['blue', 'teal', 'violet', 'ochre'][Math.max(0, list.value.
     <dialog
       ref="popup"
       aria-labelledby="bk-dialog-title"
-      @cancel="removing && $event.preventDefault()"
-      @keydown.esc.stop.prevent="!removing && popup.close()"
+      @cancel.prevent="!removing && closeModal()"
+      @keydown.esc.stop.prevent="!removing && closeModal()"
     >
-      <template v-if="action === 'delete'">
+      <template v-if="modal?.kind === 'delete'">
         <h2 id="bk-dialog-title">{{ t('Afspraaklink intrekken?') }}</h2>
         <p>
-          <strong>{{ t('De link voor {name} werkt hierna niet meer.', { name: selected?.name }) }}</strong>
+          <strong>{{ t('De link voor {name} werkt hierna niet meer.', { name: modal.target.name }) }}</strong>
           {{ t('Openstaande aanvragen vervallen. Bevestigde afspraken blijven in je agenda staan.') }}
         </p>
-        <p v-if="modalText" class="bk-alert" role="alert">{{ modalText }}</p>
+        <p v-if="modal.text" class="bk-alert" role="alert" tabindex="-1">{{ modal.text }}</p>
         <div class="bk-actions">
-          <button :disabled="removing" @click="popup.close()">{{ t('Annuleren') }}</button>
-          <button class="bk-delete" :disabled="removing" @click="remove">
+          <button type="button" :disabled="removing" @click="closeModal">{{ t('Annuleren') }}</button>
+          <button type="button" class="bk-delete" :disabled="removing" @click="remove">
             {{ removing ? t('Intrekken…') : t('Link intrekken') }}
           </button>
         </div>
       </template>
-      <template v-else>
+      <template v-else-if="modal">
         <h2 id="bk-dialog-title">{{ t('Handmatig kopiëren') }}</h2>
         <p>{{ t('Je browser geeft geen toegang tot het klembord. Kopieer de geselecteerde tekst.') }}</p>
         <textarea
           readonly
           :aria-label="t('Te kopiëren tekst')"
-          :rows="modalText.includes('\n') ? 9 : 3"
-          :value="modalText"
+          :rows="modal.text.includes('\n') ? 9 : 3"
+          :value="modal.text"
           @focus="$event.target.select()"
         />
         <div class="bk-actions">
-          <button @click="popup.close()"><X />{{ t('Sluiten') }}</button>
-          <button v-if="action === 'mail'" class="bk-primary" @click="openMail"><Mail />{{ t('Mail openen') }}</button>
+          <button type="button" @click="closeModal"><X />{{ t('Sluiten') }}</button>
+          <button v-if="modal.kind === 'mail'" type="button" class="bk-primary" @click="openMail">
+            <Mail />{{ t('Mail openen') }}
+          </button>
         </div>
       </template>
     </dialog>

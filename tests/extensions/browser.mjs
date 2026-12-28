@@ -141,7 +141,9 @@ try {
   quota('403-limited')
   await button('Install').click()
   await root.getByText('GitHub is temporarily limiting version checks.', { exact: false }).waitFor()
+  await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Install extension')
   await button('Cancel').click()
+  assert.ok(await button('Install').evaluate((element) => element === document.activeElement))
   resetQuota()
   await button('Install').click()
   const group = root.getByRole('checkbox', { name: 'pilot' })
@@ -149,6 +151,8 @@ try {
   assert.equal(await root.getByText('GitHub is temporarily limiting version checks.').count(), 0)
   assert.ok(await button('Install extension').isDisabled())
   await group.check()
+  await root.getByRole('searchbox', { name: 'Search groups' }).press('Enter')
+  assert.ok(await button('Install extension').isVisible())
   await snap(page, 'access')
   await page.evaluate(axe.source)
   for (const viewport of [

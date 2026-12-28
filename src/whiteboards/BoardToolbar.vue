@@ -144,7 +144,7 @@ onBeforeUnmount(resetTimer)
       </template>
       <template v-else>
         <BoardButton :icon="Minus" :label="t('Minuut eraf')" :disabled="minutes <= 1" @click="minutes--" />
-        <strong>{{ t('{minutes} min', { minutes }) }}</strong>
+        <strong aria-live="polite" aria-atomic="true">{{ t('{minutes} min', { minutes }) }}</strong>
         <BoardButton :icon="Plus" :label="t('Minuut erbij')" :disabled="minutes >= 90" @click="minutes++" />
       </template>
       <BoardButton

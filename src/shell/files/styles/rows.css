@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Keep the row height, positioning and sticky offsets used by the virtual list. */
+body.wp-modern .app-files .files-list__table {
+  border: var(--files-border);
+  border-radius: var(--files-radius);
+  border-spacing: 0;
+  background: var(--wp-paper);
+  box-shadow: var(--wp-card);
+}
+body.wp-modern .app-files .files-list__thead {
+  background: var(--wp-native-heading-bg);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  color: var(--wp-dim);
+}
+body.wp-modern .app-files .files-list__row-head {
+  border-radius: inherit;
+}
+body.wp-modern .app-files .files-list__tfoot {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  background: var(--wp-paper);
+}
+body.wp-modern .app-files .files-list__tfoot > tr {
+  border-radius: inherit;
+  background-color: transparent;
+}
+body.wp-modern .app-files .files-list__row-size .files-list__column-sort-button .button-vue__icon {
+  width: 21px;
+  min-width: 21px;
+  flex-shrink: 0;
+}
+body.wp-modern .app-files .files-list__column-sort-button-text {
+  font-weight: 600;
+  color: var(--wp-dim);
+  font-size: 14px;
+}
+body.wp-modern .app-files :is(.files-list__row, .files-list__row td, .files-list__row-head) {
+  border-color: var(--files-subtle);
+}
+body.wp-modern .app-files .files-list__row:not(.files-list__row--selected):hover {
+  background-color: var(--wp-soft);
+}
+body.wp-modern .app-files .files-list__row.files-list__row--selected {
+  background-color: var(--wp-select);
+}
+body.wp-modern .app-files .files-list__row-name-text {
+  font-weight: 535;
+  font-size: 16px;
+  letter-spacing: -0.08px;
+  color: var(--wp-ink);
+}
+body.wp-modern .app-files :is(.files-list__row-name-ext, .files-list__tfoot) {
+  color: var(--wp-dim);
+  opacity: 1;
+}
+body.wp-modern .app-files .files-list__row :is(.files-list__row-size, .files-list__row-mtime) {
+  color: var(--wp-dim);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+/* Mark selection without changing virtual row measurements. */
+body.wp-modern .app-files .files-list:not(.files-list--grid) .files-list__row--selected {
+  box-shadow: inset 3px 0 var(--wp-accent);
+}
+body.wp-modern .app-files .files-list:not(.files-list--grid) .files-list__row--selected:dir(rtl) {
+  box-shadow: inset -3px 0 var(--wp-accent);
+}
+body.wp-modern .app-files .files-list__row--selected .files-list__row-name-text {
+  color: var(--wp-accent);
+  font-weight: 650;
+}
+body.wp-modern .app-files .files-list--grid .files-list__row:not(:hover, .files-list__row--selected) {
+  background-color: var(--wp-paper);
+}
+body.wp-modern .app-files .files-list--grid .files-list__row.files-list__row--selected {
+  outline: 2px solid var(--wp-accent);
+}
+body.wp-modern .app-files .files-list__row:not(.files-list__row--selected):has(:focus-visible) {
+  background-color: var(--wp-soft);
+}
+/* The icon stays native, including shared and custom-coloured folders.
+   The existing OneSpace sprite provides the gradient and a colour fallback. */
+body.wp-modern .app-files .files-list__row-icon .folder-icon:not([style]) {
+  color: var(--wp-accent);
+}
+@media (forced-colors: none) {
+  body.wp-modern .app-files .files-list__row-icon .folder-icon:not([style]) > svg[fill='currentColor'] {
+    fill: url(#wp-icon-ocean) currentColor;
+  }
+}
+body.wp-modern .app-files .files-list--grid .files-list__row-icon .folder-icon > svg {
+  transform: scale(0.76);
+}
+body.wp-modern .app-files .files-list__row-checkbox .checkbox-blank-outline-icon {
+  color: color-mix(in srgb, var(--wp-ink) 57%, var(--wp-paper));
+}
+body.wp-modern .app-files .files-list__row-checkbox .checkbox-blank-outline-icon svg {
+  width: 21px;
+  height: 21px;
+}
+body.wp-modern .app-files .files-list--grid .files-list__row {
+  border-radius: var(--files-radius);
+  outline: var(--files-border);
+  outline-offset: -4px;
+}

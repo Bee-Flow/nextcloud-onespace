@@ -1,0 +1,128 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#wp-tasks :is(.wt-toolbar, .wt-search, .wt-select) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#wp-tasks .wt-hflex {
+  flex: 1;
+}
+#wp-tasks .wt-toolbar {
+  margin-top: 24px;
+  gap: 8px;
+}
+#wp-tasks .wt-toolbar :is(.wt-search, .wt-select) {
+  border: 1px solid var(--wp-line);
+  border-radius: 8px;
+  background: var(--wp-paper);
+  color: var(--wp-dim);
+  gap: 8px;
+}
+#wp-tasks .wt-search {
+  width: min(42%, 355px);
+  padding-inline: 11px;
+}
+#wp-tasks .wt-toolbar input {
+  background: none;
+  border: 0;
+  min-height: 38px;
+  padding: 0;
+  flex: 1;
+  color: var(--wp-ink);
+  outline: 0;
+}
+#wp-tasks .wt-toolbar kbd {
+  border: 1px solid var(--wp-line);
+  background: var(--wt-canvas);
+  font: 500 13px/18px var(--wp-font);
+  padding: 0 6px;
+  border-radius: 4px;
+}
+#wp-tasks .wt-toolbar .wt-select {
+  position: relative;
+  gap: 0;
+  flex-shrink: 0;
+}
+#wp-tasks .wt-toolbar select {
+  cursor: pointer;
+  padding: 0 32px 0 36px;
+  font-weight: 525;
+  color: var(--wp-ink);
+  outline: 0;
+}
+#wp-tasks .wt-select svg {
+  position: absolute;
+  left: 11px;
+  width: 17px;
+  pointer-events: none;
+}
+#wp-tasks .wt-select svg:last-child {
+  left: auto;
+  right: 9px;
+  width: 15px;
+}
+#wp-tasks .wt-toggle {
+  font-weight: 515;
+  color: var(--wp-dim);
+}
+#wp-tasks .wt-toggle[aria-pressed='true'] {
+  color: var(--wp-accent);
+  background: var(--wp-select);
+}
+#wp-tasks :is(.wt-select, .wt-search):focus-within {
+  box-shadow: var(--wt-focus);
+}
+
+#wp-tasks .wt-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+#wp-tasks .wt-search-clear {
+  flex: 0 0 36px;
+  min-height: 36px;
+  margin-inline-end: -7px;
+  padding: 0;
+  color: var(--wp-dim);
+}
+
+#wp-tasks .wt-search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+@container taskarea (width <= 460px) {
+  #wp-tasks .wt-search-clear {
+    flex-basis: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  #wp-tasks .wt-toggle span,
+  #wp-tasks .wt-toolbar kbd {
+    display: none;
+  }
+  #wp-tasks .wt-toolbar {
+    margin-top: 16px;
+    gap: 5px;
+  }
+  #wp-tasks .wt-toolbar .wt-hflex {
+    display: none;
+  }
+  #wp-tasks .wt-toolbar .wt-search {
+    flex: 1;
+    width: auto;
+  }
+  #wp-tasks .wt-toggle {
+    padding: 0 7px;
+  }
+  #wp-tasks .wt-toolbar input {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 500px) {
+  #wp-tasks .wt-toolbar {
+    margin-top: 8px;
+  }
+}

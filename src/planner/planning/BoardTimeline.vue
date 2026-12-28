@@ -1,13 +1,15 @@
 <script setup>
 import { t, n } from '../../shared/i18n.js'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useBatches, vAutoLoad } from '../board/batches.js'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { usePlan, isDone, types } from '../model.js'
-import { days, day, noon, addDays, daysBetween, firstDayOfWeek } from '../../shared/dates.js'
+import { day, addDays, daysBetween, firstDayOfWeek } from '../../shared/dates.js'
+import TimelineDates from './TimelineDates.vue'
 import Mark from '../components/CardMark.vue'
 import CardRow from '../cards/CardRow.vue'
 const p = usePlan()
+const dateStrip = ref(null)
 const start = ref(firstDayOfWeek(p.today)),
   weeks = ref(4)
 const dates = computed(() => Array.from({ length: weeks.value * 7 }, (_, i) => addDays(start.value, i)))
@@ -35,7 +37,9 @@ function placement(c) {
   return { gridColumn: left + 1 + ' / ' + (right + 1), '--pl-color': isDone(c) ? '#147852' : types[c.type].color }
 }
 function select(date) {
-  start.value = firstDayOfWeek(date || p.today)
+  const target = date || p.today
+  start.value = firstDayOfWeek(target)
+  nextTick(() => dateStrip.value?.reveal(target))
 }
 function caption(c) {
   const [a, b] = range(c)
@@ -73,22 +77,10 @@ function caption(c) {
           </button>
         </div>
       </div>
-      <div class="pl-timeline" :style="{ '--pl-days': dates.length }">
+      <div class="pl-timeline" :tabindex="p.edit ? -1 : undefined" :style="{ '--pl-days': dates.length }">
         <div class="pl-chart">
           <div class="pl-chart-col pl-time-caption">{{ t('Kaart') }}</div>
-          <div class="pl-chart-grid">
-            <button
-              type="button"
-              v-for="(date, i) in dates"
-              :key="date"
-              :class="{ 'pl-today': date === p.today, 'pl-weekend': i % 7 > 4 }"
-              :disabled="!p.edit"
-              :title="p.edit ? t('Nieuwe kaart op {date}', { date: day(date, true) }) : day(date, true)"
-              @click="p.addCard({ start: date, due: date })"
-            >
-              {{ days[i % 7] }}<strong>{{ noon(date).getDate() }}</strong>
-            </button>
-          </div>
+          <TimelineDates ref="dateStrip" :dates="dates" />
         </div>
         <div class="pl-chart" v-for="c in batch.items(dated)" :key="c.id">
           <button type="button" class="pl-chart-col" :title="caption(c)" @click="p.openCard(c.id)">

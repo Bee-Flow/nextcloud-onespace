@@ -122,16 +122,33 @@
 #wp-planner .pl-title>svg{color:var(--pl-meta);margin-inline-start:-5px}
 #wp-planner .pl-star[aria-pressed=true] svg{color:#ae6503;fill:#ffd875}
 #wp-planner .pl-project-star{margin-inline-start:-8px}
-#wp-planner .pl-sprint-shortcut{position:relative;margin-inline-start:8px;padding:5px 8px;min-width:0;max-width:380px;gap:9px;font-size:14px;font-weight:425;white-space:nowrap;color:var(--pl-meta)}
-#wp-planner .pl-sprint-shortcut::before{content:"";position:absolute;inset:5px auto 5px -9px;width:1px;background:var(--wp-line)}
-#wp-planner .pl-sprint-shortcut>svg{color:var(--wp-accent)}
+#wp-planner .pl-sprint-shortcut {
+  min-width: 0;
+  max-width: 380px;
+  padding: 5px 10px;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 425;
+  white-space: nowrap;
+  color: var(--pl-meta);
+  background: var(--pl-canvas);
+  border: 1px solid var(--pl-stroke);
+  border-radius: 9px;
+}
+#wp-planner .pl-sprint-shortcut:hover { background: var(--wp-hover); border-color: var(--pl-input) }
+#wp-planner .pl-sprint-shortcut>svg { color: var(--wp-accent) }
+#wp-planner .pl-pop>button.pl-sprint-shortcut { display: none }
 #wp-planner .pl-sprint-summary,#wp-planner .pl-sprint-progress{display:grid;min-width:0;text-align:left;gap:2px;line-height:1.2}
 #wp-planner .pl-sprint-shortcut strong{font-size:14px;font-weight:605;color:var(--pl-text)}
 #wp-planner .pl-sprint-dates{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 #wp-planner .pl-sprint-progress{font-size:12.5px;flex-shrink:0;margin-inline-start:6px;gap:6px}
 #wp-planner .pl-sprint-progress .pl-meter,#wp-planner .pl-board-summary .pl-meter{height:4px;background:var(--pl-input)}
 #wp-planner .pl-sprint-progress .pl-meter>span,#wp-planner .pl-board-summary .pl-meter>span{background:var(--pl-green)}
-#wp-planner .pl-sprint-shortcut[aria-pressed=true]{background:var(--wp-select);color:var(--wp-accent)}
+#wp-planner .pl-sprint-shortcut[aria-pressed=true] {
+  background: var(--wp-select);
+  border-color: color-mix(in srgb, var(--wp-accent) 35%, var(--wp-paper));
+  color: var(--wp-accent);
+}
 #wp-planner .pl-faces{padding:3px;margin-inline-end:3px}
 #wp-planner .pl-faces .pl-face{width:31px;height:31px;font-size:12px}
 #wp-planner .pl-new{padding-inline:13px 15px;min-height:36px;margin-inline-start:1px}
@@ -364,6 +381,43 @@
 #wp-planner .pl-welcome>p{font-size:16px;color:var(--pl-meta)}
 #wp-planner .pl-welcome .pl-row{justify-content:center;margin-top:5px}
 
+/* Keep the import actions close to the fields, including short connection steps. */
+#wp-planner .pl-dialog.pl-youtrack-import { height: fit-content }
+#wp-planner .pl-youtrack-address {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+#wp-planner .pl-youtrack-import label > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pl-text);
+}
+#wp-planner .pl-youtrack-import label > span svg,
+#wp-planner .pl-youtrack-address .pl-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--wp-accent);
+}
+#wp-planner .pl-youtrack-address input[aria-invalid=true]:not(:focus) {
+  border-color: var(--pl-red);
+}
+#wp-planner .pl-youtrack-address :is(.pl-success,.pl-warning) {
+  flex-wrap: nowrap;
+  padding: 10px 12px;
+  border-radius: 7px;
+  color: var(--pl-text);
+}
+#wp-planner .pl-youtrack-address .pl-success svg { color: var(--pl-green) }
+#wp-planner .pl-youtrack-address .pl-row { gap: 5px 10px }
+#wp-planner .pl-youtrack-address .pl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+}
+
 /* Card details */
 #wp-planner .pl-aside .pl-dialog-head,#wp-planner .pl-aside .pl-dialog-foot{padding-block:11px}
 #wp-planner .pl-aside .pl-dialog-content{padding-top:12px}
@@ -511,11 +565,14 @@
 #wp-planner .pl-timeline{--pl-title-width:255px;overflow:auto;border:1px solid var(--wp-line);border-radius:10px;box-shadow:var(--pl-shadow);background:var(--wp-paper)}
 #wp-planner .pl-chart{display:grid;grid-template-columns:var(--pl-title-width) minmax(0,1fr);min-width:calc(var(--pl-title-width) + var(--pl-days) * 31px)}
 #wp-planner .pl-chart+.pl-chart{border-top:1px solid var(--pl-stroke)}
-#wp-planner .pl-chart-col{display:flex;align-items:center;justify-content:flex-start;gap:8px;position:sticky;left:0;z-index:1;border-inline-end:1px solid var(--wp-line);border-radius:0;background:var(--wp-paper);padding:9px 13px;font-size:14px;text-align:left;min-height:42px}
+#wp-planner .pl-chart-col{display:flex;align-items:center;justify-content:flex-start;gap:8px;position:sticky;inset-inline-start:0;z-index:1;border-inline-end:1px solid var(--wp-line);border-radius:0;background:var(--wp-paper);padding:9px 13px;font-size:14px;text-align:left;min-height:42px}
 #wp-planner .pl-time-caption{font-weight:630;font-size:15px}
 #wp-planner .pl-chart-grid{display:grid;grid-template-columns:repeat(var(--pl-days),minmax(0,1fr));align-items:stretch}
 #wp-planner .pl-chart-grid>i,#wp-planner .pl-chart-grid>button:not(.pl-time-bar){grid-row:1;border-inline-end:1px solid var(--pl-stroke);border-radius:0;font-size:12px;flex-direction:column;gap:2px;color:var(--pl-meta)}
 #wp-planner .pl-chart-grid>button:not(.pl-time-bar){min-height:50px}
+/* Keep focused dates and bars clear of the sticky card titles. */
+#wp-planner .pl-chart-grid>button{scroll-margin-inline-start:var(--pl-title-width)}
+#wp-planner .pl-chart-grid>button:focus-visible{outline-offset:-3px}
 #wp-planner .pl-chart-grid strong{font-size:14px}
 #wp-planner .pl-chart-grid .pl-weekend{background:var(--pl-canvas)}
 #wp-planner .pl-chart-grid .pl-today{background:var(--wp-select);box-shadow:inset 1px 0 var(--wp-accent)}
@@ -719,7 +776,17 @@
   #wp-planner .pl-sprint-progress{display:none}
 }
 @container planner (max-width:790px){
-  #wp-planner .pl-sprint-shortcut{display:none}
+  #wp-planner .pl-project>.pl-sprint-shortcut { display: none }
+  #wp-planner .pl-pop>button.pl-sprint-shortcut { display: flex; margin-block: 4px }
+  #wp-planner .pl-pop .pl-sprint-summary { flex: 1 }
+  #wp-planner .pl-pop .pl-sprint-summary strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  #wp-planner .pl-pop .pl-sprint-progress { display: grid; margin: 0 }
   #wp-planner .pl-project h1{max-width:58%}
   #wp-planner .pl-project h1 .pl-title{font-size:20px;gap:9px}
   #wp-planner .pl-project-star{display:none}

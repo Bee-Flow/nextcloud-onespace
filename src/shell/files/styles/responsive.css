@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@media (min-width: 950px) {
+  body.wp-modern .app-files .files-list .files-list__row-size {
+    width: 106px;
+    min-width: 106px;
+  }
+  body.wp-modern .app-files .files-list .files-list__row-mtime {
+    width: 165px;
+    min-width: 165px;
+  }
+}
+@media (max-width: 1024px) {
+  body.wp-modern .files-navigation:not(.app-navigation--close, .app-navigation--closed) .app-navigation-toggle {
+    background-color: var(--wp-paper);
+    box-shadow: 0 0 0 2px var(--wp-paper);
+  }
+  body.wp-modern .files-navigation:not(.app-navigation--close, .app-navigation--closed) .app-navigation-toggle:hover {
+    background-color: var(--wp-hover);
+  }
+}
+@media (max-width: 720px) {
+  body.wp-modern .app-files {
+    --files-inset: 8px;
+    --files-radius: 9px;
+    --files-nav-width: 300px;
+  }
+  body.wp-modern .app-files .files-list__header {
+    margin-block: 9px;
+  }
+  body.wp-modern .files-navigation .app-navigation-toggle-wrapper {
+    margin-block-start: 1px;
+  }
+  body.wp-modern .app-files #recommendations {
+    --pick-gap: 8px;
+    margin-block-end: 3px;
+  }
+  body.wp-modern .app-files .files-list__header-recommendations {
+    --pick-outset: 5px;
+  }
+  body.wp-modern .app-files #recommendations .recommendation {
+    padding-block: 7px;
+  }
+  body.wp-modern .app-files #recommendations .thumbnail {
+    width: 36px;
+    height: 36px;
+  }
+  body.wp-modern .app-files .files-list__row-name-text {
+    font-size: 15px;
+  }
+}

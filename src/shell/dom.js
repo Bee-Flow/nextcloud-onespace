@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { local } from '../shared/workspace-url.js'
 import mark from '../../onespace/img/mark.svg?raw'
 import sprite from '../../onespace/img/apps.svg?raw'
 
@@ -41,4 +42,14 @@ export function button(text, symbol, cls, title) {
     btn.setAttribute('aria-label', title)
   }
   return btn
+}
+
+export function appIcon(entry) {
+  if (!entry.symbol && entry.icon && local(entry.icon)) {
+    const image = node('img', entry.assistant ? 'wp-assistant-logo' : 'wp-custom-icon')
+    image.src = entry.icon
+    image.alt = ''
+    return image
+  }
+  return icon(entry.symbol || 'grid')
 }

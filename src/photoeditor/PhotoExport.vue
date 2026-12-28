@@ -112,7 +112,7 @@ function download() {
       <p>
         {{
           t(
-            'De download bevat geen originele cameragegevens of gps-locatie. Opslaan in Nextcloud maakt een PNG op volledige grootte.',
+            'De download bevat geen originele cameragegevens of gps-locatie. Opslaan in OneSpace maakt een PNG op volledige grootte.',
           )
         }}
       </p>

@@ -1,28 +1,10 @@
 <script setup>
 import { computed, ref, onBeforeUnmount, watch } from 'vue'
-import {
-  CalendarClock,
-  Workflow,
-  ImagePlus,
-  Presentation,
-  CalendarDays,
-  ListChecks,
-  PanelsTopLeft,
-  ChevronDown,
-  ExternalLink,
-  FolderPlus,
-  Plus,
-  SlidersHorizontal,
-  Upload,
-  X,
-} from '@lucide/vue'
+import { CalendarDays, SlidersHorizontal, Upload, X } from '@lucide/vue'
+import CreateMenu from './controls/CreateMenu.vue'
 import { t, locale } from '../shared/i18n.js'
 import { home, navigation } from '../shared/nextcloud.js'
 import { themeId } from '../shared/theme.js'
-import { navigate } from '../shared/navigate.js'
-import Popover from '../shared/ActionPopover.vue'
-import { kind } from './files.js'
-import FileIcon from './FileIcon.vue'
 import FileLibrary from './FileLibrary.vue'
 import HomeDialog from './HomeDialog.vue'
 import { useHomeFiles } from './useHomeFiles.js'
@@ -128,30 +110,7 @@ onBeforeUnmount(() => clearTimeout(notification))
         >
           <CalendarDays />{{ t('Mijn dag') }}
         </button>
-        <Popover class="wp-primary">
-          <template #button><Plus />{{ t('Nieuw') }}<ChevronDown :size="15" /></template>
-          <button @click="dialog.show('folder', t('Nieuwe map'))"><FolderPlus />{{ t('Map') }}</button>
-          <button
-            v-for="creator in home.creators"
-            :key="creator.extension"
-            @click="dialog.show(creator.extension, t('{type} maken', { type: creator.label }))"
-          >
-            <FileIcon :type="kind({ name: creator.extension })" />{{ creator.label }}
-          </button>
-          <button @click="navigate('tasks', 'nieuw')"><ListChecks />{{ t('Taak') }}</button>
-          <button @click="navigate('planner', 'nieuw')"><PanelsTopLeft />{{ t('Bord') }}</button>
-          <button v-if="navigation.links.calendar" @click="navigate('bookings', 'nieuw')">
-            <CalendarClock />{{ t('Afspraaklink') }}
-          </button>
-          <template v-if="navigation.links.files">
-            <button @click="navigate('diagrams', 'new')"><Workflow />{{ t('Diagram') }}</button>
-            <button @click="navigate('whiteboards', 'new')"><Presentation />{{ t('Whiteboard') }}</button>
-            <button @click="navigate('photoeditor')"><ImagePlus />{{ t('Foto bewerken') }}</button>
-          </template>
-          <a v-if="navigation.links.office" :href="navigation.links.office"
-            ><ExternalLink />{{ t('Meer in Office') }}</a
-          >
-        </Popover>
+        <CreateMenu @create="(type, title) => dialog.show(type, title)" />
         <button
           class="wp-secondary"
           :disabled="uploading"

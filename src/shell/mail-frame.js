@@ -10,7 +10,7 @@ export function watchMessageFrames() {
     const previous = readers.get(frame)
     if (previous?.doc === doc) return
     previous?.observer.disconnect()
-    if (previous?.limited) frame.style.removeProperty('max-height')
+    previous?.restore?.()
     if (!doc?.documentElement) return
 
     let last
@@ -36,11 +36,15 @@ export function watchMessageFrames() {
       if (steps < 4 || overflow <= 0) return
 
       observer.disconnect()
-      readers.get(frame).limited = true
       // Mail normally hides inner scrolling. Keep the end of the message
       // reachable even when its layout can never fit its own viewport.
       root.style.setProperty('overflow-y', 'auto', 'important')
       frame.style.maxHeight = 'min(65vh, 640px)'
+      const stopFocus = trackFrameFocus(frame, doc)
+      readers.get(frame).restore = () => {
+        stopFocus()
+        frame.style.removeProperty('max-height')
+      }
     })
     readers.set(frame, { doc, observer })
     observer.observe(frame)
@@ -54,4 +58,20 @@ export function watchMessageFrames() {
     true,
   )
   document.querySelectorAll(selector).forEach(watch)
+}
+
+function trackFrameFocus(frame, doc) {
+  // Focus is inside the message document, where the parent iframe's focus
+  // selectors may not match.
+  const events = new AbortController()
+  const { signal } = events
+  const focus = () => frame.classList.add('wp-mail-frame-focused')
+  const blur = () => frame.classList.remove('wp-mail-frame-focused')
+  doc.defaultView.addEventListener('focus', focus, { signal })
+  doc.defaultView.addEventListener('blur', blur, { signal })
+  if (doc.hasFocus()) focus()
+  return () => {
+    events.abort()
+    blur()
+  }
 }

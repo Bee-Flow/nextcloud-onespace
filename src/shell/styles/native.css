@@ -86,3 +86,46 @@ body.wp-modern :is(#content,#content-vue) button.wp-native-action {
 body.wp-modern :is(#content,#content-vue) button.wp-native-action:hover {background:var(--wp-hover)}
 body.wp-modern :is(#content,#content-vue) button.wp-native-action:focus-visible {outline:2px solid var(--wp-alt);outline-offset:1px}
 body.wp-modern button.wp-native-action svg {width:20px;height:20px;flex-shrink:0}
+
+/* NcDialog and NcPopover can mount outside #content. Keep the viewer,
+   tooltips and native positioning, scrolling and focus management intact. */
+body.wp-modern :is(.dialog__modal,.v-popper__popper[class*="v-popper--theme-nc-popover"]) {
+  --color-primary-element:var(--wp-hot);
+  --color-primary-element-text:#fff;
+  --color-primary-element-hover:color-mix(in srgb,var(--wp-hot) 90%,#001335);
+  --color-primary-element-light:var(--wp-light);
+  --color-primary-element-light-text:var(--wp-alt);
+  --color-background-hover:var(--wp-hover);
+  --border-radius-element:8px;
+  --border-radius-large:12px;
+  font-family:var(--wp-font)
+}
+body.wp-modern .dialog__modal .modal-container,
+body.wp-modern .v-popper__popper[class*="v-popper--theme-nc-popover"] .v-popper__wrapper {
+  box-shadow:0 0 0 1px var(--wp-line),var(--wp-floating,0 12px 40px -8px #11284c30)
+}
+body.wp-modern .dialog__modal .modal-container,
+body.wp-modern .v-popper__popper[class*="v-popper--theme-nc-popover"] .v-popper__inner {
+  background:var(--wp-paper);
+  color:var(--wp-ink)
+}
+body.wp-modern .v-popper__popper[class*="v-popper--theme-nc-popover"] :is(.v-popper__wrapper,.v-popper__inner) {
+  /* The action menu component sets its own radius using this variable. */
+  --border-radius-container:12px;
+  border-radius:var(--border-radius-container)
+}
+body.wp-modern .dialog__modal .dialog__name {
+  color:var(--wp-ink);
+  font:650 20px/1.3 var(--wp-font);
+  letter-spacing:-.25px
+}
+body.wp-modern .dialog__modal .dialog__actions {
+  box-shadow:inset 0 1px var(--wp-line)
+}
+body.wp-modern .dialog__modal .input-field__input:not(:focus):not([aria-invalid=true]):not(:disabled) {
+  border-radius:8px;
+  border-color:var(--wp-native-field-line,var(--wp-line))
+}
+@media (min-width: 601px) {
+  body.wp-modern .dialog__modal .modal-wrapper:not(.modal-wrapper--full) > .modal-container {border-radius:15px}
+}

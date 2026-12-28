@@ -29,7 +29,7 @@ const props = defineProps({
   parentOf: Function,
   complete: Function,
 })
-const emit = defineEmits(['edit', 'change'])
+const emit = defineEmits(['edit', 'change', 'toggle'])
 const late = (item) => Boolean(!item.done && item.due && item.due < props.today)
 </script>
 <template>
@@ -54,7 +54,7 @@ const late = (item) => Boolean(!item.done && item.due && item.due < props.today)
           item.done ? t('Heropen {title}', { title: item.title }) : t('Voltooi {title}', { title: item.title })
         "
         :title="item.readOnly ? t('Alleen-lezen') : item.done ? t('Taak heropenen') : t('Taak voltooien')"
-        @click="emit('change', item, { done: !item.done })"
+        @click="emit('toggle', item, $event)"
       >
         <Check />
       </button>

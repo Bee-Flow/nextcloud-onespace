@@ -67,19 +67,19 @@ const assignees = computed(() => props.snapshot.assignees || [])
           </template>
           <template v-else-if="assignee.matches.length > 1">
             {{
-              t('Meerdere Nextcloud-matches ({names})', {
+              t('Meerdere overeenkomende accounts ({names})', {
                 names: assignee.matches.map((match) => match.name).join(', '),
               })
             }}
           </template>
           <template v-else-if="assignee.matches.length">
-            {{ t('Nextcloud-match ({name})', { name: assignee.matches[0].name }) }}
+            {{ t('Overeenkomend account ({name})', { name: assignee.matches[0].name }) }}
           </template>
-          <template v-else>{{ t('Geen Nextcloud-match') }}</template>
+          <template v-else>{{ t('Geen overeenkomend account') }}</template>
         </li>
       </ul>
       <p v-if="snapshot.assigneeSearchLimited">
-        {{ t('Sommige YouTrack-namen zijn niet gecontroleerd op een Nextcloud-match.') }}
+        {{ t('Voor sommige YouTrack-namen is niet naar een bijbehorend account gezocht.') }}
       </p>
     </div>
   </details>

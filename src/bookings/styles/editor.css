@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Link editor */
+#wp-bookings .bk-edit {max-width:1180px;margin:auto}
+#wp-bookings .bk-edit-layout {grid-template-columns:minmax(0,1fr) clamp(270px,27%,340px)}
+#wp-bookings .bk-aside {position:sticky;top:20px}
+#wp-bookings .bk-aside .bk-summary-heading {padding:16px var(--bk-pad);border-bottom:1px solid var(--wp-line);font-size:16px}
+#wp-bookings .bk-aside h3 {font-size:21px;color:var(--wp-ink)}
+#wp-bookings .bk-aside .bk-summary {padding:20px var(--bk-pad);gap:14px}
+#wp-bookings .bk-aside .bk-rule {border-top:1px solid var(--wp-line);padding-top:17px}
+#wp-bookings .bk-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px var(--bk-pad);border-bottom:1px solid var(--wp-line)}
+#wp-bookings .bk-steps button {min-height:48px;padding:8px;border-color:transparent;color:var(--bk-muted);background:transparent}
+#wp-bookings .bk-steps button:hover {background:var(--wp-hover)}
+#wp-bookings .bk-step-number {display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--wp-hover);font-size:14px;font-weight:600}
+#wp-bookings .bk-steps button:hover,#wp-bookings .bk-steps button[aria-current] {color:var(--wp-accent)}
+#wp-bookings .bk-steps button[aria-current] {background:var(--wp-select);border-color:var(--wp-line);font-weight:630}
+#wp-bookings .bk-steps button[aria-current] .bk-step-number {background:var(--wp-base);color:white}
+#wp-bookings .bk-steps .bk-complete .bk-step-number {background:var(--wp-select);color:var(--wp-accent)}
+#wp-bookings .bk-editor-body {display:grid;gap:18px;padding:var(--bk-pad)}
+#wp-bookings .bk-step-heading {width:fit-content;scroll-margin-block:16px}
+#wp-bookings .bk-step-heading:focus-visible {outline:2px solid var(--wp-accent);outline-offset:4px;border-radius:3px}
+#wp-bookings .bk-fields,#wp-bookings .bk-extra-calendars {border:0;min-width:0}
+#wp-bookings .bk-extra-calendars legend {padding:0;font-weight:580}
+#wp-bookings :is(.bk-step-fields,.bk-editor-group) {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#wp-bookings .bk-editor-group + .bk-editor-group {border-top:1px solid var(--wp-line);padding-top:18px}
+#wp-bookings .bk-form-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#wp-bookings .bk-field {flex:1;display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;font:580 15px/1.35 var(--wp-font)}
+#wp-bookings .bk-field .bk-inline {font-weight:400}
+#wp-bookings .bk-check {font-weight:500;cursor:pointer;min-height:32px;overflow-wrap:anywhere;line-height:1.28}
+#wp-bookings .bk-setting {display:flex;align-items:flex-start;gap:10px;background:var(--bk-canvas);padding:16px;cursor:pointer;border-radius:8px}
+#wp-bookings .bk-setting small {margin-top:4px;display:block}
+#wp-bookings .bk-setting input {margin-top:2px}
+#wp-bookings .bk-setting strong,#wp-bookings .bk-fields h3,#wp-bookings .bk-field > span {display:flex;align-items:center;gap:8px}
+#wp-bookings .bk-options {display:inline-flex;flex-wrap:wrap;align-self:start;gap:4px;background:var(--wp-soft);padding:3px;border-radius:8px;max-width:100%}
+#wp-bookings .bk-options button {font-size:14px;padding:6px 10px;min-height:44px;border-color:transparent;background:transparent;white-space:nowrap}
+#wp-bookings .bk-options button:hover {color:var(--wp-accent)}
+#wp-bookings .bk-options button[aria-pressed=true] {background:var(--wp-paper);box-shadow:0 1px 3px #1a356c18;color:var(--wp-accent);border-color:var(--wp-line);font-weight:630}
+#wp-bookings .bk-windows .bk-between {margin-bottom:10px}
+#wp-bookings .bk-window {display:grid;grid-template-columns:minmax(114px,29%) minmax(0,1fr);align-items:start;gap:6px 12px;padding:7px 0;border-top:1px solid var(--wp-line)}
+#wp-bookings .bk-window > :is(label,strong,span) {align-self:center}
+#wp-bookings .bk-window > span {font-size:14px;color:var(--bk-muted)}
+#wp-bookings .bk-range {display:flex;align-items:center;gap:6px}
+#wp-bookings .bk-range + .bk-range {margin-top:6px}
+#wp-bookings .bk-range input[type=time] {max-width:124px;min-height:34px;padding:4px 8px;flex:1}
+#wp-bookings .bk-range .bk-icon {min-width:32px;width:32px;min-height:32px;padding:0}
+#wp-bookings .bk-range .bk-icon:last-child {color:var(--wp-accent)}
+#wp-bookings .bk-footer {padding:12px var(--bk-pad);border-top:1px solid var(--wp-line)}
+#wp-bookings .bk-footer button {min-height:44px}

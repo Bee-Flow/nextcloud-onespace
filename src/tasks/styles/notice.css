@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#wp-tasks .wt-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  position: absolute;
+  inset: auto auto max(12px, env(safe-area-inset-bottom, 0px)) 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: min(calc(100% - 24px), 540px);
+  gap: 4px 12px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--wp-line);
+  border-radius: 12px;
+  color: var(--wp-ink);
+  background: var(--wp-paper);
+  box-shadow: 0 6px 32px #1a2a5026;
+  font-weight: 500;
+}
+
+#wp-tasks .wt-notice p {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-height: 28dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+#wp-tasks .wt-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+#wp-tasks .wt-notice-actions button {
+  min-height: 44px;
+}
+
+#wp-tasks .wt-notice-actions button.wt-icon {
+  width: 44px;
+}
+
+#wp-tasks .wt-notice-actions button:not(.wt-icon) {
+  color: var(--wp-accent);
+}
+
+#wp-tasks .wt-notice.wt-problem {
+  border-inline-start: 4px solid var(--wt-red);
+}

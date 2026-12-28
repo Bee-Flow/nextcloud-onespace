@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#wp-tasks .wt-quick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 4px 10px 8px 12px;
+  border: 1px solid var(--wp-line);
+  border-radius: 10px;
+  color: var(--wp-accent);
+  background: var(--wp-paper);
+  box-shadow: 0 1px 2px #17365f09;
+}
+
+#wp-tasks .wt-quick:focus-within {
+  box-shadow: var(--wt-focus);
+}
+
+#wp-tasks .wt-quick > svg {
+  width: 20px;
+  height: 20px;
+}
+
+#wp-tasks .wt-quick input {
+  min-height: 44px;
+  padding: 0;
+  color: var(--wp-ink);
+  font-size: 16px;
+  outline: 0;
+}
+
+#wp-tasks .wt-quick input::placeholder {
+  color: var(--wp-accent);
+  font-weight: 520;
+  opacity: 1;
+}
+
+#wp-tasks .wt-quick button.wt-primary {
+  min-height: 44px;
+  padding-inline: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#wp-tasks .wt-quick .wt-destination {
+  display: flex;
+  align-items: flex-start;
+  grid-column: 2 / -1;
+  gap: 6px;
+  color: var(--wp-dim);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#wp-tasks .wt-destination svg {
+  width: 16px;
+  height: 16px;
+}

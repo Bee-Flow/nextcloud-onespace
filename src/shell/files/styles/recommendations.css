@@ -1,0 +1,158 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The first few items are provided by the optional Recommendations app.
+   Keep every link reachable, even when only one preview fits. */
+body.wp-modern .app-files .files-list__header-recommendations {
+  container: recommendations / inline-size;
+  position: relative;
+  --pick-control: 36px;
+  --pick-outset: 12px;
+}
+/* Reserve space on both sides only when the strip scrolls. A button can
+   appear or disappear at either end without shifting the card content. */
+body.wp-modern .app-files .files-list__header-recommendations:has(> :is(.wp-files-next, .wp-files-prev):enabled) {
+  --pick-padding: calc(var(--pick-control) - var(--pick-outset) + 4px);
+}
+@media (max-width: 720px), (pointer: coarse) {
+  body.wp-modern .app-files .files-list__header-recommendations {
+    --pick-control: 44px;
+  }
+}
+body.wp-modern .app-files #recommendations {
+  --picks: 1;
+  --pick-gap: 12px;
+  flex-wrap: nowrap;
+  gap: var(--pick-gap);
+  padding: 4px 1px 8px;
+  margin-block-end: 9px;
+  height: auto;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scroll-snap-type: inline proximity;
+}
+body.wp-modern .app-files #recommendations .recommendation-item {
+  min-width: 0;
+  max-width: none;
+  flex: 1 0 calc((100% + var(--pick-gap)) / var(--picks) - var(--pick-gap));
+  scroll-snap-align: start;
+}
+body.wp-modern .app-files #recommendations .recommendation {
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px var(--pick-padding, 12px);
+  border: var(--files-border);
+  border-radius: var(--files-radius);
+  box-shadow: var(--wp-card);
+  color: var(--wp-ink);
+  background: var(--wp-paper);
+}
+body.wp-modern .app-files #recommendations .recommendation:is(:hover, :focus-visible) {
+  border-color: var(--wp-accent);
+  background: color-mix(in srgb, var(--wp-paper) 60%, var(--wp-select));
+}
+body.wp-modern .app-files #recommendations .recommendation:focus-visible,
+body.wp-modern .app-files :is(.wp-files-prev, .wp-files-next):focus-visible {
+  outline: 2px solid var(--wp-accent);
+  outline-offset: -3px;
+}
+body.wp-modern .app-files #recommendations .thumbnail {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background-size: auto 78%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 6px;
+  margin-inline: 0 12px;
+  background-color: var(--wp-select);
+}
+body.wp-modern .app-files #recommendations .details {
+  min-width: 0;
+  flex: 1;
+}
+@container recommendations (min-width:520px) {
+  body.wp-modern .app-files #recommendations {
+    --picks: 2;
+  }
+}
+@container recommendations (min-width:780px) {
+  body.wp-modern .app-files #recommendations {
+    --picks: 3;
+  }
+}
+@container recommendations (min-width:1160px) {
+  body.wp-modern .app-files #recommendations {
+    --picks: 4;
+  }
+}
+@container recommendations (min-width:1450px) {
+  body.wp-modern .app-files #recommendations {
+    --picks: 5;
+  }
+}
+body.wp-modern .app-files :is(.wp-files-prev, .wp-files-next) {
+  position: absolute;
+  top: calc(50% - 6px);
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  min-width: var(--pick-control);
+  width: var(--pick-control);
+  height: var(--pick-control);
+  min-height: var(--pick-control);
+  border-radius: 50%;
+  border: var(--files-border);
+  background: var(--wp-paper);
+  color: var(--wp-dim);
+  box-shadow: 0 2px 6px #12335620;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+}
+body.wp-modern .app-files :is(.wp-files-prev, .wp-files-next):hover {
+  color: var(--wp-accent);
+  background: var(--wp-soft);
+}
+body.wp-modern .app-files :is(.wp-files-prev, .wp-files-next):disabled {
+  visibility: hidden;
+}
+body.wp-modern .app-files :is(.wp-files-prev, .wp-files-next)::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  /* Construct one physical chevron and mirror it once for RTL. */
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-inline-end: 3px;
+}
+body.wp-modern .app-files .wp-files-prev {
+  inset-inline-start: calc(-1 * var(--pick-outset));
+}
+body.wp-modern .app-files .wp-files-next {
+  inset-inline-end: calc(-1 * var(--pick-outset));
+}
+body.wp-modern .app-files .wp-files-prev::before {
+  transform: rotate(225deg);
+  margin-inline: 3px 0;
+}
+body.wp-modern .app-files :is(.wp-files-next, .wp-files-prev):dir(rtl)::before {
+  scale: -1 1;
+}
+body.wp-modern .app-files #recommendations .file-name {
+  font-weight: 620;
+  letter-spacing: -0.1px;
+}
+body.wp-modern .app-files #recommendations :is(.extension, .description) {
+  color: var(--wp-dim);
+  opacity: 1;
+  font-size: 14px;
+}
+body.wp-modern .app-files #recommendations .description {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

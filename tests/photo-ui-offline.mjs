@@ -9,6 +9,7 @@ import { engine, launch } from './launch.mjs'
 import { inspectPhoto } from '../src/photoeditor/decode.js'
 import { checkOrientation, checkRedaction } from './photo-integrity.mjs'
 import { checkRetouch } from './photo-retouch.mjs'
+import { checkPhotoTools } from './photo-tools.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = (path) => readFileSync(root + path, 'utf8')
@@ -186,6 +187,7 @@ try {
   await page.addScriptTag({ content: read('node_modules/axe-core/axe.min.js') })
   await audit()
   assert.equal((await context()).width, 1800)
+  await checkPhotoTools({ page, button })
   await page.setViewportSize({ width: 320, height: 420 })
   const auto = button('Auto light')
   const original = (await context()).adjustments
@@ -283,6 +285,18 @@ try {
   await audit()
   await divider.press('ArrowRight')
   assert.equal(await divider.getAttribute('aria-valuenow'), '51')
+  const zoomLevel = page.locator('.pe-zoom button').nth(1)
+  const initialZoom = await zoomLevel.textContent()
+  await button('Before color adjustments').focus()
+  await page.keyboard.press('+')
+  assert.equal(await zoomLevel.textContent(), initialZoom, 'comparison buttons must not trigger viewport shortcuts')
+  await page.locator('.pe-viewport').press('+')
+  assert.notEqual(
+    await zoomLevel.textContent(),
+    initialZoom,
+    'viewport shortcuts still work when the viewport has focus',
+  )
+  await button('Fit to view').click()
   await button('Before color adjustments').click()
   assert.equal(await divider.getAttribute('aria-valuenow'), '100')
   await divider.press('Enter')
