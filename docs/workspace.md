@@ -73,7 +73,7 @@ Open **Appearance** from the app bar. On a phone, open **Home** and tap the slid
 
 Under **Home**, set OneSpace as your personal start page, hide the recent cards or use a compact file list. Turning off the start-page option restores your previous personal setting when OneSpace is still selected.
 
-Under **App bar**, turn on **Use OneSpace in other apps** to keep the bar visible across apps. You can then choose **Preload frequently used apps**. This lets OneSpace prepare pinned landing pages for Home, Files, Mail and Calendar while a desktop browser is idle. This uses some memory and can make background requests to those apps. Preloading skips phones, hidden tabs, data-saving mode and known slow connections. It leaves individual documents and chats unopened.
+Under **App bar**, turn on **Use OneSpace in other apps** to keep the bar visible across apps. You can then choose **Preload frequently used apps**. When a desktop browser is idle, OneSpace can prepare pinned landing pages for Home, Files, Calendar and Mail+. The official Nextcloud Mail app loads only when you open it, so preloading cannot start its inbox checks. This uses some memory and can make background requests to those apps. Preloading skips phones, hidden tabs, data-saving mode and known slow connections. It leaves individual documents and chats unopened.
 
 ## Move between messages, work and meetings
 

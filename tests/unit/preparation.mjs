@@ -8,12 +8,12 @@ globalThis.location = location
 
 test('Preparation permits only known local landing pages', () => {
   const prepare = (key, href, extra = {}) => canPrepare({ key, href, ...extra }, location.href)
-  for (const id of ['onespace', 'files', 'calendar', 'mail', 'contacts', 'beeflow_mail']) {
+  for (const id of ['onespace', 'files', 'calendar', 'contacts', 'beeflow_mail']) {
     assert.equal(prepare(id, '/nc/index.php/apps/' + id + '/'), true)
     assert.equal(prepare(id, '/nc/apps/' + id), true)
   }
   assert.equal(prepare('beeflow_mail', '/nc/apps/beeflow_mail/#/agenda'), true)
-  for (const id of ['spreed', 'talk', 'notes', 'app_api', 'custom_panel', 'office', 'document', 'external']) {
+  for (const id of ['mail', 'spreed', 'talk', 'notes', 'app_api', 'custom_panel', 'office', 'document', 'external']) {
     assert.equal(prepare(id, '/nc/apps/' + id), false)
   }
   for (const href of [

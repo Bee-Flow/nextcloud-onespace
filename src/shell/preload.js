@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// The official Mail client starts polling on mount. Only prepare Mail+ behind an inert frame.
 // Only known, local landing pages are eligible. In particular a link supplied
 // by an external app, an editor, a chat and a shared URL must never execute here.
 const roots = new Map([
   ['onespace', 'onespace'],
   ['files', 'files'],
   ['calendar', 'calendar'],
-  ['mail', 'mail'],
   ['beeflow_mail', 'beeflow_mail'],
   ['contacts', 'contacts'],
 ])
