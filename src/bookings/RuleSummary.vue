@@ -3,7 +3,8 @@
 import { t, n } from '../shared/i18n.js'
 import { computed } from 'vue'
 import { CalendarCheck, CalendarRange, Clock3, Globe2, LockKeyhole, MapPin, Timer, Video } from '@lucide/vue'
-import { asDate, dateText, lengthText, scheduleLines, zoneName } from './model.js'
+import { scheduleLines } from './availability.js'
+import { asDate, dateText, lengthText, zoneName } from './dates.js'
 
 const props = defineProps({ draft: { type: Object, required: true }, calendars: Array, editing: Boolean })
 const lines = computed(() => scheduleLines(props.draft))

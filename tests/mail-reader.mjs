@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { build } from 'vite'
 import { launch } from './launch.mjs'
+import { checkMailBridge } from './mail-bridge.mjs'
 
 const [bundle] = await build({
   configFile: false,
@@ -111,8 +112,23 @@ try {
       path: 'nieuw',
       draft: { title: 'Quarterly report and project updates' },
     })
+    await mail.evaluate(() => messageFrame.contentWindow.scrollTo(0, 0))
+    await task.press('Tab')
+    assert.ok(
+      await mail.evaluate(() => document.activeElement === messageFrame),
+      'Tab from the message actions should focus a scrollable HTML message',
+    )
+    const outline = await mail.evaluate(() => getComputedStyle(messageFrame).outlineStyle)
+    assert.notEqual(outline, 'none', 'A keyboard user should see focus on the scrollable message')
+    await page.keyboard.press('End')
+    await mail.waitForFunction(() => messageFrame.contentWindow.scrollY > 0)
+    await task.focus()
+    await mail.waitForFunction(() => getComputedStyle(messageFrame).outlineStyle === 'none')
+    await task.press('Tab')
+    await mail.waitForFunction(() => getComputedStyle(messageFrame).outlineStyle !== 'none')
     await mail.evaluate(() => show('<div style="height:2500px">Long message</div>'))
     await mail.waitForFunction(() => messageFrame.clientHeight >= 2500 && !messageFrame.style.maxHeight)
+    assert.equal(await mail.evaluate(() => getComputedStyle(messageFrame).outlineStyle), 'none')
     await mail.evaluate(() => {
       const doc = messageFrame.contentDocument
       doc.querySelector('div').style.height = '3100px'
@@ -124,31 +140,10 @@ try {
     assert.ok(await mail.evaluate(() => messageFrame.clientHeight < 250))
     await page.close()
   }
-  const [bridge] = await build({
-    configFile: false,
-    logLevel: 'error',
-    build: { write: false, lib: { entry: 'src/shell/bridge.js', name: 'Bridge', formats: ['iife'] } },
-  })
-  const host = await browser.newPage()
-  await host.setContent('<iframe></iframe>')
-  await host.evaluate(() => {
-    window.visits = []
-    window.oneSpaceHost = { navigate: (frame, view) => visits.push(view.app) }
-  })
-  const pane = host.frames()[1]
-  await pane.setContent('<button>Navigation</button><input>')
-  await pane.addScriptTag({ content: bridge.output[0].code })
-  await pane.evaluate(() =>
-    Bridge.connectEmbedded({ current: 'files', links: { beeflow_mail: '/apps/beeflow_mail/' } }),
-  )
-  await pane.locator('button').press('Control+Shift+Digit1')
-  await pane.locator('input').press('Control+Shift+Digit2')
-  await pane.locator('button').press('Control+Shift+Digit2')
-  assert.deepEqual(await host.evaluate(() => visits), ['mail', 'calendar'])
-  await host.close()
+  await checkMailBridge(browser)
   assert.deepEqual(errors, [])
   console.log(
-    'Passed · Mail resize feedback, final paragraph, long and delayed content, repeated messages and task action',
+    'Passed · Mail resize feedback, final paragraph, long and delayed content, repeated messages, task action and unread count after remount',
   )
 } finally {
   await browser.close()

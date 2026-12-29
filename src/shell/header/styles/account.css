@@ -1,0 +1,153 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Real Nextcloud actions with OneSpace icons. No extra or inactive controls. */
+#body-user.wp-shell #header .header-end > :is(#notifications, #assistant, .header-menu),
+#body-user.wp-shell #header .header-end :is(#notifications, #assistant) > .header-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: auto;
+  height: 100%;
+  margin: 0;
+}
+#body-user.wp-shell #header .header-menu > button.header-menu__trigger {
+  --button-size: 40px !important;
+  --color-background-plain-text: var(--wp-top-fg);
+  --color-primary-text: var(--wp-top-fg);
+  color: var(--wp-top-fg) !important;
+  opacity: 1 !important;
+  filter: none;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 10px;
+  width: 40px;
+  min-width: 40px;
+  max-width: none;
+  height: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-shadow: none;
+  transition: background 0.13s ease;
+}
+#body-user.wp-shell #header .header-menu > .header-menu__trigger :is(.button-vue__wrapper, .button-vue__icon) {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+#body-user.wp-shell #header .header-menu > button.header-menu__trigger:hover {
+  background: var(--wp-top-hover);
+}
+#body-user.wp-shell #header .header-menu--opened > button.header-menu__trigger,
+#body-user.wp-shell #header .header-menu > button.header-menu__trigger[aria-expanded='true'] {
+  background: var(--wp-top-active);
+}
+#body-user.wp-shell #header .wp-tool-symbol {
+  display: block;
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  inset: auto;
+  pointer-events: none;
+  color: inherit;
+}
+#body-user.wp-shell
+  #header
+  button:has(> .wp-tool-symbol)
+  :is(.notifications-button__icon, .contactsmenu__trigger-icon) {
+  opacity: 0;
+}
+#body-user.wp-shell #header .notifications-button button:has(.notification__dot)::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #ffad35;
+  box-shadow: 0 0 0 2px #1e439b;
+  border-radius: 50%;
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  pointer-events: none;
+}
+#body-user.wp-shell #header #assistant .assistant-icon {
+  color: inherit;
+  filter: none;
+  opacity: 1;
+}
+#body-user.wp-shell #header #assistant .assistant-icon svg {
+  width: 23px;
+  height: 23px;
+}
+#body-user.wp-shell #header .header-end #user-menu {
+  margin-inline-start: 8px;
+  gap: 13px;
+}
+#body-user.wp-shell #header #user-menu:before {
+  content: '';
+  height: 24px;
+  width: 1px;
+  background: var(--wp-top-line);
+}
+#body-user.wp-shell #header #user-menu button.header-menu__trigger {
+  flex: none;
+  width: max-content !important;
+  max-width: none !important;
+  min-width: 40px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 24px;
+  gap: 9px;
+  background: var(--wp-top-glass);
+}
+#body-user.wp-shell #header #user-menu button.header-menu__trigger:hover,
+#body-user.wp-shell #header #user-menu.header-menu--opened button.header-menu__trigger {
+  background: var(--wp-top-hover);
+}
+#body-user.wp-shell #header #user-menu .header-menu__trigger :is(.button-vue__wrapper, .button-vue__icon) {
+  width: auto;
+  overflow: visible;
+}
+#body-user.wp-shell #header #user-menu .header-menu__trigger .account-menu__avatar {
+  box-shadow: 0 0 0 1px #ffffff90;
+  border-radius: 50%;
+  filter: none;
+  background: var(--wp-paper);
+  color: var(--wp-ink);
+}
+#body-user.wp-shell #header #user-menu .wp-account {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 172px;
+  overflow: hidden;
+  font: 580 15px/1.26 var(--wp-font);
+  color: inherit;
+}
+#body-user.wp-shell #header #user-menu .wp-account-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 138px;
+}
+#body-user.wp-shell #header #user-menu .wp-account svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+#body-user.wp-shell #header #user-menu.header-menu--opened .wp-account svg {
+  transform: rotate(180deg);
+}

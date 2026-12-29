@@ -2,20 +2,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DateTime } from 'luxon'
-import {
-  asDraft,
-  asDate,
-  clock,
-  days,
-  eligibleDays,
-  firstScheduled,
-  freshDraft,
-  isExpired,
-  isScheduled,
-  scheduleLines,
-  serialize,
-  validate,
-} from '../../src/bookings/model.js'
+import { eligibleDays, firstScheduled, isExpired, isScheduled, scheduleLines } from '../../src/bookings/availability.js'
+import { asDate, clock, days } from '../../src/bookings/dates.js'
+import { asDraft, freshDraft, serialize } from '../../src/bookings/draft.js'
+import { validate } from '../../src/bookings/validate-draft.js'
 
 const zone = 'Europe/Amsterdam'
 const calendars = [

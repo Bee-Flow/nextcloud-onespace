@@ -1,0 +1,108 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#onespace-extensions {
+  --osx-ink: var(--wp-ink, var(--color-main-text, #212832));
+  --osx-muted: var(--wp-dim, var(--color-text-maxcontrast, #536477));
+  --osx-line: var(--wp-line, var(--color-border, #dce4ef));
+  --osx-paper: var(--wp-paper, var(--color-main-background, #fff));
+  --osx-accent: var(--wp-base, var(--color-primary-element, #1765c2));
+  --osx-accent-ink: var(--color-primary-element-text, #fff);
+  --osx-link: var(--wp-accent, color-mix(in srgb, var(--osx-accent) 72%, var(--osx-ink)));
+  --osx-surface: var(--wp-soft, color-mix(in srgb, var(--osx-ink) 4%, var(--osx-paper)));
+  --osx-tint: var(--wp-select, color-mix(in srgb, var(--osx-accent) 9%, var(--osx-paper)));
+  --osx-ok: var(--color-success-text, #187655);
+  --osx-danger: var(--color-error-text, #b52338);
+  --osx-gutter: clamp(14px, 3cqi, 24px);
+  display: grid;
+  gap: 24px;
+  color: var(--osx-ink);
+  padding: clamp(16px, 3vw, 36px);
+  /* Leave the native Nextcloud navigation toggle unobstructed. */
+  padding-block-start: max(48px, var(--default-clickable-area, 44px));
+  width: min(940px, 100%);
+  container-type: inline-size;
+  box-sizing: border-box;
+  font-family: var(--wp-font, inherit);
+  line-height: 1.5;
+}
+.wp-modern #onespace-extensions {
+  --osx-accent-ink: #fff;
+}
+#onespace-extensions :is(h2, h3, h4, p, fieldset, legend) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#onespace-extensions :is(h2, h3, h4) {
+  font-weight: 650;
+  line-height: 1.25;
+}
+#onespace-extensions h2 { font-size: clamp(24px, 5cqi, 32px); }
+#onespace-extensions h3 { font-size: 19px; }
+#onespace-extensions h4 { font-size: 17px; }
+#onespace-extensions p { color: var(--osx-muted); }
+#onespace-extensions svg { flex-shrink: 0; }
+
+#onespace-extensions :is(.osx-heading, .osx-actions) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#onespace-extensions .osx-heading {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+#onespace-extensions .osx-heading p { margin-top: 6px; }
+
+#onespace-extensions :is(.osx-button, .osx-link, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  box-shadow: none;
+  color: var(--osx-link);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-width: 100%;
+}
+#onespace-extensions :is(.osx-link, a):hover { text-decoration: underline; }
+#onespace-extensions .osx-button {
+  background: var(--osx-paper);
+  color: var(--osx-ink);
+  border: 1px solid var(--osx-line);
+  padding: 6px 14px;
+  border-radius: 9px;
+}
+#onespace-extensions .osx-button:hover { background: var(--osx-surface); }
+#onespace-extensions .osx-primary {
+  background: var(--osx-accent);
+  color: var(--osx-accent-ink);
+  border-color: transparent;
+}
+#onespace-extensions .osx-primary:hover { background: color-mix(in srgb, var(--osx-accent), black 12%); }
+#onespace-extensions .osx-remove { color: var(--osx-danger); }
+#onespace-extensions .osx-danger { background: var(--osx-danger); color: var(--osx-paper); }
+#onespace-extensions .osx-danger:hover { background: color-mix(in srgb, var(--osx-danger), var(--osx-ink) 14%); }
+#onespace-extensions button:is(:disabled, [aria-disabled='true']) { opacity: .56; cursor: default; }
+#onespace-extensions :is(button, input, a, h3, h4):focus-visible {
+  outline: 2px solid var(--osx-link);
+  outline-offset: 3px;
+}
+#onespace-extensions :is(h3, h4) { scroll-margin-block-start: max(52px, var(--header-height, 50px)); }
+#onespace-extensions .osx-feedback {
+  padding: 12px var(--osx-gutter);
+  background: var(--osx-surface);
+  color: var(--osx-ink);
+}
+#onespace-extensions .osx-error { color: var(--osx-danger); }

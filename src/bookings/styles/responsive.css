@@ -1,0 +1,73 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@container booking (max-width:1130px) {
+  #wp-bookings .bk-shell {padding-inline-end:14px}
+  #wp-bookings .bk-layout {grid-template-columns:246px minmax(0,1fr)}
+  #wp-bookings .bk-detail .bk-summary {gap:14px;grid-template-columns:1.15fr 1fr 1fr}
+  #wp-bookings .bk-summary .bk-rule dl {grid-template-columns:auto}
+  #wp-bookings .bk-options button {padding-inline:7px}
+}
+@container booking (max-width:975px) {
+  #wp-bookings .bk-layout,#wp-bookings .bk-edit-layout {grid-template-columns:minmax(0,1fr)}
+  #wp-bookings .bk-list {position:static}
+  #wp-bookings .bk-list-hint {display:none}
+  #wp-bookings .bk-list nav {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));max-height:min(190px,32svh)}
+  #wp-bookings .bk-entry {padding:7px;gap:9px}
+  #wp-bookings .bk-entry .bk-avatar {width:33px;height:33px}
+  #wp-bookings .bk-entry .bk-avatar svg {width:20px;height:20px}
+  #wp-bookings .bk-heading {margin-bottom:14px}
+  #wp-bookings .bk-aside {position:static}
+  #wp-bookings .bk-aside .bk-summary {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #wp-bookings .bk-aside .bk-summary > :is(h3,.bk-tags) {grid-column:1 / -1}
+  #wp-bookings .bk-aside .bk-rule {border:0;padding:0}
+}
+@container booking (max-width:670px) {
+  #wp-bookings .bk-shell {padding:8px 12px 42px}
+  #wp-bookings .bk-heading .bk-actions {gap:5px;justify-content:space-between}
+  #wp-bookings .bk-calendar .wp-calendar-switch {width:100%}
+  #wp-bookings .bk-calendar:has(.bk-icon:only-child) {flex-wrap:nowrap}
+  #wp-bookings .bk-calendar:has(.bk-icon:only-child) .bk-actions {width:auto}
+  #wp-bookings .bk-heading .bk-actions > .bk-icon {order:2}
+  #wp-bookings .bk-preview {grid-template-columns:minmax(0,1fr);padding-block:14px}
+  #wp-bookings .bk-month {border-inline-end:0;border-bottom:1px solid var(--wp-line);padding-bottom:14px}
+  #wp-bookings .bk-grid {max-width:390px;margin-inline:auto}
+  #wp-bookings .bk-times {padding-top:14px}
+  #wp-bookings .bk-empty-hours {margin-top:10px}
+  #wp-bookings .bk-empty-hours > svg {display:none}
+  #wp-bookings .bk-tabs a span {display:none}
+  #wp-bookings .bk-tabs .bk-inline {gap:13px}
+  #wp-bookings .bk-form-row {grid-template-columns:1fr}
+  #wp-bookings .bk-summary {grid-template-columns:minmax(0,1fr)!important;gap:17px}
+  #wp-bookings .bk-summary .bk-rule dl {grid-template-columns:max-content auto}
+  #wp-bookings .bk-steps {padding-inline:10px}
+  #wp-bookings .bk-steps button {font-size:14px;flex-direction:column;gap:4px;justify-content:flex-start}
+  #wp-bookings .bk-alert {flex-wrap:wrap}
+  #wp-bookings .bk-alert :is(a,button) {margin-inline-start:0}
+  #wp-bookings .bk-title {flex-wrap:wrap}
+  #wp-bookings :is(input:not([type=checkbox]),textarea,select) {font-size:16px}
+}
+@container booking (max-width:480px) {
+  #wp-bookings .bk-shell {--bk-pad:15px;padding-inline:9px}
+  #wp-bookings .bk-heading {gap:10px;padding-inline:4px}
+  #wp-bookings .bk-heading .bk-actions {width:100%}
+  #wp-bookings .bk-heading h1 {font-size:24px}
+  #wp-bookings .bk-layout {gap:12px}
+  #wp-bookings .bk-detail .bk-actions {gap:5px}
+  #wp-bookings .bk-actions button {font-size:14px;padding-inline:9px}
+  #wp-bookings .bk-tabs button {font-size:14px}
+  #wp-bookings .bk-grid button {width:min(94%,36px)}
+  #wp-bookings .bk-window {grid-template-columns:minmax(0,1fr)}
+  #wp-bookings .bk-window:has(>span) {grid-template-columns:1fr 1fr}
+  #wp-bookings .bk-steps {grid-template-columns:repeat(3,minmax(min-content,1fr));gap:3px;padding-inline:6px}
+  #wp-bookings .bk-steps button {font-size:13px;padding-inline:3px}
+  #wp-bookings .bk-steps button span:last-child {overflow-wrap:normal;word-break:normal}
+  #wp-bookings .bk-options button {font-size:13px;padding:5px 6px}
+  #wp-bookings .bk-options {gap:2px}
+  #wp-bookings .bk-range {gap:4px}
+  #wp-bookings .bk-range input[type=time] {padding-inline:4px}
+}
+@container booking (max-width:380px) {
+  #wp-bookings .bk-range {flex-wrap:wrap}
+  #wp-bookings .bk-range input[type=time] {min-width:calc((100% - 18px) / 2)}
+  #wp-bookings .bk-range button:first-of-type {margin-inline-start:auto}
+}
+@media (max-width:480px) {#wp-bookings {scrollbar-gutter:auto}}

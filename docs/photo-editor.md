@@ -62,6 +62,7 @@ Exports contain flattened pixels and omit the original camera, GPS and EXIF meta
 
 | Control | Action |
 | --- | --- |
+| **Left**, **Right**, **Home**, **End** on the photo toolbar | Move between tools. Press **Enter** or **Space** to select a tool. **Tab** leaves the toolbar. |
 | Scroll over the photo or use **+** and **−** | Zoom around the pointer or the center. |
 | Drag a zoomed photo | Pan. With a selection tool active, choose the **Pan photo** hand beside the zoom controls, or hold **Space** while dragging. Select the hand again to resume drawing. |
 | **0** or **1** with the image focused | Fit to view or show actual size. |

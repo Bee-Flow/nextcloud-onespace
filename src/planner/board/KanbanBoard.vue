@@ -198,7 +198,13 @@ function remove(list) {
         >
           {{ t('Meer kaarten ({count})', { count: batch.remaining(lane) }) }}
         </button>
-        <button v-if="creating !== lane.id && p.edit" class="pl-add-card" type="button" @click="start(lane.id)">
+        <button
+          v-if="creating !== lane.id && p.edit"
+          class="pl-add-card"
+          type="button"
+          :aria-label="t('Kaart toevoegen aan {name}', { name: lane.title })"
+          @click="start(lane.id)"
+        >
           <Plus />{{ t('Kaart toevoegen') }}
         </button>
       </div>

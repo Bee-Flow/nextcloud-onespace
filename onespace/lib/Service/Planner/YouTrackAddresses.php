@@ -27,7 +27,7 @@ final class YouTrackAddresses {
         $address = $this->check($url);
         if (!$address['approved']) {
             throw new PlannerError(
-                'Dit YouTrack-adres is niet beschikbaar voor import. Vraag je Nextcloud-beheerder om het toe te voegen.',
+                'Dit YouTrack-adres is niet beschikbaar voor import. Vraag je beheerder om het toe te voegen.',
                 reason: 'youtrack_unapproved',
             );
         }

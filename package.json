@@ -1,13 +1,13 @@
 {
   "name": "nextcloud-onespace",
-  "version": "2026.1224.1",
+  "version": "2026.1228.1",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "build": "node scripts/styles.mjs && vite build --mode layout && vite build --mode file-actions && vite build --mode home && vite build --mode editors && vite build --mode extensions",
-    "lint": "eslint src onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs tests/unit --max-warnings=0 && npm run format:files -- --check && node --test tests/architecture.mjs",
+    "lint": "eslint src onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs tests/unit tests/editor-library.mjs tests/editors/offline tests/planner-ui-offline.mjs tests/planner tests/workspace-ux.mjs tests/workspace --max-warnings=0 && npm run format:files -- --check && node --test tests/architecture.mjs",
     "format": "npm run format:files -- --write",
-    "format:files": "prettier \"src/**/*.{js,vue}\" onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs \"tests/unit/*.mjs\"",
+    "format:files": "prettier \"src/**/*.{js,vue}\" onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs tests/editor-library.mjs tests/planner-ui-offline.mjs tests/workspace-ux.mjs \"tests/{unit,editors/offline,planner,workspace}/*.mjs\"",
     "i18n": "node scripts/i18n.mjs",
     "package": "bash scripts/package.sh",
     "pakket": "npm run package",

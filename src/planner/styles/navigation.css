@@ -10,16 +10,33 @@
 #wp-planner .pl-title>svg{color:var(--pl-meta);margin-inline-start:-5px}
 #wp-planner .pl-star[aria-pressed=true] svg{color:#ae6503;fill:#ffd875}
 #wp-planner .pl-project-star{margin-inline-start:-8px}
-#wp-planner .pl-sprint-shortcut{position:relative;margin-inline-start:8px;padding:5px 8px;min-width:0;max-width:380px;gap:9px;font-size:14px;font-weight:425;white-space:nowrap;color:var(--pl-meta)}
-#wp-planner .pl-sprint-shortcut::before{content:"";position:absolute;inset:5px auto 5px -9px;width:1px;background:var(--wp-line)}
-#wp-planner .pl-sprint-shortcut>svg{color:var(--wp-accent)}
+#wp-planner .pl-sprint-shortcut {
+  min-width: 0;
+  max-width: 380px;
+  padding: 5px 10px;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 425;
+  white-space: nowrap;
+  color: var(--pl-meta);
+  background: var(--pl-canvas);
+  border: 1px solid var(--pl-stroke);
+  border-radius: 9px;
+}
+#wp-planner .pl-sprint-shortcut:hover { background: var(--wp-hover); border-color: var(--pl-input) }
+#wp-planner .pl-sprint-shortcut>svg { color: var(--wp-accent) }
+#wp-planner .pl-pop>button.pl-sprint-shortcut { display: none }
 #wp-planner .pl-sprint-summary,#wp-planner .pl-sprint-progress{display:grid;min-width:0;text-align:left;gap:2px;line-height:1.2}
 #wp-planner .pl-sprint-shortcut strong{font-size:14px;font-weight:605;color:var(--pl-text)}
 #wp-planner .pl-sprint-dates{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 #wp-planner .pl-sprint-progress{font-size:12.5px;flex-shrink:0;margin-inline-start:6px;gap:6px}
 #wp-planner .pl-sprint-progress .pl-meter,#wp-planner .pl-board-summary .pl-meter{height:4px;background:var(--pl-input)}
 #wp-planner .pl-sprint-progress .pl-meter>span,#wp-planner .pl-board-summary .pl-meter>span{background:var(--pl-green)}
-#wp-planner .pl-sprint-shortcut[aria-pressed=true]{background:var(--wp-select);color:var(--wp-accent)}
+#wp-planner .pl-sprint-shortcut[aria-pressed=true] {
+  background: var(--wp-select);
+  border-color: color-mix(in srgb, var(--wp-accent) 35%, var(--wp-paper));
+  color: var(--wp-accent);
+}
 #wp-planner .pl-faces{padding:3px;margin-inline-end:3px}
 #wp-planner .pl-faces .pl-face{width:31px;height:31px;font-size:12px}
 #wp-planner .pl-new{padding-inline:13px 15px;min-height:36px;margin-inline-start:1px}

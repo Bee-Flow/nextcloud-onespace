@@ -60,6 +60,9 @@ try {
     document.querySelector('.app-navigation').classList.add('app-navigation--closed')
   })
   const grid=page.locator('.calendar-wrapper')
+  const bookings=grid.getByRole('button',{name:'Afspraaklinks'})
+  await bookings.waitFor()
+  assert.ok(await bookings.evaluate(el=>document.activeElement===el),'Calendar switch loses focus when the drawer closes')
   await grid.getByRole('button',{name:'Volgende week'}).click()
   assert.equal(await grid.locator('.wp-calendar-period span').innerText(),'Week 52')
   await page.evaluate(()=>{
@@ -74,6 +77,8 @@ try {
     document.querySelector('.new-event-today-view-section').append(event)
   })
   await grid.getByText('Week 1').waitFor()
+  assert.ok(await grid.getByRole('button',{name:'Volgende week'}).evaluate(el=>document.activeElement===el),
+    'Calendar period navigation loses focus when its native picker is replaced')
   await grid.getByRole('button',{name:'Volgende week'}).click()
   await grid.getByText('Week 2').waitFor()
   const make=grid.getByRole('button',{name:'Nieuw maken'})
@@ -93,12 +98,15 @@ try {
   await grid.getByRole('button',{name:'Afspraaklink maken'}).press('Enter')
   assert.deepEqual(await page.evaluate(()=>visits),[['bookings',''],['bookings','nieuw']])
   assert.ok(await grid.locator('.wp-calendar-switch').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await grid.getByRole('button',{name:'Volgende week'}).focus()
   await page.evaluate(()=>{
     document.querySelector('.app-navigation').classList.remove('app-navigation--closed')
     document.querySelector('.new-event-today-view-section').replaceWith(document.createElement('div'))
     document.querySelector('.app-navigation-header').insertAdjacentHTML('beforeend','<div class="new-event-today-view-section"></div>')
   })
   await header.locator('.wp-calendar-switch').waitFor()
+  assert.ok(await header.getByRole('button',{name:'Afspraaklinks'}).evaluate(el=>document.activeElement===el),
+    'Calendar switch takes focus when the period arrows are hidden in the drawer')
   assert.equal(await page.locator('.wp-calendar-switch').count(),1)
   await page.close()
 

@@ -4,13 +4,37 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 // Preserve the cascade and public asset URLs without adding requests to Nextcloud.
 const bundles = {
+  shell: { feature: 'shell/chrome', parts: ['frame', 'panes', 'rail', 'launcher', 'unread', 'notices'] },
+  topbar: {
+    feature: 'shell/header',
+    parts: ['brand', 'account', 'search', 'menus', 'quick-access', 'responsive', 'themes'],
+  },
   apps: { feature: 'shell', parts: ['native', 'calendar', 'mail', 'talk', 'other-apps', 'tables'] },
-  home: { feature: 'home', parts: ['base', 'recent', 'files', 'day', 'dialogs', 'responsive', 'themes'] },
+  files: { feature: 'shell/files', parts: ['layout', 'recommendations', 'rows', 'sidebar', 'responsive'] },
+  home: {
+    feature: 'home',
+    parts: [
+      'base',
+      'recent',
+      'controls',
+      'files',
+      'day',
+      'day-items',
+      'dialogs',
+      'workspace-layout',
+      'library-layout',
+      'themes',
+    ],
+  },
   planner: {
     feature: 'planner',
     parts: ['base', 'navigation', 'kanban', 'dialogs', 'cards', 'planning', 'worklist', 'poker', 'responsive'],
   },
-  tasks: { feature: 'tasks', parts: ['base', 'workspace', 'agenda'] },
+  tasks: {
+    feature: 'tasks',
+    parts: ['base', 'toolbar', 'quick', 'rows', 'editor', 'notice', 'sidebar', 'workspace', 'agenda'],
+  },
+  bookings: { feature: 'bookings', parts: ['base', 'overview', 'editor', 'feedback', 'responsive'] },
 }
 
 const license = '/* SPDX-License-Identifier: AGPL-3.0-or-later */\n'

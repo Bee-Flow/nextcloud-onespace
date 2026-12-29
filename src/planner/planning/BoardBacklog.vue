@@ -9,18 +9,17 @@ import {
   Columns3,
   ChevronDown,
   ChevronRight,
-  Archive,
-  X,
   Play,
   Flag,
   Network,
-  Check,
 } from '@lucide/vue'
-import { usePlan, sum, priorities, states } from '../model.js'
+import { usePlan, sum } from '../model.js'
 import { day } from '../../shared/dates.js'
 import { vSort } from '../board/sortable.js'
 import { useBatches, vAutoLoad } from '../board/batches.js'
 import CardRow from '../cards/CardRow.vue'
+import BacklogBulkActions from './BacklogBulkActions.vue'
+import { backlogTarget } from './backlog-target.js'
 const p = usePlan()
 const batch = useBatches(p)
 const byParent = ref(false)
@@ -32,8 +31,21 @@ function moreGroups() {
 }
 const closed = ref(new Set())
 const chosen = ref([])
-const bulk = ref('planning'),
-  value = ref('')
+const heading = ref()
+const returnFocus = ref(false)
+function clearSelection(restoreFocus) {
+  chosen.value = []
+  returnFocus.value = restoreFocus
+}
+watch(
+  [returnFocus, () => p.current],
+  ([pending, dialog]) => {
+    if (!pending || dialog) return
+    returnFocus.value = false
+    if (document.hasFocus() && document.activeElement === document.body) heading.value?.focus()
+  },
+  { flush: 'post' },
+)
 watch([groupSize, p.filters], () => {
   maxGroups.value = groupSize.value
 })
@@ -89,21 +101,6 @@ const groups = computed(() => {
     ...(history.cards.length ? [history] : []),
   ]
 })
-const options = computed(
-  () =>
-    ({
-      planning: {
-        '-': t('Backlog'),
-        board: t('Bord zonder sprint'),
-        ...Object.fromEntries(p.openSprints.map((s) => [s.id, s.title])),
-      },
-      list: Object.fromEntries(p.lists.map((l) => [l.id, l.title])),
-      status: Object.fromEntries(Object.entries(states).map(([k, v]) => [k, v.label])),
-      priority: Object.fromEntries(Object.entries(priorities).map(([k, v]) => [k, v.label])),
-      assignees: { '-': t('Niemand'), ...Object.fromEntries(p.board.people.map((person) => [person.id, person.name])) },
-      labels: { '-': t('Geen label'), ...Object.fromEntries(p.board.labels.map((l) => [l.id, l.title])) },
-    })[bulk.value],
-)
 watch(
   () => p.visible,
   (items) => {
@@ -121,9 +118,6 @@ function toggle(id) {
   if (closed.value.has(id)) closed.value.delete(id)
   else closed.value.add(id)
 }
-function target(id) {
-  return { backlog: id === 'backlog' || id === '-', sprint: ['backlog', 'board', '-'].includes(id) ? '' : id }
-}
 function add(group) {
   if (byParent.value) {
     const c = group.parent
@@ -137,54 +131,21 @@ function add(group) {
           }
         : { backlog: true },
     )
-  } else p.addCard(target(group.id))
+  } else p.addCard(backlogTarget(group.id))
 }
 function move({ to, item, before }) {
   const id = item.dataset.card
-  p.change('card.update', { id, ...target(to.dataset.group), before: before || to.dataset.next || '' })
+  p.change('card.update', { id, ...backlogTarget(to.dataset.group), before: before || to.dataset.next || '' })
 }
 function drag(value) {
   p.dragging = value
-}
-async function apply(patch) {
-  const count = chosen.value.length
-  const result = await p.change(
-    'card.bulk',
-    { ids: chosen.value, patch },
-    n('{count} kaart bijgewerkt', '{count} kaarten bijgewerkt', count),
-  )
-  if (result) chosen.value = []
-  return result
-}
-function commit() {
-  if (!value.value) return
-  const patch =
-    bulk.value === 'planning'
-      ? target(value.value)
-      : {
-          [bulk.value]: ['assignees', 'labels'].includes(bulk.value)
-            ? value.value === '-'
-              ? []
-              : [value.value]
-            : value.value,
-        }
-  return apply(patch)
-}
-function archive() {
-  p.confirm(
-    t('Selectie archiveren?'),
-    t('Zet alle geselecteerde kaarten in het archief. Vanuit het bordmenu kun je ze terugzetten.'),
-    t('Archiveren'),
-    () => apply({ archived: true }),
-    false,
-  )
 }
 </script>
 <template>
   <div class="pl-scroll">
     <div class="pl-backlog">
       <div class="pl-section-heading">
-        <h2>
+        <h2 ref="heading" tabindex="-1">
           {{ byParent ? t('Hiërarchie') : t('Backlog') }}<span class="pl-count">{{ p.visible.length }}</span>
         </h2>
         <div class="pl-row">
@@ -196,29 +157,7 @@ function archive() {
           </button>
         </div>
       </div>
-      <div v-if="chosen.length && p.edit" class="pl-bulk">
-        <button type="button" class="pl-icon" :aria-label="t('Selectie opheffen')" @click="chosen = []"><X /></button>
-        <strong>{{ t('{count} geselecteerd', { count: chosen.length }) }}</strong>
-        <select v-model="bulk" :aria-label="t('Geselecteerde kaarten wijzigen')" @change="value = ''">
-          <option value="planning">{{ t('Inplannen') }}</option>
-          <option value="list">{{ t('Naar kolom') }}</option>
-          <option value="status">{{ t('Status') }}</option>
-          <option value="priority">{{ t('Prioriteit') }}</option>
-          <option value="assignees">{{ t('Toewijzingen vervangen') }}</option>
-          <option value="labels">{{ t('Labels vervangen') }}</option>
-        </select>
-        <select v-if="options" v-model="value" :aria-label="t('Nieuwe waarde')">
-          <option value="">{{ t('Kiezen…') }}</option>
-          <option v-for="(label, id) in options" :key="id" :value="id">{{ label }}</option>
-        </select>
-        <button type="button" class="pl-primary" @click="commit" :disabled="!value || p.busy || chosen.length > 250">
-          <Check />{{ t('Toepassen') }}
-        </button>
-        <button type="button" class="pl-alt" @click="archive" :disabled="p.busy || chosen.length > 250">
-          <Archive />{{ t('Archiveren') }}
-        </button>
-        <p v-if="chosen.length > 250">{{ t('Selecteer maximaal 250 kaarten.') }}</p>
-      </div>
+      <BacklogBulkActions :selected="chosen" @clear="clearSelection" />
       <section v-for="group in groups.slice(0, maxGroups)" :key="group.id" class="pl-group">
         <div class="pl-group-head">
           <input

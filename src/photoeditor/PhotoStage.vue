@@ -1,11 +1,12 @@
 <script setup>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, ref, watch } from 'vue'
-import { Hand, Image, Maximize, Minus, Plus, Scan } from '@lucide/vue'
+import { Image } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { clamp, drawBox, moveBox } from './geometry.js'
 import { useViewport } from './useViewport.js'
 import PhotoCompare from './PhotoCompare.vue'
+import PhotoZoom from './PhotoZoom.vue'
 import TraceOverlay from './retouch/TraceOverlay.vue'
 
 const props = defineProps({
@@ -97,7 +98,7 @@ function end() {
   drag = null
 }
 function keydown(event) {
-  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (event.target !== surface.value || event.ctrlKey || event.metaKey || event.altKey) return
   const key = event.key
   if (key === ' ') space.value = true
   else if (['+', '='].includes(key)) changeZoom(scale.value * 1.25)
@@ -187,61 +188,16 @@ watch(
         <Image /><span v-if="sample">{{ t('Voorbeeldafbeelding') }}</span
         >{{ t('{width} × {height} px', model) }}
       </div>
-      <div class="pe-zoom" role="group" :aria-label="t('Zoomniveau')">
-        <button
-          type="button"
-          class="pe-icon"
-          :title="t('Uitzoomen')"
-          :aria-label="t('Uitzoomen')"
-          :disabled="scale <= minimum"
-          @click="changeZoom(scale / 1.25)"
-        >
-          <Minus />
-        </button>
-        <button type="button" :title="t('Ware grootte')" @click="changeZoom(1)">
-          {{ Math.max(1, Math.round(scale * 100)) }}%
-        </button>
-        <button
-          type="button"
-          class="pe-icon"
-          :title="t('Inzoomen')"
-          :aria-label="t('Inzoomen')"
-          :disabled="scale >= maximum"
-          @click="changeZoom(scale * 1.25)"
-        >
-          <Plus />
-        </button>
-        <button
-          type="button"
-          class="pe-icon"
-          :title="t('Passend maken')"
-          :aria-label="t('Passend maken')"
-          :aria-pressed="!zoom"
-          @click="changeZoom(0)"
-        >
-          <Maximize />
-        </button>
-        <button
-          v-if="canPan && (selecting || placing || tool === 'retouch') && !locked && !compare"
-          type="button"
-          class="pe-icon pe-pan"
-          :title="t('Foto verschuiven')"
-          :aria-label="t('Foto verschuiven')"
-          :aria-pressed="hand"
-          @click="hand = !hand"
-        >
-          <Hand />
-        </button>
-        <button
-          class="pe-actual"
-          type="button"
-          :title="t('Ware grootte')"
-          :aria-pressed="zoom === 1"
-          @click="changeZoom(1)"
-        >
-          <Scan />1:1
-        </button>
-      </div>
+      <PhotoZoom
+        :scale="scale"
+        :minimum="minimum"
+        :maximum="maximum"
+        :zoom="zoom"
+        :show-hand="canPan && (selecting || placing || tool === 'retouch') && !locked && !compare"
+        :hand="hand"
+        @zoom="changeZoom"
+        @toggle-hand="hand = !hand"
+      />
     </div>
   </div>
 </template>

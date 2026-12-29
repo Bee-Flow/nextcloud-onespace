@@ -16,24 +16,23 @@ export function useTaskFeedback({ tasks, busy, save }, onError) {
     alive = false
     clearTimeout(timeout)
   })
+  function dismiss() {
+    clearTimeout(timeout)
+    notice.value = ''
+    undo.value = null
+  }
   function tell(text, error = false, restore = null) {
     if (!alive) return
+    clearTimeout(timeout)
     notice.value = text
     problematic.value = error
     undo.value = restore
-    clearTimeout(timeout)
-    timeout = setTimeout(
-      () => {
-        notice.value = ''
-        undo.value = null
-      },
-      error ? 9000 : 5200,
-    )
+    if (!restore) timeout = setTimeout(dismiss, error ? 9000 : 5200)
   }
 
   async function change(item, patch) {
     if (item.readOnly || busy.has(item.key)) return false
-    undo.value = null
+    if (undo.value) dismiss()
     try {
       const next = await save(item, patch)
       if ('done' in patch)
@@ -61,5 +60,5 @@ export function useTaskFeedback({ tasks, busy, save }, onError) {
       return change(row, { done: previous.done, restore: previous })
     tell(t('De taak is intussen gewijzigd.'), true)
   }
-  return { notice, problematic, undo, tell, change, reverse }
+  return { notice, problematic, undo, tell, dismiss, change, reverse }
 }

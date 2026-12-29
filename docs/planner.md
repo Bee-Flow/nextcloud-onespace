@@ -62,7 +62,7 @@ In the sample project, Sprint 6 contains eleven cards. Some work is in review, w
 1. In **Backlog**, order upcoming work. Use **Hierarchy** to see how stories and tasks relate to their epics.
 2. Choose **Create sprint**, set a date range and describe the outcome you want.
 3. Drag work into the sprint or select several cards and choose **Schedule**. Start the sprint when the team is ready. Each board supports one active sprint.
-4. Select the active sprint in the board header to focus on its cards. Use **Timeline** for dates and **Insights** for progress, workload and completed points.
+4. Select the active sprint in the board header to focus on its cards. On a narrow screen, open **Board menu** and choose the sprint there. Select it again to clear the sprint filter. Use **Timeline** for dates and **Insights** for progress, workload and completed points.
 5. When closing the sprint, move unfinished cards to the backlog or a planned sprint. The closing report keeps the results as they were at that moment.
 
 | [Backlog](screenshots/backlog.png) | [Sprint](screenshots/sprints.png) |

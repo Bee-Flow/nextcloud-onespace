@@ -4,9 +4,9 @@ import { ArrowRight, ChevronDown, Info } from '@lucide/vue'
 import { t, n } from '../shared/i18n.js'
 import { navigation } from '../shared/nextcloud.js'
 import { filesUrl } from './files.js'
-import RecentFile from './RecentFile.vue'
-import RecentFiles from './RecentFiles.vue'
-import FileControls from './FileControls.vue'
+import FileCard from './cards/FileCard.vue'
+import RecentFiles from './cards/RecentFiles.vue'
+import FileControls from './controls/FileControls.vue'
 import FileLookup from './FileLookup.vue'
 import FileTable from './FileTable.vue'
 
@@ -23,7 +23,6 @@ const {
   filter,
   query,
   filtering,
-  reset,
   sortBy,
   ascending,
   limit,
@@ -37,6 +36,8 @@ const {
 } = props.data
 const lookup = ref(false)
 const lookupTrigger = ref(null)
+const controls = ref(null)
+const browser = ref(null)
 const canSearch = computed(
   () => navigation.links.files && !filter.value && query.value.trim().length >= 2 && /[^%_\s]/.test(query.value),
 )
@@ -51,6 +52,18 @@ function dismissLookup() {
   lookup.value = false
   nextTick(() => lookupTrigger.value?.focus())
 }
+function retryList() {
+  // The retry button disappears as soon as the list starts loading.
+  browser.value.querySelector('.wp-tabs [aria-pressed="true"]')?.focus()
+  load(selected.value.id)
+}
+async function showMore() {
+  const firstNew = limit.value
+  limit.value += 20
+  await nextTick()
+  const links = browser.value?.querySelectorAll('.wp-col-name > a, .wp-grid .wp-card > a')
+  links?.[firstNew]?.focus()
+}
 </script>
 <template>
   <div class="wp-library">
@@ -62,7 +75,7 @@ function dismissLookup() {
       @favorite="favorite"
       @copy="$emit('copy', $event)"
     />
-    <section class="wp-browser" :aria-label="t('Bestanden')">
+    <section ref="browser" class="wp-browser" :aria-label="t('Bestanden')">
       <div class="wp-heading">
         <h3>
           {{ t('Bestanden') }}
@@ -79,6 +92,11 @@ function dismissLookup() {
         <a v-else class="wp-go" :href="filesUrl">{{ t('Alle bestanden') }} <ArrowRight /></a>
       </div>
       <FileControls
+        ref="controls"
+        :sort-by="sortBy"
+        :ascending="ascending"
+        :has-files="visible.length > 0"
+        @sort="sort"
         v-model:filter="filter"
         v-model:query="query"
         v-model:grid="grid"
@@ -90,7 +108,7 @@ function dismissLookup() {
       />
       <div v-if="failed.has(selected.id)" class="wp-empty" role="alert">
         <Info />{{ t('Bestanden laden is niet gelukt.') }}
-        <button class="wp-secondary" @click="load(selected.id)">{{ t('Opnieuw proberen') }}</button>
+        <button class="wp-secondary" @click="retryList">{{ t('Opnieuw proberen') }}</button>
       </div>
       <div v-else-if="loading.has(selected.id) && !records[selected.id]" class="wp-empty" role="status">
         {{ t('Bestanden laden…') }}
@@ -98,7 +116,7 @@ function dismissLookup() {
       <FileLookup
         v-else-if="lookup"
         :term="query.trim()"
-        @clear="reset"
+        @clear="controls.clearFilters()"
         @dismiss="dismissLookup"
         @copy="$emit('copy', $event)"
       />
@@ -109,14 +127,17 @@ function dismissLookup() {
           <button v-if="canSearch" ref="lookupTrigger" class="wp-secondary" @click="lookup = true">
             {{ t('In alle bestanden zoeken') }}
           </button>
-          <button :class="canSearch ? 'wp-go' : 'wp-secondary'" @click="reset">{{ t('Filters wissen') }}</button>
+          <button :class="canSearch ? 'wp-go' : 'wp-secondary'" @click="controls.clearFilters()">
+            {{ t('Filters wissen') }}
+          </button>
         </div>
       </div>
       <div v-else-if="grid" class="wp-grid">
-        <RecentFile
+        <FileCard
           v-for="file in visible.slice(0, limit)"
           :key="file.id + file.etag"
           :file="file"
+          :show-size="sortBy === 'size'"
           :now="now"
           :busy="pending.has(file.id)"
           @favorite="favorite"
@@ -137,7 +158,7 @@ function dismissLookup() {
         @favorite="favorite"
         @copy="$emit('copy', $event)"
       />
-      <button v-if="!lookup && visible.length > limit" class="wp-secondary wp-more" @click="limit += 20">
+      <button v-if="!lookup && visible.length > limit" class="wp-secondary wp-more" @click="showMore">
         {{ t('Meer tonen') }}<ChevronDown />
       </button>
       <a

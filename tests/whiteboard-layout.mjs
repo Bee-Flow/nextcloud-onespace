@@ -139,6 +139,12 @@ async function compactTools(page) {
   const toolbar = '.wb-history button,.wb-secondary button,.wb-tools button,.wb-zoom button'
   await verifyControls(page, toolbar)
   await button(page, 'Timer').click()
+  const duration = page.locator('.wb-timer [aria-live="polite"]')
+  assert.equal(await duration.textContent(), '5 min')
+  await button(page, 'Add a minute').click()
+  assert.equal(await duration.textContent(), '6 min')
+  await button(page, 'Subtract a minute').click()
+  assert.equal(await duration.textContent(), '5 min')
   await button(page, 'Start').click()
   await verifyControls(page, toolbar)
   await button(page, 'Rectangle').click()

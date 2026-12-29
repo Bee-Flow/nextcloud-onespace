@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t, locale } from '../shared/i18n.js'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { home } from '../shared/nextcloud.js'
 import { navigate } from '../shared/navigate.js'
 import { calendars, failure, links, revoke, shareUrl } from './api.js'
-import { lengthText } from './model.js'
+import { lengthText } from './dates.js'
 
 // Keep the invitation draft alive when the editor replaces the detail pane.
 export function useBookingLinks(props) {
@@ -20,8 +20,7 @@ export function useBookingLinks(props) {
   const loading = ref(false)
   const loadError = ref('')
   const popup = ref(null)
-  const action = ref('')
-  const modalText = ref('')
+  const modal = shallowRef(null)
   const removing = ref(false)
   const toast = ref('')
   let timer
@@ -83,12 +82,18 @@ export function useBookingLinks(props) {
       navigate('bookings', '', true)
     }
   }
-  watch(() => props.path, applyPath)
+  watch(
+    () => props.path,
+    () => {
+      if (modal.value?.target) closeModal()
+      applyPath()
+    },
+  )
   watch(
     () => props.active,
     (active) => {
       if (active && !mode.value) load()
-      if (!active && !removing.value) popup.value?.close()
+      if (!active) closeModal()
     },
   )
   onMounted(load)
@@ -106,8 +111,7 @@ export function useBookingLinks(props) {
     } catch (e) {
       // Hide stale details and sharing controls until both reads have succeeded.
       ready.value = false
-      popup.value?.close()
-      modalText.value = ''
+      closeModal()
       if ([401, 403, 404, 412].includes(e.cause)) {
         selection.value = null
         list.value = []
@@ -153,28 +157,46 @@ export function useBookingLinks(props) {
     )
   }
   function showModal(kind, text = '') {
-    action.value = kind
-    modalText.value = text
+    if (!props.active || !ready.value || modal.value || removing.value) return
+    const target = kind === 'delete' ? selected.value : null
+    if (kind === 'delete' && !target) return
+    const request = { kind, target, text }
+    modal.value = request
     nextTick(() => {
+      if (modal.value !== request) return
       popup.value?.showModal()
       popup.value?.querySelector('textarea')?.select()
     })
   }
+  function closeModal() {
+    popup.value?.close()
+    modal.value = null
+  }
   async function remove() {
-    if (removing.value) return
-    const config = selected.value
+    const request = modal.value
+    if (!request?.target || !popup.value?.open || removing.value) return
+    const config = request.target
+    const path = props.path
     removing.value = true
-    modalText.value = ''
+    modal.value = { ...request, text: '' }
     try {
       await revoke(config)
-      popup.value.close()
+      const viewingTarget = props.active && props.path === path && selected.value?.id === config.id
+      closeModal()
       list.value = list.value.filter((c) => c.id !== config.id)
-      filter.value = ''
-      select(list.value[0], true)
+      if (viewingTarget) {
+        filter.value = ''
+        select(list.value[0], true)
+        goTop()
+      }
       message(t('De afspraaklink is ingetrokken.'))
-      goTop()
     } catch (e) {
-      modalText.value = failure(e, t('De link kon niet worden ingetrokken. Probeer het opnieuw.'))
+      const text = failure(e, t('De link kon niet worden ingetrokken. Probeer het opnieuw.'))
+      if (modal.value?.target !== config) message(text)
+      else {
+        modal.value = { ...request, text }
+        nextTick(() => popup.value?.querySelector('[role=alert]')?.focus())
+      }
     } finally {
       removing.value = false
     }
@@ -192,7 +214,7 @@ export function useBookingLinks(props) {
   }
 
   function openMail() {
-    popup.value.close()
+    closeModal()
     navigate('mail')
   }
   return {
@@ -207,8 +229,7 @@ export function useBookingLinks(props) {
     loading,
     loadError,
     popup,
-    action,
-    modalText,
+    modal,
     removing,
     toast,
     filtered,
@@ -221,6 +242,7 @@ export function useBookingLinks(props) {
     cancel,
     saved,
     showModal,
+    closeModal,
     remove,
     copy,
     openMail,

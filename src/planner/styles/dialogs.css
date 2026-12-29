@@ -67,3 +67,40 @@
 #wp-planner .pl-welcome>svg{width:50px;height:50px;color:var(--wp-accent)}
 #wp-planner .pl-welcome>p{font-size:16px;color:var(--pl-meta)}
 #wp-planner .pl-welcome .pl-row{justify-content:center;margin-top:5px}
+
+/* Keep the import actions close to the fields, including short connection steps. */
+#wp-planner .pl-dialog.pl-youtrack-import { height: fit-content }
+#wp-planner .pl-youtrack-address {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+#wp-planner .pl-youtrack-import label > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pl-text);
+}
+#wp-planner .pl-youtrack-import label > span svg,
+#wp-planner .pl-youtrack-address .pl-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--wp-accent);
+}
+#wp-planner .pl-youtrack-address input[aria-invalid=true]:not(:focus) {
+  border-color: var(--pl-red);
+}
+#wp-planner .pl-youtrack-address :is(.pl-success,.pl-warning) {
+  flex-wrap: nowrap;
+  padding: 10px 12px;
+  border-radius: 7px;
+  color: var(--pl-text);
+}
+#wp-planner .pl-youtrack-address .pl-success svg { color: var(--pl-green) }
+#wp-planner .pl-youtrack-address .pl-row { gap: 5px 10px }
+#wp-planner .pl-youtrack-address .pl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+}

@@ -4,8 +4,7 @@
   function start() {
     const root = document.querySelector('#appointment-booking')
     if (!root) return
-    // Keep an organisation's custom logo, title and links intact. A default
-    // server also shows its name beside the OneSpace wordmark.
+    // Keep an organisation's custom logo, title and links intact.
     const header = document.querySelector('#body-public #header #nextcloud')
     if (header && !header.querySelector('.bk-public-brand')) {
       const brand = document.createElement('span')
@@ -24,9 +23,10 @@
     const details = []
     try {
       const field = document.getElementById('initial-state-calendar-config')
-      const data = JSON.parse(atob(field.value))
+      const bytes = Uint8Array.from(atob(field.value), (character) => character.charCodeAt(0))
+      const data = JSON.parse(new TextDecoder().decode(bytes))
       if (data.length > 0) details.push(['clock', duration.format(data.length / 60)])
-      const place = data.createTalkRoom ? 'Nextcloud Talk' : data.location
+      const place = data.createTalkRoom ? 'Talk' : data.location
       if (place) details.push([data.createTalkRoom ? 'video' : 'pin', place])
       const zone = data.availability?.timezoneId
       if (data.start && data.end && zone) {

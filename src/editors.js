@@ -12,8 +12,13 @@ import Diagrams from './diagrams/Diagrams.vue'
 import PhotoEditor from './photoeditor/PhotoEditor.vue'
 import Whiteboard from './whiteboards/Whiteboard.vue'
 import './editors/styles/window.css'
+import './editors/styles/document-bar.css'
 import './editors/styles/library.css'
+import './editors/styles/templates.css'
+import './editors/styles/library-files.css'
 import './editors/styles/dialogs.css'
+import './editors/styles/file-picker.css'
+import './editors/styles/sharing.css'
 
 const surfaces = { diagrams: Diagrams, photoeditor: PhotoEditor, whiteboards: Whiteboard }
 

@@ -6,16 +6,17 @@ Edit the sources for the feature you are changing. The installable Nextcloud app
 
 | If you are changing | Start here |
 | --- | --- |
-| The header, launcher, routes, native app panes or optional panel | [layout.js](../src/layout.js) starts [the shell](../src/shell/workspace.js). Each subsystem owns its event handlers and state. |
+| The header, launcher, routes, native app panes or optional panel | [layout.js](../src/layout.js) starts [the shell](../src/shell/workspace.js). The [navigation controls](../src/shell/chrome/) keep the app bar, search and keyboard handling separate from route changes. |
 | Which Vue screen opens for a route | [home.js](../src/home.js) mounts [WorkspaceSuite.vue](../src/WorkspaceSuite.vue). It keeps previously opened views mounted and passes their active state. |
 | Extension settings | [The settings entry point](../src/extensions.js) loads [admin components](../src/extensions/) only on the settings page. [ExtensionController](../onespace/lib/Controller/ExtensionController.php) delegates to [the extension services](../onespace/lib/Service/Extensions/). |
 | Recent files, favorites, file actions or uploads | [home/](../src/home/) separates file loading and uploads from the table, recent cards and dialogs. |
 | Create task in native Files | [file-actions.js](../src/file-actions.js) registers an action with Nextcloud Files. [task-draft.js](../src/shared/task-draft.js) passes the editable name and numeric ID to the task editor in memory. |
 | Editor launches, sharing, versions and file state | [EditorSlot.vue](../src/shared/EditorSlot.vue) loads [editors.js](../src/editors.js) on first use. [DocumentWindow.vue](../src/editors/DocumentWindow.vue) owns navigation and [DocumentDesk.vue](../src/editors/DocumentDesk.vue) coordinates the active file. |
+| Editor libraries and document actions | [library/](../src/editors/library/) contains template previews, recent files and shared files. The libraries and Home use the same [search field](../src/shared/FileSearch.vue) and [local filter](../src/shared/file-filter.js). [DocumentBar.vue](../src/editors/DocumentBar.vue) presents the document status and actions. [useDocumentSave.js](../src/editors/useDocumentSave.js) handles saving, copying and sharing. |
 | Canvas and file formats | [diagrams/](../src/diagrams/), [whiteboards/](../src/whiteboards/) and [photoeditor/](../src/photoeditor/) own their rendering, format readers, history, tools and command validation. |
 | Concurrent board edits | [useBoardSync.js](../src/editors/useBoardSync.js) coordinates writes and [merge-board.js](../src/editors/merge-board.js) combines independent changes. [EditorController.php](../onespace/lib/Controller/EditorController.php) resolves the current user's file and delegates storage and ephemeral collaboration to [the editor services](../onespace/lib/Service/Editors/). See [operational notes](editors.md). |
 | Home schedule and daily work | [MyDay.vue](../src/tasks/MyDay.vue) uses the task collection owned by [WorkspaceSuite.vue](../src/WorkspaceSuite.vue). [useDaySchedule.js](../src/tasks/useDaySchedule.js) requests events for the selected local day. |
-| Booking links and availability | [bookings/](../src/bookings/) contains the list, editor, preview, schedule and booking rules. The public booking page also has a standalone script. |
+| Booking links and availability | [bookings/](../src/bookings/) contains the list, editor and preview. [availability.js](../src/bookings/availability.js) calculates bookable days. [draft.js](../src/bookings/draft.js) converts Calendar data and [validate-draft.js](../src/bookings/validate-draft.js) checks the editor fields. The public booking page also has a standalone script. |
 | Planner navigation | [PlannerWorkspace.vue](../src/PlannerWorkspace.vue) keeps visited task and board views mounted. [PlannerSidebar.vue](../src/planner/PlannerSidebar.vue) uses [usePlannerNavigation.js](../src/planner/usePlannerNavigation.js) to switch views. |
 | CalDAV tasks and assigned cards | [tasks/](../src/tasks/) separates DAV and iCalendar data, view filters, task actions, access checks and screen lifecycle. |
 | Planner boards, cards or sprints | [planner/](../src/planner/) groups board controls under `board/`, card editing under `cards/` and sprints, reports and poker under `planning/`. Use `components/` for controls shared inside Planner. |
@@ -53,18 +54,30 @@ Match the PHP namespace and class name to the path under `onespace/lib/`. Regist
 
 | Edit | Rebuilt output |
 | --- | --- |
-| [Shell styles](../src/shell/styles/) | `onespace/css/apps.css` |
+| [Frame, app bar and launcher styles](../src/shell/chrome/styles/) | `onespace/css/shell.css` |
+| [Header, quick access and theme styles](../src/shell/header/styles/) | `onespace/css/topbar.css` |
+| [Native app styles](../src/shell/styles/) | `onespace/css/apps.css` |
+| [Native Files layout, recommendations and rows](../src/shell/files/styles/) | `onespace/css/files.css` |
 | [Extension settings](../src/extensions/) and [entry point](../src/extensions.js) | `onespace/css/extensions.css` and `onespace/js/extensions.js` |
 | [Home styles](../src/home/styles/) | `onespace/css/home.css` |
 | [Board and sprint styles](../src/planner/styles/) | `onespace/css/planner.css` |
 | [Task views and shared Planner navigation](../src/tasks/styles/) | `onespace/css/tasks.css` |
+| [Booking links workspace styles](../src/bookings/styles/) | `onespace/css/bookings.css` |
 | [Editor entry point](../src/editors.js), components and imported styles | `onespace/js/editors.js` and `onespace/css/editors.css` on first use of an editor |
 | [Files actions](../src/file-actions.js) | `onespace/js/file-actions.js` on native Files pages only |
 | [layout.js](../src/layout.js), [home.js](../src/home.js) and their imports | `onespace/js/layout.js` and `onespace/js/home.js` |
 
-Import editor or extension settings styles in the corresponding Vite entry point or component. Register new shell, Home, Planner and task stylesheets once in [scripts/styles.mjs](../scripts/styles.mjs). Their order determines the cascade. The remaining files in `onespace/css/` and `onespace/js/bookings-public.js` are handwritten. Include rebuilt assets in the same change as their sources so an installation from the repository works without Node.js.
+Import editor or extension settings styles in the corresponding Vite entry point or component. Register new shell, Home, Planner, task and booking workspace stylesheets once in [scripts/styles.mjs](../scripts/styles.mjs). Their order determines the cascade. The remaining files in `onespace/css/` and `onespace/js/bookings-public.js` are handwritten. Include rebuilt assets in the same change as their sources so an installation from the repository works without Node.js.
 
 ## Verify a change
+
+Run `node tests/workspace-ux.mjs` to exercise the workspace in Playwright. The [fixture](../tests/workspace/fixture.mjs) builds the Home and layout entry points once. Each call to `fixture({ width: 390, lang: 'nl', dark: true })` creates a separate browser page with [simulated Nextcloud responses](../tests/workspace/mock-nextcloud.mjs). Close it in a `finally` block.
+
+Keep new workspace scenarios under [tests/workspace/](../tests/workspace/). Register independent scenarios in the [runner](../tests/workspace-ux.mjs). Use the [mobile workflow](../tests/workspace/mobile.mjs) for checks that need to keep drafts and settings across app switches.
+
+Run `node tests/planner-ui-offline.mjs` to check Planner in isolation. The [runner](../tests/planner-ui-offline.mjs) executes [the scenarios](../tests/planner/) in order using one browser session and shared board edits. The [fixture](../tests/planner/fixture.mjs) intercepts all requests, including YouTrack imports. Add `--full` for more layouts and a 1,500-card board. Set `PLANNER_SHOTS` to a directory to capture screenshots.
+
+Run `node tests/editor-library.mjs` after rebuilding the editor assets. The [offline scenarios](../tests/editors/offline/) load the packaged code with simulated Nextcloud responses and check the libraries, file picker and sharing dialog. Set `LIBRARY_SHOTS` to a directory to capture screenshots.
 
 - Run `npm ci` on Node.js 24. Use `npm run format` to apply the repository's JavaScript and Vue formatting rules.
 - Add focused tests in [tests/unit/](../tests/unit/) and run `npm run test:unit`. Use a browser test for interactions between components.

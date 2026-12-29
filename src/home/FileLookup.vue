@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { nextTick, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { Search, X } from '@lucide/vue'
 import { generateOcsUrl } from '@nextcloud/router'
 import { t, n } from '../shared/i18n.js'
@@ -13,17 +13,27 @@ const props = defineProps({ term: { type: String, required: true } })
 const emit = defineEmits(['clear', 'copy', 'dismiss'])
 const close = ref(null)
 const panel = ref(null)
+const more = ref(null)
+const clear = ref(null)
 const busy = ref(false)
 const failed = ref(false)
 const results = shallowRef([])
 const cursor = ref(null)
 let pending
 
+function focusResult(firstNew) {
+  const links = panel.value?.querySelectorAll('.wp-lookup-row > a')
+  if (!links) return
+  // A page may contain only duplicate or invalid entries. In that case
+  // keep the next action available or return to the last usable result.
+  const target = links[firstNew] ?? more.value ?? clear.value ?? links[links.length - 1]
+  target?.focus()
+}
+
 // Only an explicit click runs the Files provider. Changing the term or
 // leaving Home unmounts this lookup and discards results from the old scope.
 async function find() {
   if (busy.value) return
-  failed.value = false
   busy.value = true
   const controller = new AbortController()
   pending = controller
@@ -43,8 +53,12 @@ async function find() {
     if (controller.signal.aborted) return
     if (ocs?.meta?.status !== 'ok' || !Array.isArray(ocs.data?.entries)) throw new Error(t('Ongeldig antwoord'))
     const { entries, cursor: next } = ocs.data
+    const firstNew = results.value.length
+    failed.value = false
     results.value = fileMatches(entries, results.value)
     cursor.value = entries.length >= limit && Number.isSafeInteger(next) && next > cursor.value ? next : null
+    // Leave focus alone if the user moved on while the request was in flight.
+    if (more.value?.matches(':focus')) nextTick(() => focusResult(firstNew))
   } catch {
     if (!controller.signal.aborted) failed.value = true
   } finally {
@@ -87,10 +101,10 @@ onBeforeUnmount(() => pending?.abort())
         <template v-else-if="failed">{{ t('Zoeken in Bestanden is niet gelukt.') }}</template>
         <template v-else-if="!results.length">{{ t('Geen bestand of map met deze naam gevonden.') }}</template>
       </span>
-      <button v-if="failed || cursor !== null" class="wp-go" :disabled="busy" @click="find">
+      <button v-if="failed || cursor !== null" ref="more" class="wp-go" :aria-disabled="busy" @click="find">
         {{ failed ? t('Opnieuw proberen') : t('Meer tonen') }}
       </button>
-      <button v-else-if="!busy && !results.length" class="wp-go" @click="$emit('clear')">
+      <button v-else-if="!busy && !results.length" ref="clear" class="wp-go" @click="$emit('clear')">
         {{ t('Filters wissen') }}
       </button>
     </div>

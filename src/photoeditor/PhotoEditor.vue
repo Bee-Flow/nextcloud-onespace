@@ -1,21 +1,9 @@
 <script setup>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, ref, watch } from 'vue'
-import {
-  Check,
-  Columns2,
-  Crop,
-  Download,
-  Palette,
-  Redo2,
-  Sparkles,
-  RotateCcw,
-  Shield,
-  SlidersHorizontal,
-  Type,
-  Undo2,
-  X,
-} from '@lucide/vue'
+import { Check, X } from '@lucide/vue'
+import PhotoActions from './toolbar/PhotoActions.vue'
+import PhotoTools from './toolbar/PhotoTools.vue'
 import { t } from '../shared/i18n.js'
 import { clamp } from './geometry.js'
 import { hasColorEdits } from './model.js'
@@ -23,13 +11,15 @@ import { usePhoto } from './usePhoto.js'
 import PhotoStage from './PhotoStage.vue'
 import PhotoFrame from './PhotoFrame.vue'
 import RetouchPanel from './retouch/RetouchPanel.vue'
-import PhotoAdjust from './PhotoAdjust.vue'
+import PhotoAdjust from './adjustments/PhotoAdjust.vue'
 import PhotoFilters from './PhotoFilters.vue'
 import PhotoText from './PhotoText.vue'
 import PhotoExport from './PhotoExport.vue'
 import './editor.css'
 import './stage.css'
 import './controls.css'
+import './toolbar/toolbar.css'
+import './adjustments/adjustments.css'
 
 const props = defineProps({ active: Boolean, source: Blob, filename: String, readOnly: Boolean })
 const emit = defineEmits(['dirty', 'ready', 'error'])
@@ -61,14 +51,6 @@ const {
 } = usePhoto(props, emit)
 defineExpose({ saved, context, execute, serialize: () => serialize() })
 
-const tools = [
-  ['adjust', SlidersHorizontal, t('Aanpassen')],
-  ['filters', Palette, t('Filters')],
-  ['crop', Crop, t('Bijsnijden')],
-  ['retouch', Sparkles, t('Retouche')],
-  ['text', Type, t('Tekst')],
-  ['redact', Shield, t('Afschermen')],
-]
 const retouchActions = {
   heal: t('Slim vullen toepassen'),
   erase: t('Selectie wissen uit foto'),
@@ -191,59 +173,20 @@ async function download(options, name) {
   <div class="pe-editor" :aria-label="t('Fotobewerker')" role="region" @keydown="shortcuts">
     <div v-if="!model" class="pe-loading" role="status">{{ message || t('Foto laden…') }}</div>
     <div v-else class="pe-layout" :class="{ 'pe-view-only': readOnly }">
-      <div v-if="!readOnly" class="pe-top">
-        <div class="pe-group-actions">
-          <button
-            type="button"
-            :disabled="locked || (!pending && !status.canUndo)"
-            class="pe-icon"
-            :title="t('Ongedaan maken')"
-            :aria-label="t('Ongedaan maken')"
-            @click="undo"
-          >
-            <Undo2 />
-          </button>
-          <button
-            type="button"
-            :disabled="locked || pending || !status.canRedo"
-            class="pe-icon"
-            :title="t('Opnieuw uitvoeren')"
-            :aria-label="t('Opnieuw uitvoeren')"
-            @click="edit('photo.redo')"
-          >
-            <Redo2 />
-          </button>
-          <button
-            type="button"
-            :disabled="locked || pending || !status.changed"
-            :title="t('Alle bewerkingen herstellen')"
-            :aria-label="t('Alle bewerkingen herstellen')"
-            @click="edit('photo.reset')"
-          >
-            <RotateCcw /><span>{{ t('Herstellen') }}</span>
-          </button>
-        </div>
-        <div class="pe-group-actions">
-          <button
-            type="button"
-            :disabled="locked || pending || !hasColorEdits(model)"
-            :aria-pressed="compare"
-            :title="t('Vergelijk kleuren met behoud van uitsnede en afschermingen')"
-            @click="compare = !compare"
-          >
-            <Columns2 />{{ t('Vergelijken') }}
-          </button>
-          <button
-            type="button"
-            class="pe-secondary"
-            :disabled="locked"
-            :aria-pressed="tool === 'export'"
-            @click="switchTool(tool === 'export' ? 'adjust' : 'export')"
-          >
-            <Download />{{ t('Exporteren') }}
-          </button>
-        </div>
-      </div>
+      <PhotoActions
+        v-if="!readOnly"
+        :status="status"
+        :locked="locked"
+        :pending="pending"
+        :compare="compare"
+        :can-compare="hasColorEdits(model)"
+        :exporting="tool === 'export'"
+        @undo="undo"
+        @redo="edit('photo.redo')"
+        @reset="edit('photo.reset')"
+        @compare="compare = !compare"
+        @export="switchTool(tool === 'export' ? 'adjust' : 'export')"
+      />
 
       <PhotoStage
         :image="image"
@@ -262,20 +205,7 @@ async function download(options, name) {
         @error="message = $event"
       />
       <div class="pe-inspector" v-if="!readOnly">
-        <div class="pe-tools" role="group" :aria-label="t('Fotogereedschap')">
-          <button
-            type="button"
-            v-for="[name, icon, label] in tools"
-            :key="name"
-            :title="label"
-            :aria-label="label"
-            :disabled="locked"
-            :aria-pressed="tool === name"
-            @click="switchTool(name)"
-          >
-            <component :is="icon" /><span>{{ label }}</span>
-          </button>
-        </div>
+        <PhotoTools :tool="tool" :locked="locked" @select="switchTool" />
         <fieldset class="pe-panel" ref="panel" :disabled="locked">
           <div v-if="message" class="pe-alert" role="alert">
             <span>{{ message }}</span>

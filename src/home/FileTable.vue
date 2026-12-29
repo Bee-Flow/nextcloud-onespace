@@ -1,7 +1,8 @@
 <script setup>
-import { ArrowDown, ArrowUp, Star } from '@lucide/vue'
+import { ArrowDown, ArrowUp } from '@lucide/vue'
 import { locale, t } from '../shared/i18n.js'
 import { fileSize } from '../shared/file-size.js'
+import FileFavorite from './FileFavorite.vue'
 import FileIcon from './FileIcon.vue'
 import FileMenu from './FileMenu.vue'
 import { changed, kind, locationName, openFile, openFolder, parent } from './files.js'
@@ -47,28 +48,23 @@ const emit = defineEmits(['copy', 'favorite', 'sort'])
         <a :href="openFile(file.id)" :title="file.path">
           <FileIcon :type="kind(file)" />
           <div>
-            <strong>{{ file.name }}</strong><small>{{ changed(file.mtime, now) }}</small>
+            <strong dir="auto">{{ file.name }}</strong>
+            <small>
+              {{ changed(file.mtime, now) }}
+              <template v-if="!file.folder"> · {{ fileSize(file.size) }}</template>
+            </small>
           </div>
         </a>
       </div>
       <div role="cell" class="wp-col-path">
-        <a :href="openFolder(file)" :title="parent(file)">{{ locationName(file) }}</a>
+        <a dir="auto" :href="openFolder(file)" :title="parent(file)">{{ locationName(file) }}</a>
       </div>
       <div role="cell" class="wp-col-mtime" :title="new Date(file.mtime * 1000).toLocaleString(locale)">
         {{ changed(file.mtime, now) }}
       </div>
       <div role="cell" class="wp-col-size">{{ file.folder ? '—' : fileSize(file.size) }}</div>
       <div role="cell" class="wp-row-actions">
-        <button
-          class="wp-star"
-          :aria-label="t('Favoriet {name}', { name: file.name })"
-          :aria-pressed="file.favorite"
-          :title="file.favorite ? t('Uit favorieten verwijderen') : t('Toevoegen aan favorieten')"
-          :disabled="pending.has(file.id)"
-          @click="emit('favorite', file)"
-        >
-          <Star :fill="file.favorite ? 'currentColor' : 'none'" />
-        </button>
+        <FileFavorite :file="file" :busy="pending.has(file.id)" @favorite="emit('favorite', $event)" />
         <FileMenu :file="file" @copy="emit('copy', $event)" />
       </div>
     </div>

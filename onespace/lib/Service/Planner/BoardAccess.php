@@ -120,7 +120,7 @@ final class BoardAccess {
                 return $person;
             }
         }
-        throw new PlannerError('Kies een persoon of groep met wie je in Nextcloud mag delen.', 403, 'recipient');
+        throw new PlannerError('Kies een persoon of groep met wie je dit bord mag delen.', 403, 'recipient');
     }
 
     public function assignable(array $board, string $uid): bool {

@@ -1,0 +1,182 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@media (min-width: 721px) {
+  #body-user.wp-shell #header .unified-search-modal-root {
+    margin-top: 10px;
+  }
+  #body-user.wp-shell #header .unified-search-modal__container {
+    min-width: min(560px, calc(100vw - 28px));
+    width: max(100%, var(--wp-find-width));
+    max-width: calc(100vw - 28px);
+  }
+}
+@media (max-width: 1279px) {
+  #body-user.wp-shell #header #user-menu .wp-account-name {
+    max-width: 96px;
+  }
+  #body-user.wp-shell #header .header-end {
+    gap: 1px;
+    padding-inline-end: 8px;
+  }
+  #body-user.wp-shell #header .header-end #user-menu {
+    margin-inline-start: 5px;
+    gap: 9px;
+  }
+}
+@media (width < 1150px) {
+  #body-user.wp-shell #header .wp-current {
+    display: none;
+  }
+}
+@media (max-width: 1120px) {
+  #body-user.wp-shell #header #user-menu .wp-account {
+    display: none;
+  }
+  #body-user.wp-shell #header #user-menu button.header-menu__trigger {
+    padding: 4px;
+    background: none;
+  }
+  #body-user.wp-shell #header .wp-top {
+    gap: 10px;
+    padding-inline: 9px 5px;
+  }
+  #body-user.wp-shell #header .wp-brand {
+    font-size: 19px;
+  }
+}
+@media (max-width: 920px) {
+  #body-user.wp-shell #header .unified-search-input__resting {
+    max-width: calc(100% - 23px);
+  }
+  #body-user.wp-shell #header .unified-search-input__shortcut {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  #body-user.wp-shell #header .wp-brand span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #body-user.wp-shell #header .wp-top {
+    gap: 7px;
+    padding-inline: 7px 0;
+  }
+  #body-user.wp-shell #header .wp-brand span {
+    font-size: 16px;
+  }
+  #body-user.wp-shell #header .wp-brand svg {
+    width: 27px;
+    height: 27px;
+  }
+  #body-user.wp-shell #header .wp-waffle {
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 8px;
+  }
+  #body-user.wp-shell #header .header-end {
+    padding-inline-end: 5px;
+  }
+  #body-user.wp-shell #header .header-end #user-menu {
+    margin-inline-start: 1px;
+    gap: 4px;
+  }
+  #body-user.wp-shell #header #user-menu:before {
+    display: none;
+  }
+  #body-user.wp-shell #header .unified-search-modal__container {
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  #body-user.wp-shell #header .header-menu__wrapper {
+    margin-top: 5px;
+    max-width: calc(100vw - 12px);
+  }
+  #body-user.wp-shell #header:has(#unified-search-trigger) .header-end {
+    flex: 0 0 auto;
+  }
+  #body-user.wp-shell #header:has(#unified-search-trigger) .header-center {
+    margin-inline-end: 1px;
+  }
+  #body-user.wp-shell #header #unified-search-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+  }
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {
+    min-width: 38px;
+    min-height: 38px;
+    width: 38px;
+    height: 38px;
+  }
+  #body-user.wp-shell #header .wp-tool-symbol {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (min-width: 440px) and (max-width: 720px) {
+  #body-user.wp-shell #header:has(#unified-search-trigger) .wp-brand span {
+    display: inline;
+  }
+}
+@media (max-width: 380px) {
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {
+    min-width: 35px;
+    min-height: 36px;
+    width: 35px;
+    height: 36px;
+  }
+  #body-user.wp-shell #header #unified-search-trigger {
+    width: 35px;
+    height: 36px;
+  }
+}
+@media (forced-colors: active) {
+  #body-user.wp-shell #header .wp-brand svg {
+    filter: none;
+  }
+  #body-user.wp-shell #header .wp-tool-symbol {
+    color: ButtonText;
+  }
+  #body-user.wp-shell #header .wp-waffle {
+    border: 1px solid ButtonText;
+  }
+}
+/* A compact native trigger replaces the field below Nextcloud's breakpoint.
+   Size both wrappers to the button so an invisible area cannot cover the logo. */
+@media (max-width: 850px) {
+  #body-user.wp-shell #header .header-start {
+    flex: 0 0 auto;
+  }
+  #body-user.wp-shell #header .header-end {
+    flex: 0 0 auto;
+  }
+  #body-user.wp-shell #header .header-center:has(.unified-search-input) {
+    flex: 1 1 auto;
+    max-width: none;
+    width: auto;
+    margin-inline: 8px;
+  }
+  #body-user.wp-shell #header:has(#unified-search-trigger) .header-start {
+    flex: 1 1 0%;
+  }
+  #body-user.wp-shell #header .header-center:has(#unified-search-trigger),
+  #body-user.wp-shell #header .unified-search-menu:has(#unified-search-trigger) {
+    flex: none !important;
+    width: 40px !important;
+    min-width: 0 !important;
+    max-width: 40px !important;
+  }
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {
+    --button-size: 38px !important;
+  }
+}
+@media (max-width: 380px) {
+  #body-user.wp-shell #header .header-menu > button.header-menu__trigger {
+    --button-size: 35px !important;
+  }
+}

@@ -25,7 +25,7 @@ export function usePlannerDialogs(props, { board, view, lists }) {
     notice.value = ''
     error.value =
       e instanceof TypeError
-        ? t('Geen verbinding met Nextcloud. Controleer je netwerk en probeer het opnieuw.')
+        ? t('Kan OneSpace niet bereiken. Controleer je verbinding en probeer het opnieuw.')
         : e.message || String(e)
   }
   function open(name, params = {}) {

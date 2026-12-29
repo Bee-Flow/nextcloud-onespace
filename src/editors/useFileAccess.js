@@ -18,7 +18,7 @@ export function useFileAccess({ active, board, file, archived, revoked, suspende
         else suspended.value = true
       }
     } else if (!board || copy || !opened)
-      problem.value = t('Kan Nextcloud niet bereiken. Controleer je verbinding en probeer het opnieuw.')
+      problem.value = t('Kan OneSpace niet bereiken. Controleer je verbinding en probeer het opnieuw.')
   }
   async function verify({ copy = false } = {}) {
     const opened = file.value

@@ -5,14 +5,15 @@ import { moduleId } from '../shared/initial-state.js'
 import { resumeTaskPath } from '../shared/planner-path.js'
 import { node } from './dom.js'
 import { catalogue } from './catalogue.js'
-import { launcher } from './launcher.js'
-import { connectHeader } from './header.js'
+import { launcher } from './chrome/launcher.js'
+import { connectHeader } from './header/header.js'
 import { connectHost } from './bridge.js'
 import { watchMail } from './mail.js'
 import { createPanes } from './panes.js'
 import { createPanelHost } from './panel-host.js'
 import { createSwitchStatus } from './switch-status.js'
 import { createNavigation } from './navigation.js'
+import { connectTitle } from './title.js'
 import { createHistory } from './history.js'
 
 export function mountWorkspace({ state, header, panel: provider, adapter }) {
@@ -29,7 +30,6 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
     document.head.append(favicon)
   }
 
-  const originalTitle = document.title
   const routes = createHistory(state, apps, provider)
   const { remember, rootApp } = routes
   // Only a click on the shared Planner shortcut resumes the last view.
@@ -41,6 +41,7 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
     return focus ? navigation.launch(target) : navigation.go(target)
   }
   const controller = launcher(header, apps, user, (app, path, focus) => shortcut({ app, path }, !!focus))
+  const setTitle = connectTitle(controller.currentLabel, current !== moduleId)
   const recordRecent = connectHeader(state, apps, shortcut)
   const views = createPanes({ state, apps, session, mark, onResume: (doc) => panel.invoke('resume', doc) })
   const panel = createPanelHost({
@@ -65,13 +66,13 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
     if (!fullPanel) panel.invoke('change', view.app)
     const primary = apps.get(view.app)?.parent || view.app
     if (primary === 'planner') taskPath = view.app === 'tasks' ? resumeTaskPath(view.path) : null
-    controller.setCurrent(primary)
+    controller.setCurrent(view.app)
     recordRecent(primary)
     document.body.dataset.wpView = view.app
-    if (current === moduleId || session.activeKey !== current) {
-      const title = view.app === 'tasks' ? primary : view.app
-      document.title = view.app === 'home' ? 'OneSpace' : (apps.get(title)?.name || t('Start')) + ' · OneSpace'
-    } else document.title = originalTitle
+    const native = current !== moduleId && session.activeKey === current && !fullPanel
+    const label = primary === 'home' ? '' : apps.get(primary)?.name
+    const title = view.app === 'tasks' ? primary : view.app
+    setTitle(label, native ? null : view.app === 'home' ? '' : apps.get(title)?.name || t('Start'))
   }
   const currentMail = (app, count, frame) => {
     controller.showUnread(count)

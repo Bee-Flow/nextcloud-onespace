@@ -30,17 +30,17 @@ export function failure(error) {
     offline: t('Deze server staat geen downloads van extensies toe.'),
     signature: t('De handtekening van het pakket is ongeldig. De installatie is gestopt.'),
     package: t('De inhoud van het pakket klopt niet. De installatie is gestopt.'),
-    incompatible: t('Deze versie is niet geschikt voor je Nextcloud-server.'),
+    incompatible: t('Deze versie is niet geschikt voor je server.'),
     version: t('Deze versie is niet beschikbaar voor installatie. Controleer opnieuw op updates.'),
     requirements: t('Activeer de PHP-modules Zip en Sodium om extensies te installeren.'),
-    storage: t('Nextcloud kan niet naar de appmap schrijven. Controleer de rechten en de vrije ruimte.'),
+    storage: t('De server kan niet naar de appmap schrijven. Controleer de rechten en de vrije ruimte.'),
     unmanaged: t('De bestanden zijn buiten OneSpace gewijzigd. Controleer de installatie op de server.'),
     stale: t('De instellingen zijn intussen gewijzigd. Vernieuw de pagina en controleer de toegang.'),
     busy: t('Een andere wijziging wordt nog uitgevoerd. Probeer het zo opnieuw.'),
-    recovery: t('Controleer de herstelmap in het Nextcloud-logboek voordat je verdergaat.'),
-    registration: t('Nextcloud kon de extensie niet laden. De vorige versie is hersteld.'),
+    recovery: t('Controleer de herstelmap in het serverlogboek voordat je verdergaat.'),
+    registration: t('De server kon de extensie niet laden. De vorige versie is hersteld.'),
   }
   return Object.hasOwn(messages, code)
     ? messages[code]
-    : t('De actie is niet bevestigd. Vernieuw de status en controleer het Nextcloud-logboek.')
+    : t('De actie is niet bevestigd. Vernieuw de status en controleer het serverlogboek.')
 }

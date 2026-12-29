@@ -300,6 +300,12 @@ async function responsive() {
   assert.ok((await canvas.boundingBox()).width > baseline * 2)
   await button('Fit page').click()
   await node('a').click()
+  const originalCount = (await state()).shapeCount
+  await button('Duplicate selection').click()
+  assert.equal((await state()).shapeCount, originalCount + 1)
+  await button('Delete selection').click()
+  assert.equal((await state()).shapeCount, originalCount)
+  await node('a').click()
   const corner = await canvas.locator('[data-handle="se"]').evaluate((group) => {
     const rect = group.lastElementChild.getBoundingClientRect()
     return group.contains(document.elementFromPoint(rect.x + rect.width / 2 + 11, rect.y + rect.height / 2 + 11))
@@ -375,6 +381,19 @@ try {
   await screenshot('blank')
   await button('Flowchart').click()
   assert.equal((await state()).shapeCount, 7)
+  for (const [trigger, first] of [
+    ['Auto layout', 'Left to right'],
+    ['Export', 'GraphML · all pages'],
+  ]) {
+    await button(trigger).focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await button(trigger).getAttribute('aria-expanded'), 'true')
+    await page.keyboard.press('Tab')
+    assert.equal(await button(first).evaluate((element) => element === document.activeElement), true)
+    await page.keyboard.press('Escape')
+    assert.equal(await button(trigger).getAttribute('aria-expanded'), 'false')
+    assert.equal(await button(trigger).evaluate((element) => element === document.activeElement), true)
+  }
   await screenshot('flowchart')
   await keyboardConnections()
   await page.locator('[data-item="b"]').click()

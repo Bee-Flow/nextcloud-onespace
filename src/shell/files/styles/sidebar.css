@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Keep the Files preview, tabs and scroll containers at their native sizes. */
+body.wp-modern[data-wp-app=files] .app-sidebar {
+  background: var(--wp-paper);
+  color: var(--wp-ink);
+  font-family: var(--wp-font);
+  --color-background-hover: var(--wp-hover);
+  --color-background-dark: var(--wp-soft);
+  --color-primary-element-light: var(--wp-select);
+  --color-primary-element-light-text: var(--wp-accent);
+  --border-radius-element: 8px;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar-header__info {
+  background: linear-gradient(120deg, var(--wp-select), var(--wp-soft));
+  border-radius: 12px;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar-header :is(h2, .app-sidebar-header__title) {
+  color: var(--wp-ink);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar-header__subtitle {
+  color: var(--wp-dim);
+}
+body.wp-modern[data-wp-app=files] .app-sidebar-tabs {
+  box-shadow: inset 0 -1px var(--wp-line);
+}
+body.wp-modern[data-wp-app=files] .app-sidebar [role=tab] {
+  border-radius: 8px 8px 0 0;
+  color: var(--wp-dim);
+  font-weight: 550;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar [role=tab]:enabled:hover {
+  background-color: var(--wp-hover);
+}
+body.wp-modern[data-wp-app=files] .app-sidebar [role=tab][aria-selected=true] {
+  background-color: var(--wp-select);
+  box-shadow: inset 0 -3px var(--wp-accent);
+  color: var(--wp-accent);
+  font-weight: 650;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar [role=tab]:focus-visible {
+  outline: 2px solid var(--wp-accent);
+  outline-offset: -3px;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar [role=tabpanel] :is(h3, .empty-content__name) {
+  color: var(--wp-ink);
+  font-weight: 630;
+  letter-spacing: -.015em;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar :is(.empty-content__description, .list-item-content__subname) {
+  color: var(--wp-dim);
+}
+body.wp-modern[data-wp-app=files] .app-sidebar :is(.list-item, .list-item__anchor) {
+  border-radius: 8px;
+}
+body.wp-modern[data-wp-app=files] .app-sidebar .input-field__input:enabled:not(:focus):not([aria-invalid=true]) {
+  background-color: var(--wp-soft);
+  border-color: var(--wp-native-field-line);
+  color: var(--wp-ink);
+}

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch, nextTick } from 'vue'
-import { ArrowRight, Check, ChevronDown, ChevronUp, Columns3, LockKeyhole, Plus, Star } from '@lucide/vue'
+import { ArrowRight, Check, ChevronDown, ChevronUp, Columns3, LockKeyhole, Plus, Star, X } from '@lucide/vue'
 import { t } from '../shared/i18n.js'
 import { day } from '../shared/dates.js'
 import { navigate } from '../shared/navigate.js'
@@ -12,7 +12,7 @@ import { useTaskFeedback } from './useTaskFeedback.js'
 const props = defineProps({ data: Object, limit: Number, date: String, today: String, canCreate: Boolean })
 defineEmits(['retry', 'create'])
 const { tasks, busy, loading, refreshing, errors, intent, markers } = props.data
-const { notice, problematic, undo, change, reverse } = useTaskFeedback(props.data)
+const { notice, problematic, undo, dismiss, change, reverse } = useTaskFeedback(props.data)
 const expanded = ref(false)
 const list = ref(null)
 const all = ref(null)
@@ -39,6 +39,7 @@ watch(
   () => props.date,
   () => {
     expanded.value = false
+    dismiss()
   },
 )
 </script>
@@ -105,9 +106,13 @@ watch(
       <component :is="expanded ? ChevronUp : ChevronDown" :size="16" />
     </button>
     <div class="wp-day-feedback" :class="{ 'wp-day-error': problematic }" role="status">
-      <template v-if="notice"
-        >{{ notice }}<button v-if="undo" @click="reverse">{{ t('Ongedaan maken') }}</button></template
-      >
+      <template v-if="notice">
+        <span>{{ notice }}</span>
+        <div v-if="undo" class="wp-day-feedback-actions">
+          <button type="button" @click="reverse">{{ t('Ongedaan maken') }}</button>
+          <button type="button" :aria-label="t('Sluiten')" @click="dismiss"><X :size="16" /></button>
+        </div>
+      </template>
     </div>
   </section>
 </template>

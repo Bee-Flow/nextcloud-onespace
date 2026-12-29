@@ -1,9 +1,8 @@
 <script setup>
-import { t, n, language } from '../../shared/i18n.js'
-import { computed, ref, watch } from 'vue'
+import { t, n } from '../../shared/i18n.js'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   Link2,
-  Coffee,
   Play,
   RotateCcw,
   Flag,
@@ -15,12 +14,14 @@ import {
   ArrowRight,
   ChevronRight,
 } from '@lucide/vue'
-import { usePlan, fmtPoints, isDone } from '../model.js'
+import { usePlan, fmtPoints } from '../model.js'
 import { pokerTotals } from './poker.js'
-import { useBatches, vAutoLoad } from '../board/batches.js'
+import { vAutoLoad } from '../board/batches.js'
+import { usePokerQueue } from './usePokerQueue.js'
 import Mark from '../components/CardMark.vue'
 import Markdown from '../components/MarkdownText.vue'
 import PokerTable from './PokerTable.vue'
+import PokerVoteDeck from './PokerVoteDeck.vue'
 
 const props = defineProps({ path: String })
 const p = usePlan()
@@ -28,46 +29,16 @@ const state = computed(() => p.board.poker)
 const voting = computed(() => state.value?.status === 'voting')
 const playing = computed(() => voting.value || state.value?.status === 'revealed')
 const moderator = computed(() => p.edit && (p.manage || state.value?.host === p.uid))
-const choices = ['0', '0.5', '1', '2', '3', '5', '8', '13', '21', '34', '55', '89', '?', 'coffee']
 const deck = ref('fibonacci')
-const numbers = computed(() =>
-  deck.value === 'fibonacci' ? choices : ['0', '0.5', '1', '2', '3', '5', '8', '13', '20', '40', '100', '?', 'coffee'],
-)
-const valueText = (v) => (v === 'coffee' ? t('Pauze') : v === '?' ? t('Onzeker') : fmtPoints(Number(v)))
+const poker = ref()
+const hand = ref()
+const agreedPoints = ref()
+const savedEstimate = ref()
 const totals = computed(() => pokerTotals(state.value?.votes))
-const points = ref(''),
-  search = ref(''),
-  selected = ref(''),
-  all = ref(false)
+const points = ref('')
 const requested = computed(() => props.path.split('/')[2])
+const { search, selected, all, batch, queue, candidates } = usePokerQueue(p, requested, playing, state)
 const card = computed(() => p.cardById(playing.value ? state.value.card : selected.value))
-const order = (c) => Number(isDone(c)) * 4 + Number(c.points !== null) * 2 + Number(c.type !== 'story')
-const batch = useBatches(p)
-watch([search, all, requested], batch.reset)
-const queue = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase(language)
-  const target = requested.value
-  return p.cards
-    .filter((c) => {
-      if (!all.value && isDone(c) && target !== c.id) return false
-      return !term || (p.key(c) + ' ' + c.title).toLocaleLowerCase(language).includes(term)
-    })
-    .sort((a, b) => Number(b.id === target) - Number(a.id === target) || order(a) - order(b))
-})
-const candidates = computed(() => ({ id: 'queue', cards: queue.value }))
-watch(
-  [requested, playing],
-  () => {
-    if (playing.value) return
-    selected.value =
-      (
-        p.cards.find((c) => c.id === requested.value) ||
-        queue.value.find((c) => c.id !== state.value?.card) ||
-        queue.value[0]
-      )?.id || ''
-  },
-  { immediate: true },
-)
 watch(
   () => [state.value?.id, state.value?.status].join('/'),
   () => {
@@ -82,12 +53,44 @@ watch(
 function act(action, patch = {}, message) {
   return p.change('poker.' + action, { roundId: state.value.id, ...patch }, message)
 }
-async function start() {
-  if (!card.value || playing.value || !p.edit) return
-  if (await p.change('poker.start', { card: card.value.id })) {
-    if (requested.value) p.go('poker', '', true)
-    search.value = ''
+async function withFocus(action, destination) {
+  const active = document.activeElement
+  const startedHere = poker.value?.contains(active)
+  const result = await action()
+  if (startedHere) {
+    await nextTick()
+    if (p.active && document.hasFocus() && document.activeElement === document.body) {
+      const target = result && destination?.()
+      const fallback = active.isConnected ? active : null
+      const focus = target || fallback
+      focus?.focus()
+    }
   }
+  return result
+}
+
+function start() {
+  if (!card.value || playing.value || !p.edit) return
+  return withFocus(
+    async () => {
+      const result = await p.change('poker.start', { card: card.value.id })
+      if (result) {
+        if (requested.value) p.go('poker', '', true)
+        search.value = ''
+      }
+      return result
+    },
+    () => hand.value,
+  )
+}
+function vote(value) {
+  return withFocus(() => act('vote', { value }))
+}
+function reveal() {
+  return withFocus(
+    () => act('reveal'),
+    () => agreedPoints.value,
+  )
 }
 function stop() {
   const roundId = state.value.id
@@ -110,12 +113,15 @@ function restart() {
 }
 function finish() {
   if (points.value === '' || points.value < 0 || points.value > 10000) return
-  return act('finish', { points: points.value }, t('Story points opgeslagen'))
+  return withFocus(
+    () => act('finish', { points: points.value }, t('Story points opgeslagen')),
+    () => savedEstimate.value,
+  )
 }
 </script>
 <template>
   <div class="pl-scroll">
-    <div class="pl-poker">
+    <div ref="poker" class="pl-poker">
       <div class="pl-section-heading">
         <h2><GalleryHorizontalEnd />{{ t('Planning Poker') }}</h2>
         <div class="pl-row">
@@ -156,45 +162,16 @@ function finish() {
             </details>
           </div>
 
-          <PokerTable :round="state" :voting="voting" :moderator="moderator" :totals="totals" @reveal="act('reveal')" />
+          <PokerTable :round="state" :voting="voting" :moderator="moderator" :totals="totals" @reveal="reveal" />
         </div>
-        <section class="pl-hand" v-if="voting && p.edit">
-          <div class="pl-line">
-            <h3>{{ state.mine !== null ? t('Je stem is vastgelegd') : t('Kies je schatting') }}</h3>
-            <select v-model="deck" :aria-label="t('Kaartenset')">
-              <option value="fibonacci">{{ t('Fibonacci') }}</option>
-              <option value="modified">{{ t('Aangepaste reeks') }}</option>
-            </select>
-          </div>
-          <p class="pl-muted">
-            {{
-              state.mine !== null
-                ? t('Je kunt je keuze nog wijzigen.')
-                : t('Je keuze blijft verborgen tot de stemmen worden onthuld.')
-            }}
-          </p>
-          <div class="pl-vote-deck">
-            <button
-              v-for="option in numbers"
-              type="button"
-              :key="option"
-              class="pl-playing-card"
-              :disabled="p.busy"
-              :aria-pressed="state.mine === option"
-              :aria-label="t('Stem {value}', { value: valueText(option) })"
-              :title="valueText(option)"
-              @click="act('vote', { value: option })"
-            >
-              <Coffee v-if="option === 'coffee'" /><template v-else>{{
-                option === '?' ? '?' : valueText(option)
-              }}</template>
-              <Check v-if="state.mine === option" class="pl-vote-check" />
-            </button>
-          </div>
-          <p class="pl-muted" v-if="state.mine !== null">
-            {{ t('Jouw stem · {value}', { value: valueText(state.mine) }) }}
-          </p>
-        </section>
+        <PokerVoteDeck
+          v-if="voting && p.edit"
+          ref="hand"
+          v-model="deck"
+          :mine="state.mine"
+          :busy="p.busy"
+          @vote="vote"
+        />
         <section v-else-if="!voting && moderator" class="pl-hand">
           <h3>{{ t('Hoeveel punten spreken jullie af?') }}</h3>
           <div class="pl-row" v-if="totals">
@@ -211,6 +188,7 @@ function finish() {
           </div>
           <form class="pl-row" @submit.prevent="finish">
             <input
+              ref="agreedPoints"
               v-model.number="points"
               required
               type="number"
@@ -234,7 +212,7 @@ function finish() {
       </template>
       <template v-else>
         <div v-if="state?.status === 'finished'" class="pl-finished">
-          <Check /><span>{{
+          <Check /><span ref="savedEstimate" tabindex="-1">{{
             n('Laatste schatting · {count} punt', 'Laatste schatting · {count} punten', state.points)
           }}</span
           ><button type="button" class="pl-link" @click="p.openCard(state.card)">

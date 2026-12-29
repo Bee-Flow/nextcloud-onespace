@@ -226,11 +226,10 @@ section.os-diagrams {
   }
   section.os-diagrams .od-toolbar .od-tools {
     display:grid;
-    grid-template-columns:repeat(7,minmax(0,1fr));
+    grid-template-columns:repeat(5,minmax(0,1fr));
     gap:2px;
     overflow:visible;
   }
-  section.os-diagrams .od-toolbar .od-selection-action,
   section.os-diagrams .od-toolbar .od-separator { display:none }
   section.os-diagrams .od-toolbar button.od-button {
     width:100%;

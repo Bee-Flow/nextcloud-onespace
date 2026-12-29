@@ -1,11 +1,38 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { t } from '../shared/i18n.js'
+import { moveFileFocus, revealFileLink } from '../shared/file-strip.js'
 import { button } from './dom.js'
+
+// Files can replace either an individual card or the entire strip in one
+// render. Only restore the same link, and only if removal caused focus loss.
+function recommendationFocus() {
+  let current
+  function remember(event) {
+    current = event.target.closest('a.recommendation[href]')
+  }
+  function forget(event) {
+    const link = event.target
+    queueMicrotask(() => {
+      if (current === link && link.isConnected && document.activeElement !== link) current = null
+    })
+  }
+  function restore(list) {
+    if (!current || current.isConnected) return
+    const href = current.href
+    current = null
+    if (list && document.activeElement === document.body) {
+      const links = list.querySelectorAll('a.recommendation[href]')
+      revealFileLink([...links].find((link) => link.href === href))
+    }
+  }
+  return { remember, forget, restore }
+}
 
 // Files replaces the optional recommendations list on folder changes. Attach
 // controls next to it without moving the links managed by the native app.
 export function connectRecommendations() {
   let list, detach
+  const focus = recommendationFocus()
   // Files binds keys to the last focused row at window capture. Restrict
   // keyboard overrides to the active recommendation strip and its arrows.
   window.addEventListener(
@@ -21,26 +48,14 @@ export function connectRecommendations() {
         event.shiftKey
       )
         return
-      const target = event.target
-      const link = target?.closest?.('a.recommendation')
-      const inStrip = link && list.contains(link)
-      if (event.key === 'Enter' && (inStrip || target?.matches?.('.app-files :is(.wp-files-prev,.wp-files-next)'))) {
-        return event.stopImmediatePropagation()
+      if (event.key === 'Enter') {
+        const target = event.target
+        const link = target?.closest?.('a.recommendation')
+        if ((link && list.contains(link)) || target?.matches?.('.app-files :is(.wp-files-prev,.wp-files-next)'))
+          event.stopImmediatePropagation()
+        return
       }
-      if (!inStrip || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      const links = [...list.querySelectorAll('a.recommendation')].filter((a) => a.getClientRects().length)
-      const step = getComputedStyle(list).direction === 'rtl' ? -1 : 1
-      const next = {
-        Home: 0,
-        End: links.length - 1,
-        ArrowLeft: links.indexOf(link) - step,
-        ArrowRight: links.indexOf(link) + step,
-      }
-      const destination = links[next[event.key]]
-      destination?.focus({ preventScroll: true })
-      destination?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+      if (moveFileFocus(event, list, 'a.recommendation')) event.stopImmediatePropagation()
     },
     true,
   )
@@ -49,7 +64,7 @@ export function connectRecommendations() {
     if (next === list) return
     detach?.()
     list = next
-    if (!list) return
+    if (!list) return focus.restore(null)
     const prev = button(null, null, 'wp-files-prev', t('Vorige bestanden'))
     const more = button(null, null, 'wp-files-next', t('Volgende bestanden'))
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -70,14 +85,24 @@ export function connectRecommendations() {
     }
     prev.onclick = () => slide(-1)
     more.onclick = () => slide(1)
+    prev.setAttribute('aria-controls', list.id)
+    more.setAttribute('aria-controls', list.id)
     list.after(prev, more)
+    list.addEventListener('focusin', focus.remember)
+    list.addEventListener('focusout', focus.forget)
     list.addEventListener('scroll', update, { passive: true })
     const resize = new ResizeObserver(update)
     resize.observe(list)
-    const changes = new MutationObserver(update)
-    changes.observe(list, { childList: true })
+    const changes = new MutationObserver(() => {
+      focus.restore(list)
+      update()
+    })
+    changes.observe(list, { childList: true, subtree: true })
+    focus.restore(list)
     update()
     detach = () => {
+      list.removeEventListener('focusin', focus.remember)
+      list.removeEventListener('focusout', focus.forget)
       list.removeEventListener('scroll', update)
       changes.disconnect()
       resize.disconnect()

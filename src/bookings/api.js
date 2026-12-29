@@ -3,7 +3,7 @@ import { t, locale } from '../shared/i18n.js'
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
 import { getRequestToken } from '@nextcloud/auth'
 import { home, request } from '../shared/nextcloud.js'
-import { getZone } from './model.js'
+import { getZone } from './dates.js'
 
 const configs = generateUrl('/apps/calendar/v1/appointment_configs')
 const publicPath = (c) => generateUrl('/apps/calendar/appointment/{token}', { token: c.token })

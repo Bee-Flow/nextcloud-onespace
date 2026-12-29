@@ -1,0 +1,220 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+body.wp-shell #wp-rail {
+  display: flex;
+  position: fixed;
+  z-index: 490;
+  top: var(--header-height);
+  bottom: 0;
+  inset-inline-start: 0;
+  width: var(--wp-width);
+  box-sizing: border-box;
+  background: var(--wp-paper);
+  border-inline-end: 1px solid var(--wp-line);
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 4px 12px;
+  overflow: hidden;
+  --wp-tile: clamp(50px, 6.65vh, 62px);
+}
+#wp-rail .wp-pinned {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--wp-line) transparent;
+  flex-shrink: 1;
+  min-height: 0;
+  padding-block: 0 4px;
+}
+#wp-rail :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  cursor: pointer;
+  background: none;
+  color: var(--wp-dim);
+  border: none;
+  border-radius: 9px;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  text-align: center;
+  overflow: visible;
+  min-height: var(--wp-tile);
+  flex-shrink: 0;
+  font: 520 12px/1.12 var(--wp-font);
+  letter-spacing: -0.08px;
+}
+#wp-rail :is(a, button):hover {
+  color: var(--wp-ink);
+  background: var(--wp-hover);
+}
+#wp-rail :is(a, button):focus-visible {
+  outline: 2px solid var(--wp-accent);
+  outline-offset: -2px;
+}
+#wp-rail svg {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+}
+#wp-rail .wp-pinned > a[aria-current] {
+  color: var(--wp-accent);
+  background: var(--wp-select);
+  font-weight: 645;
+}
+#wp-rail .wp-pinned > a > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#wp-rail .wp-pinned > a[aria-current]::before {
+  content: '';
+  position: absolute;
+  border-radius: 4px;
+  background: currentColor;
+  inset-inline-start: 0;
+  /* Centre the marker on the icon, above the single-line label. */
+  top: calc(50% - 21px);
+  bottom: auto;
+  height: 25px;
+  width: 4px;
+}
+@media (min-width: 721px) {
+  #wp-rail .wp-pinned > a > span {
+    max-width: calc(100% - 6px);
+  }
+}
+#wp-rail .wp-preferences {
+  margin-top: auto;
+  border-top: 1px solid var(--wp-line);
+  padding: 4px 0 0;
+}
+#wp-rail .wp-pinned a svg,
+#wp-rail .wp-custom-icon {
+  width: 25px;
+  height: 25px;
+}
+.wp-custom-icon {
+  border-radius: 6px;
+  padding: 3px;
+  background: #1563c1;
+  object-fit: contain;
+}
+/* A pressed app responds in the same frame. The old surface remains
+   usable until the next is mounted. No blank interstitial or progress bar. */
+#wp-rail .wp-pinned a[data-app]:active,
+#wp-rail .wp-pinned a[data-app][aria-busy='true'] {
+  background: var(--wp-select);
+  color: var(--wp-accent);
+}
+#wp-rail .wp-pinned a[data-app][aria-busy='true']::before {
+  display: block;
+  position: absolute;
+  content: '';
+  inset: 5px auto auto 6px;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.75px solid currentColor;
+  border-inline-start-color: transparent;
+  background: none;
+  animation: wp-progress 0.72s linear infinite;
+  opacity: 0.86;
+}
+@keyframes wp-progress {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wp-rail .wp-pinned a[data-app][aria-busy='true']::before {
+    animation: none;
+    background: currentColor;
+    border: 0;
+    width: 6px;
+    height: 6px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1149px) {
+  body.wp-shell {
+    --wp-width: 74px;
+  }
+  body.wp-shell #wp-rail {
+    padding-inline: 3px;
+  }
+  #wp-rail .wp-pinned > a,
+  #wp-rail > button.wp-all,
+  #wp-rail > a.wp-preferences {
+    font-size: 11px;
+  }
+}
+@media (max-width: 720px) {
+  body.wp-shell {
+    --wp-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    --wp-rail-width: 0px;
+  }
+  body.wp-shell #wp-rail {
+    top: auto;
+    bottom: 0;
+    inset-inline-start: 0;
+    flex-direction: row;
+    width: 100%;
+    height: var(--wp-bottom);
+    padding: 3px 4px env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--wp-line);
+    border-inline-end: 0;
+    gap: 3px;
+  }
+  body.wp-shell #wp-rail .wp-pinned {
+    display: contents;
+  }
+  body.wp-shell #wp-rail .wp-pinned > a,
+  body.wp-shell #wp-rail > .wp-all {
+    min-width: 0;
+    flex: 1;
+    min-height: 50px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  body.wp-shell #wp-rail .wp-pinned > a.wp-mobile-pin {
+    display: flex;
+  }
+  body.wp-shell #wp-rail .wp-pinned > a:not(.wp-mobile-pin),
+  body.wp-shell #wp-rail > a.wp-preferences {
+    display: none;
+  }
+  body.wp-shell #wp-rail .wp-pinned a svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+#wp-rail .wp-all:is(.wp-active, [aria-expanded='true']) {
+  color: var(--wp-accent);
+  background: var(--wp-select);
+  font-weight: 650;
+}
+#wp-rail .wp-pinned .wp-external {
+  display: none;
+}
+@media (min-width: 721px) {
+  #wp-rail .wp-all {
+    border: 1px solid var(--wp-line);
+    background: var(--wp-shell-bg);
+  }
+}
+@media (max-width: 720px) {
+  #wp-rail .wp-pinned > a[aria-current]::before {
+    display: block;
+    width: 26px;
+    height: 3px;
+    inset: 0 auto auto calc(50% - 13px);
+  }
+}

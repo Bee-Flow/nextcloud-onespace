@@ -1,0 +1,107 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.pe-editor .pe-top, .pe-editor .pe-group-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pe-editor .pe-top {
+  grid-area: toolbar;
+  container: photo-bar / inline-size;
+  background: var(--pe-stage);
+  padding: 12px 22px 4px;
+  justify-content: space-between;
+}
+.pe-editor .pe-top button { font-size: 15px }
+.pe-editor .pe-top button:disabled { opacity: .63; color: inherit }
+.pe-editor .pe-top .pe-group-actions:first-child {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: #ffffff0d;
+}
+.pe-editor .pe-top .pe-reset-all {
+  position: relative;
+  margin-inline-start: 5px;
+}
+.pe-editor .pe-reset-all::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -5px;
+  width: 1px;
+  height: 17px;
+  background: var(--pe-input);
+}
+.pe-editor .pe-top kbd {
+  background: transparent;
+  color: inherit;
+  font: 560 12px/1.5 var(--wp-font, system-ui, sans-serif);
+  border: 1px solid var(--pe-input);
+  border-radius: 4px;
+  padding-inline: 5px;
+}
+.pe-editor .pe-top button.pe-export {
+  background: #eee1fa;
+  color: #431d56;
+  padding-inline: 14px;
+  font-weight: 650;
+}
+.pe-editor .pe-top button.pe-export:not(:disabled):hover { background: white; color: #431d56 }
+.pe-editor .pe-top button.pe-export[aria-pressed=true] {
+  background: #623178;
+  color: white;
+  border-color: #e8c1fa;
+}
+.pe-editor .pe-top button.pe-export:focus-visible { outline-offset: 2px }
+
+.pe-editor .pe-tools {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(min-content, 1fr));
+  padding: 7px;
+  gap: 2px;
+  border-bottom: 1px solid var(--pe-line);
+}
+.pe-editor .pe-tools button {
+  position: relative;
+  flex-direction: column;
+  white-space: nowrap;
+  min-width: max-content;
+  overflow-wrap: normal;
+  gap: 5px;
+  min-height: 56px;
+  padding: 5px 1px;
+  color: var(--pe-dim);
+  font-size: 13px;
+  line-height: 1.15;
+}
+.pe-editor .pe-tools button[aria-pressed=true] {
+  color: var(--pe-accent);
+  background: var(--pe-tint);
+  font-weight: 660;
+}
+.pe-editor .pe-tools button[aria-pressed=true] svg { stroke-width: 2.25 }
+.pe-editor .pe-tools svg { width: 21px; height: 21px }
+
+@container photo-bar (max-width: 540px) {
+  .pe-editor .pe-top kbd, .pe-editor .pe-reset-all span { display: none }
+  .pe-editor .pe-top .pe-reset-all { padding: 0; width: 35px }
+}
+@container photo-bar (max-width: 420px) {
+  .pe-editor .pe-group-actions { gap: 2px }
+  .pe-editor .pe-top button, .pe-editor .pe-top button.pe-export { padding-inline: 6px; gap: 4px; font-size: 13px }
+}
+@container photo-bar (max-width: 330px) {
+  .pe-editor .pe-group-actions:last-child svg { display: none }
+}
+@container inspector (max-width: 365px) {
+  .pe-editor .pe-tools { padding-inline: 5px }
+  .pe-editor .pe-tools button { font-size: 12px; padding-inline: 0 }
+}
+@container photo (max-width: 760px) or (max-height: 419px) {
+  .pe-editor .pe-top { padding: 5px 8px 2px }
+  .pe-editor .pe-tools { padding-block: 4px }
+  .pe-editor .pe-tools button { min-height: 46px; gap: 3px; padding-block: 3px }
+}
+@container inspector (max-width: 315px), photo (max-height: 380px) {
+  .pe-editor .pe-tools button span { display: none }
+  .pe-editor .pe-tools button { min-height: 36px }
+}

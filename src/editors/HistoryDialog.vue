@@ -45,7 +45,7 @@ onBeforeUnmount(() => controller.abort())
         <button class="oe-btn oe-secondary" @click="load">{{ t('Opnieuw proberen') }}</button>
       </div>
       <p v-else-if="!versions.length" role="status">
-        {{ t('Nextcloud heeft nog geen eerdere versies van dit bestand.') }}
+        {{ t('Dit bestand heeft nog geen eerdere versies.') }}
       </p>
       <template v-else>
         <p>

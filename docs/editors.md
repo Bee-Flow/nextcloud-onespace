@@ -4,6 +4,10 @@
 
 Choose **All apps** and open [Diagrams](diagrams.md), [Photo editor](photo-editor.md) or [Whiteboards](whiteboards.md). Each library offers examples, recently used files and files shared with you. Save a local document in Files to make it available on another device.
 
+Select **Recent** or **Shared with me** and press **/** to filter the displayed files by name or folder. Press **Escape** to clear the filter. Choose **Open from Files** to browse the rest of your folders.
+
+Use **New diagram** or **New whiteboard** to start with a blank canvas. On narrow screens, choose **Show more** beside **Templates** to reveal the remaining examples.
+
 | Editor | What opens | What Save does |
 | --- | --- | --- |
 | Diagrams | GraphML, legacy diagram XML, editable SVG and Visio .vsdx | Saves all pages in an editable .graphml file. Only a native diagram that can be read back faithfully can replace the existing file. Use Export to make a .vsdx copy. |
@@ -14,7 +18,7 @@ Use the file menu in Files for supported extensions. For general XML, open the f
 
 ## Invite people
 
-1. Save your document. Use **Share** and search for a local user. Select view or edit access and check the recipient and file before confirming.
+1. Save your document. Choose **Share** and search for a local user. Use the arrow keys to browse results and press **Enter** to select a person. Check the account ID if names match. Choose **Can view** or **Can edit**, then confirm with **Share**.
 2. **Copy link** gives you a workspace URL. It grants no permissions. The recipient needs access to OneSpace and the same Nextcloud file.
 3. Manage groups, change permissions or revoke a share in Files. If you cannot invite someone from the editor, ask the file owner to review the share there. The editor respects the server's sharing policy.
 

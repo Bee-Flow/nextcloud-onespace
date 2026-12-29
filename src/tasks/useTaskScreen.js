@@ -10,7 +10,7 @@ export function useTaskScreen(props, data, view, actions) {
   const { loading, refreshing, busy, refresh, pause, planner, activate, tasks, intent, errors } = data
   const { today, screen, mobileMenu, unavailable, current, select } = view
   const { editor, saving, edit } = actions
-  const search = ref(null)
+  const toolbar = ref(null)
 
   let clock,
     refreshAt = 0
@@ -73,13 +73,23 @@ export function useTaskScreen(props, data, view, actions) {
   function boardUpdate(event) {
     if (props.active && event.detail === 'planner') planner()
   }
-  function shortcut(e) {
-    if (!props.active || editor.value || e.defaultPrevented) return
-    if (mobileMenu.value) return
-    if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable=true]')) {
-      e.preventDefault()
-      search.value?.focus()
-    }
+  function shortcut(event) {
+    if (
+      event.key !== '/' ||
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.isComposing ||
+      !props.active ||
+      editor.value ||
+      mobileMenu.value ||
+      event.target.closest?.('input,textarea,select,[contenteditable],dialog,[popover],#header,#wp-launcher') ||
+      document.querySelector('dialog[open],[aria-modal="true"]:not([hidden]),:popover-open')
+    )
+      return
+    event.preventDefault()
+    toolbar.value?.focusSearch()
   }
   onMounted(() => {
     reload(true)
@@ -112,5 +122,5 @@ export function useTaskScreen(props, data, view, actions) {
     window.removeEventListener('keydown', shortcut)
   })
 
-  return { reload, search }
+  return { reload, toolbar }
 }

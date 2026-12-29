@@ -2,17 +2,7 @@
 
 import { fileId } from '../shared/file-id.js'
 
-// Normalise both the search and path, without changing displayed filenames.
-const fold = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-export function fileFilter(query) {
-  const words = fold(query).trim().split(/\s+/).filter(Boolean)
-  if (!words.length) return () => true
-  return ({ path, name }) => {
-    const value = fold((path || '') + ' ' + name)
-    return words.every((word) => value.includes(word))
-  }
-}
+export { fileFilter } from '../shared/file-filter.js'
 
 // Build all links locally, as for the recent list. Do not follow resource,
 // icon or thumbnail URLs supplied by a search result.

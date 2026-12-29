@@ -1,0 +1,148 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#onespace-extensions .osx-form { background: var(--osx-surface); }
+#onespace-extensions .osx-action-form fieldset { display: grid; gap: 10px; }
+#onespace-extensions .osx-action-form h4 { margin-bottom: 12px; }
+#onespace-extensions .osx-verification svg { color: var(--osx-link); }
+#onespace-extensions .osx-form .osx-actions { justify-content: flex-end; }
+
+#onespace-extensions .osx-audience legend { font-weight: 650; margin-bottom: 6px; }
+#onespace-extensions .osx-audience-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 6px;
+}
+#onespace-extensions .osx-audience-options .osx-option {
+  background: var(--osx-paper);
+  border: 1px solid var(--osx-line);
+}
+#onespace-extensions .osx-audience-options .osx-option:has(:checked) {
+  border-color: var(--osx-accent);
+  background: var(--osx-tint);
+}
+#onespace-extensions .osx-option {
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+}
+#onespace-extensions input:is([type='checkbox'], [type='radio']) {
+  display: inline-block;
+  appearance: auto;
+  accent-color: var(--osx-accent);
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  position: static;
+  opacity: 1;
+}
+#onespace-extensions .osx-groups {
+  display: grid;
+  gap: 6px;
+  margin-block: 4px 6px;
+  background: var(--osx-paper);
+  border: 1px solid var(--osx-line);
+  border-radius: 10px;
+  padding: 10px;
+}
+#onespace-extensions .osx-search { font-weight: 600; }
+#onespace-extensions .osx-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  background: var(--osx-surface);
+  border: 1px solid var(--osx-line);
+  border-radius: 8px;
+}
+#onespace-extensions .osx-search-field input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: inherit;
+}
+#onespace-extensions .osx-groups .osx-link { justify-self: start; }
+#onespace-extensions .osx-choices {
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 4px;
+}
+#onespace-extensions .osx-choices label:hover { background: var(--osx-surface); }
+#onespace-extensions .osx-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--osx-line);
+}
+#onespace-extensions .osx-selected li { display: flex; max-width: 100%; }
+#onespace-extensions .osx-selected button { padding: 2px 9px; font-size: 13px; background: var(--osx-surface); }
+
+#onespace-extensions .osx-addresses {
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#onespace-extensions .osx-addresses li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--osx-line);
+}
+#onespace-extensions .osx-address-identity {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#onespace-extensions .osx-address-source { color: var(--osx-muted); font-size: 13px; }
+#onespace-extensions .osx-address-form { display: grid; gap: 8px; }
+#onespace-extensions .osx-address-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+#onespace-extensions .osx-address-entry label {
+  display: grid;
+  flex: 1 1 230px;
+  min-width: 0;
+  gap: 4px;
+  font-weight: 600;
+}
+#onespace-extensions #onespace-youtrack-url-hint { font-size: 13px; }
+#onespace-extensions .osx-address-form input[aria-invalid='true'] { border-color: var(--osx-danger); }
+#onespace-extensions .osx-address-form input {
+  font: inherit;
+  color: var(--osx-ink);
+  background: var(--osx-paper);
+  border: 1px solid var(--osx-line);
+  border-radius: 8px;
+  padding-inline: 10px;
+  height: 44px;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+@container (max-width: 440px) {
+  #onespace-extensions .osx-address-form button { width: 100%; }
+}

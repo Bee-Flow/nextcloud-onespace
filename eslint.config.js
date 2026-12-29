@@ -11,6 +11,31 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
+    files: [
+      'tests/editor-library.mjs',
+      'tests/editors/offline/*.mjs',
+      'tests/planner-ui-offline.mjs',
+      'tests/planner/*.mjs',
+      'tests/workspace-ux.mjs',
+      'tests/workspace/*.mjs',
+    ],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: { 'max-lines': ['error', { max: 350, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ['tests/workspace-ux.mjs', 'tests/workspace/*.mjs'],
+    languageOptions: {
+      // Playwright runs callbacks in a browser with per-page fixture data.
+      globals: {
+        mock: 'readonly',
+        navigate: 'readonly',
+        dayFixture: 'readonly',
+        fileFixture: 'readonly',
+      },
+    },
+  },
+  {
     files: ['src/**/*.vue'],
     plugins: { vue },
     rules: {

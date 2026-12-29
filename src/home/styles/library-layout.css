@@ -1,0 +1,186 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@container library (width < 1060px) {
+  #onespace-home :is(.wp-resume, .wp-browser) {
+    --wp-count: 3;
+    --wp-gap: 15px;
+  }
+  #onespace-home .wp-row {
+    padding-inline: 16px;
+    column-gap: 12px;
+  }
+}
+@container library (width < 930px) {
+  #onespace-home .wp-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 134px 72px 76px;
+  }
+  #onespace-home .wp-tabs {
+    gap: 12px;
+  }
+  #onespace-home .wp-display {
+    gap: 6px;
+  }
+  #onespace-home .wp-caption {
+    padding: 12px;
+    padding-inline-end: 40px;
+    gap: 8px;
+  }
+  #onespace-home .wp-card .wp-file-options {
+    bottom: 15px;
+  }
+}
+@container library (width < 865px) {
+  #onespace-home .wp-filter :is(span, .lucide-chevron-down) {
+    display: none;
+  }
+  #onespace-home .wp-tabs {
+    gap: 10px;
+  }
+  #onespace-home .wp-tabs button {
+    font-size: 15px;
+    gap: 5px;
+  }
+  #onespace-home .wp-file-search {
+    width: 160px;
+  }
+}
+@container library (width < 770px) {
+  #onespace-home :is(.wp-resume, .wp-browser) {
+    --wp-count: 2;
+  }
+  #onespace-home .wp-col-path {
+    display: none;
+  }
+  #onespace-home .wp-row {
+    grid-template-columns: minmax(0, 1fr) 134px 72px 80px;
+  }
+}
+@container library (width < 675px) {
+  #onespace-home :is(.wp-resume, .wp-browser) {
+    --wp-gap: 12px;
+  }
+  #onespace-home .wp-resume {
+    margin-bottom: 12px;
+  }
+  #onespace-home h3 {
+    font-size: 21px;
+  }
+  #onespace-home .wp-track {
+    padding-top: 10px;
+  }
+  #onespace-home .wp-tools {
+    gap: 8px;
+    margin: 6px 0 10px;
+  }
+  #onespace-home .wp-tabs {
+    gap: 5px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  #onespace-home .wp-display {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #onespace-home .wp-file-search {
+    flex: 1;
+  }
+  #onespace-home .wp-file-search input[type='search'] {
+    font-size: 16px;
+    min-height: 38px;
+  }
+  #onespace-home .wp-file-search kbd {
+    display: none;
+  }
+  #onespace-home .wp-row {
+    min-height: 62px;
+    padding-inline: 13px 10px;
+    column-gap: 3px;
+  }
+  #onespace-home .wp-col-name a {
+    gap: 10px;
+  }
+  #onespace-home .wp-columns {
+    min-height: 39px;
+  }
+  #onespace-home .wp-columns .wp-col-name {
+    padding-inline-start: 39px;
+  }
+  #onespace-home .wp-col-name strong {
+    font-size: 15px;
+  }
+  #onespace-home .wp-row-actions {
+    gap: 0;
+  }
+  #onespace-home .wp-row-actions > button {
+    min-width: 38px;
+    min-height: 42px;
+  }
+}
+@container library (width < 535px) {
+  #onespace-home .wp-track {
+    grid-auto-columns: min(81%, 310px);
+    margin-inline-end: -12px;
+    padding-inline-end: 12px;
+    scroll-padding-inline-end: 12px;
+  }
+  #onespace-home .wp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #onespace-home .wp-col-name small {
+    display: block;
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  #onespace-home .wp-row {
+    grid-template-columns: minmax(0, 1fr) 80px;
+  }
+  #onespace-home :is(.wp-columns, .wp-col-mtime, .wp-col-size) {
+    display: none;
+  }
+  #onespace-home .wp-list-sort {
+    display: flex;
+  }
+  #onespace-home .wp-browser > .wp-heading {
+    flex-wrap: wrap;
+  }
+  #onespace-home .wp-col-name small {
+    line-height: 1.35;
+  }
+  #onespace-home .wp-tabs svg.lucide[width='24'] {
+    width: 16px;
+    height: 16px;
+  }
+}
+@container library (width < 365px) {
+  #onespace-home .wp-tabs svg {
+    display: none;
+  }
+  #onespace-home .wp-tabs button {
+    font-size: 14px;
+    white-space: normal;
+  }
+  #onespace-home h2 {
+    font-size: 24px;
+  }
+  #onespace-home .wp-resume h3 {
+    font-size: 19px;
+  }
+  #onespace-home .wp-type-tag {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+}
+@container library (min-width:676px) {
+  #onespace-home .wp-compact .wp-row {
+    min-height: 41px;
+  }
+  #onespace-home .wp-compact .wp-col-name a {
+    min-height: 40px;
+  }
+  #onespace-home .wp-compact .wp-file-icon {
+    width: 24px;
+    height: 25px;
+  }
+  #onespace-home .wp-compact .wp-columns .wp-col-name {
+    padding-inline-start: 39px;
+  }
+}

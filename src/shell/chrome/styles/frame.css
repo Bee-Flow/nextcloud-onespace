@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Reserve a stable header before the native menu mounts. Keep search, profile,
+   notifications and contacts managed by Nextcloud. */
+#body-user > #header .header-start :is(#nextcloud, #header-start__appmenu, .app-menu) {
+  display: none !important;
+}
+#body-user > #header {
+  background-color: var(--color-main-background);
+}
+body.wp-modern {
+  --wp-paper: var(--color-main-background);
+  --wp-shell-bg: color-mix(in srgb, var(--wp-paper) 97%, #5378af);
+  --wp-line: color-mix(in srgb, var(--wp-ink) 13%, var(--wp-paper));
+  --wp-bottom: 0px;
+}
+body.wp-shell {
+  --wp-width: 82px;
+  --wp-rail-width: var(--wp-width);
+  --wp-shell-offset: var(--header-height);
+}
+body.wp-shell #header {
+  z-index: 1000;
+}

@@ -21,7 +21,7 @@ await testWorkspace(['designer', 'guest'], async ({ designer, guest }) => {
   const read = async (target) => JSON.parse((await (await designer.open(target, { snapshot: true })).json()).content)
   await designer.visit('whiteboards/' + id)
   const first = await history(page)
-  await first.getByText('Nextcloud has no earlier versions', { exact: false }).waitFor()
+  await first.getByText('This file has no earlier versions yet.', { exact: false }).waitFor()
   await button(first, 'Close').click()
   // Storage version IDs have a resolution of one second.
   await new Promise((resolve) => setTimeout(resolve, 1100))

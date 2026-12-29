@@ -20,11 +20,15 @@ On a phone, the panel puts the next meeting and first task above your documents.
 
 ## Start with a file
 
-Select **Home** to see recently edited documents. The row at the top shows up to twelve items. A file without an available preview gets a file-type icon. Use the star to add or remove a Nextcloud favourite.
+Select **Home** to see recently edited documents. The row at the top shows up to twelve items. If a preview is unavailable, the card shows an illustration for the file type. Use the star to add or remove a Nextcloud favourite.
+
+With a file link focused, use **←** and **→** to move between cards. Press **Home** or **End** to reach the first or last file. **Tab** moves to the star and the file menu. The same arrow keys work on recommended files in Nextcloud Files.
 
 Choose **Recent**, **Favorites** or **Shared with me**. Press **/** or click **Filter files** to search the current list by filename or folder. Enter several words in any order. For example, `research cafe` finds `Research/Café interviews.md`. **Esc** clears the text.
 
-Combine the search with a file type, sort using a column heading, or switch to tiles. Each list covers up to 100 items.
+Use **File type** to narrow the results. Select **×** beside the chosen type to remove it and keep your search text. Each list covers up to 100 items.
+
+Select **Name**, **Modified** or **Size** in the list header to sort. Select the same heading again to reverse the order. In **Tiles** and on narrow screens, choose the field from the sort menu and use the arrow beside it to reverse the order. Switching between **List** and **Tiles** keeps the current order.
 
 To look beyond this list, clear the file type filter and enter at least two characters. Choose **Search all files** to look up matching file and folder names through Nextcloud Files. Only this action sends the term to Nextcloud. You can use the same **…** menu in the results. Edit the text or close the results to return to the local filter.
 
@@ -54,19 +58,22 @@ If the server keeps file versions, open **More options → Version history** on 
 
 ## Set up the app bar
 
-Open the grid in the top left or choose **All apps**. Search for an app and use its pin to keep it on the bar. Pins are remembered per user in that browser. **Restore defaults** resets the pins. On a phone, the bar moves to the bottom.
+Open the grid in the top left or choose **All apps**. Search for an app and use its pin to keep it on the bar. Use **↓** to move from the search field to the results or press **Enter** to open the first match. The arrow keys move between apps and between pin buttons. Press **Esc** to close the launcher. Pins are remembered per user in that browser. **Restore defaults** resets the pins. On a phone, the bar moves to the bottom.
 
-**Planner** replaces the separate **My tasks** pin. Search for “My tasks” in **All apps** to open your tasks directly. Existing task, board and card links still work. For a new task or board, choose **Home → New → Task** or **Board**.
+You can open a specific view from **All apps** while keeping one pin for the whole app.
+
+- Search for “My tasks” to open your tasks directly. Pinning this result adds **Planner** to the bar. Existing task, board and card links still work. For a new task or board, choose **Home → New → Task** or **Board**.
+- If you have access to **Booking links**, search for “bookings” and press **Enter** to manage your links. Pinning this result adds **Calendar** to the bar.
 
 [![The launcher with search, app tiles and pins](screenshots/app-launcher.png)](screenshots/app-launcher.png)
 
 The bar uses the apps available to your Nextcloud account. When you select an internal app, the current screen stays visible while the next one loads. Returning to an open app can preserve its current folder, message or search. If loading takes longer, you can cancel or open the app separately. External destinations can open in another tab.
 
-Open **Appearance** and choose a color theme to preview it. **Ocean** is the original OneSpace blue. Try **Lagoon**, **Forest**, **Slate**, **Ember** or **Midnight** for a different header and accents. **Save** applies the theme to your account, including other apps that use the OneSpace layout. **Cancel** restores your previous colors. Light and dark mode still follow your Nextcloud settings.
+Open **Appearance** from the app bar. On a phone, open **Home** and tap the sliders beside **Upload**. Choose a color theme to preview it. **Ocean** is the original OneSpace blue. Try **Lagoon**, **Forest**, **Slate**, **Ember** or **Midnight** for a different header and accents. **Save** applies the theme to your account, including other apps that use the OneSpace layout. **Cancel** restores your previous colors. Light and dark mode still follow your Nextcloud settings.
 
-You can also set OneSpace as your personal start page, hide the recent cards, use a compact file list or turn the shared layout off in other apps. Turning off the start-page option restores your previous personal setting when OneSpace is still selected.
+Under **Home**, set OneSpace as your personal start page, hide the recent cards or use a compact file list. Turning off the start-page option restores your previous personal setting when OneSpace is still selected.
 
-The **Preload frequently used apps** option lets OneSpace prepare pinned landing pages for Home, Files, Mail and Calendar while a desktop browser is idle. This uses some memory and can make background requests to those apps. Preloading skips phones, hidden tabs, data-saving mode and known slow connections. It leaves individual documents and chats unopened.
+Under **App bar**, turn on **Use OneSpace in other apps** to keep the bar visible across apps. You can then choose **Preload frequently used apps**. This lets OneSpace prepare pinned landing pages for Home, Files, Mail and Calendar while a desktop browser is idle. This uses some memory and can make background requests to those apps. Preloading skips phones, hidden tabs, data-saving mode and known slow connections. It leaves individual documents and chats unopened.
 
 ## Move between messages, work and meetings
 
