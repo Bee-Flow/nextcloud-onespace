@@ -13,15 +13,11 @@ use OCP\Lock\ILockingProvider;
 
 /**
  * Nextcloud can reuse a storage ETag across two writes in the same second.
- * Use the bytes we actually read as the concurrency precondition. Only the
- * digest may be cached for idle participants, never the document or a write check.
+ * Derive revisions from the actual bytes on every read and write. The
+ * short-lived change index only helps construct deltas between known revisions.
  */
 final class DocumentStorage {
     public function __construct(private ICacheFactory $factory, private IEventDispatcher $events) {
-    }
-
-    private function key(File $file, string $etag): string {
-        return $file->getId() . '-' . hash('sha256', $etag);
     }
 
     private function read(File $file): string {
@@ -49,18 +45,14 @@ final class DocumentStorage {
     }
 
     public function snapshot(File $file, array $meta, string $since, bool $include, bool $changes = false): array {
-        $cache = $this->factory->createDistributed('onespace-document-revisions');
-        $key = $this->key($file, $meta['etag']);
-        $known = $cache->get($key);
-        if (is_string($known) && (!$include || $since === $known)) {
-            return $meta + ['revision' => $known];
-        }
         $content = $this->read($file);
         $revision = hash('sha256', $content);
-        $cache->set($key, $revision, 6);
         if ($include && $revision !== $since) {
-            $patch = $changes && str_ends_with(strtolower($file->getName()), '.osboard')
-                ? BoardChanges::since($cache, $file->getId(), $since, $revision, $content) : null;
+            $patch = null;
+            if ($changes && str_ends_with(strtolower($file->getName()), '.osboard')) {
+                $cache = $this->factory->createDistributed('onespace-document-revisions');
+                $patch = BoardChanges::since($cache, $file->getId(), $since, $revision, $content);
+            }
             if ($patch === null) {
                 $meta['content'] = $content;
             } else {
@@ -132,9 +124,10 @@ final class DocumentStorage {
                 }
             }
             $next = hash('sha256', $content);
-            $cache = $this->factory->createDistributed('onespace-document-revisions');
-            $cache->set($this->key($file, $etag), $next, 6);
-            $changes?->remember($cache, $id, $revision, $next);
+            if ($changes !== null) {
+                $cache = $this->factory->createDistributed('onespace-document-revisions');
+                $changes->remember($cache, $id, $revision, $next);
+            }
             return ['revision' => $next, 'etag' => $etag, 'bytes' => strlen($content)];
         } finally {
             if ($held) {

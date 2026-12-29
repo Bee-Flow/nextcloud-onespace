@@ -86,11 +86,11 @@ final class PlannerService {
         return ['board' => BoardView::detail($board), 'id' => $board->data['id']];
     }
 
-    private function commit(Board $board, bool $membersChanged = false): void {
+    private function commit(Board $board, bool $membersChanged = false, array $removedFiles = []): void {
         $previous = $board->data['version'];
         $board->data['version']++;
         $board->data['changed'] = $board->now;
-        $this->store->save($board->data, $previous, $membersChanged);
+        $this->store->save($board->data, $previous, $membersChanged, $removedFiles);
     }
 
     public function command(string $id, int $version, string $action, array $data): array {
@@ -109,7 +109,6 @@ final class PlannerService {
                     throw PlannerError::denied();
                 }
                 $this->store->purge($board->data);
-                $this->files->clean($id);
                 return ['board' => null, 'id' => $id, 'purged' => true];
             }
             $cleanup = [];
@@ -123,7 +122,7 @@ final class PlannerService {
                 $entity = $board->apply($action, $data);
             }
             try {
-                $this->commit($board, str_starts_with($action, 'member.'));
+                $this->commit($board, str_starts_with($action, 'member.'), $cleanup);
             } catch (PlannerError $error) {
                 if ($error->status !== 409) {
                     throw $error;
@@ -132,9 +131,6 @@ final class PlannerService {
                     throw PlannerError::stale($this->load($me, $id)->data['version']);
                 }
                 continue;
-            }
-            foreach ($cleanup as $fileId) {
-                $this->files->clean($id, $fileId);
             }
             return ['board' => BoardView::detail($board), 'id' => $entity];
         }
@@ -148,7 +144,7 @@ final class PlannerService {
         $board->checkWrite('file.create', []);
         // Nextcloud may create the board folder on the first write. Serialize
         // uploads before touching appdata, including cleanup of a lost revision.
-        $key = 'onespace/uploads/' . $board->data['id'];
+        $key = Attachments::UPLOAD_LOCK . $board->data['id'];
         try {
             $this->locks->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
         } catch (LockedException) {
@@ -159,7 +155,7 @@ final class PlannerService {
             $this->commit($board);
         } catch (Throwable $e) {
             if (isset($file)) {
-                $this->files->clean($id, $file);
+                $this->files->discardUpload($id, $file);
             }
             throw $e;
         } finally {

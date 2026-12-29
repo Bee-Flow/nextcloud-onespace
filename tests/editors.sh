@@ -32,6 +32,7 @@ for i in {1..30}; do
 done
 box="$(docker run --detach --network "$network" --publish 127.0.0.1::80 \
     --volume "$PWD/onespace:/var/www/html/custom_apps/onespace:ro" \
+    --volume "$PWD/tests/editors/snapshot.php:/snapshot.php:ro" \
     -e NEXTCLOUD_ADMIN_USER=operator -e NEXTCLOUD_ADMIN_PASSWORD="$(openssl rand -hex 20)" \
     -e NEXTCLOUD_TRUSTED_DOMAINS="127.0.0.1 localhost" -e REDIS_HOST=cache \
     -e POSTGRES_HOST=database -e POSTGRES_DB=workspace -e POSTGRES_USER=workspace \
@@ -56,6 +57,7 @@ done
 occ app:enable onespace --groups=workspace-test
 test "$(occ config:system:get dbtype)" = pgsql
 test "$(occ config:system:get memcache.locking)" = '\OC\Memcache\Redis'
+docker exec -u www-data -e ONESPACE_ISOLATED_TEST=1 "$box" php /snapshot.php
 for suite in collaboration workshops storage transfer files multiuser sync-browser recovery history decisions launchers photos; do
     echo "Testing $suite on Nextcloud with PostgreSQL and Redis"
     node "tests/editors/$suite.mjs"

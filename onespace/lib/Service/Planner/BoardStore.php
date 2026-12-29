@@ -18,7 +18,9 @@ final class BoardStore {
     private const ACCESS = 'onespace_access';
     private const MAX_BYTES = 8 * 1024 * 1024;
 
-    public function __construct(private IDBConnection $db, private Identities $identities) {
+    public function __construct(
+        private IDBConnection $db, private Identities $identities, private Attachments $files,
+    ) {
     }
 
     public function identityRevision(): int {
@@ -26,6 +28,11 @@ final class BoardStore {
     }
 
     public function get(string $id): array {
+        $row = $this->findRow($id) ?? throw PlannerError::missing();
+        return self::decode($row, $this->identities->since((int)$row['identity_rev']));
+    }
+
+    private function findRow(string $id): ?array {
         if (!preg_match('/^[a-f0-9]{24}$/D', $id)) {
             throw PlannerError::missing();
         }
@@ -35,10 +42,38 @@ final class BoardStore {
             ->executeQuery();
         $row = $result->fetchAssociative();
         $result->closeCursor();
-        if (!$row) {
-            throw PlannerError::missing();
+        return $row ?: null;
+    }
+
+    /** @return array<string,true>|null All references, including trash, or null for a purged board. */
+    public function attachmentIds(string $id): ?array {
+        // A replica may still show a deleted reference or miss a restored one.
+        // Nextcloud sends transactional reads to the primary database.
+        $this->db->beginTransaction();
+        try {
+            $row = $this->findRow($id);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
         }
-        return self::decode($row, $this->identities->since((int)$row['identity_rev']));
+        if ($row === null) {
+            return null;
+        }
+        $board = self::decode($row, []);
+        if (($board['id'] ?? null) !== $id || !is_array($board['cards'] ?? null)) {
+            throw new \UnexpectedValueException('Cannot verify the Planner board.');
+        }
+        $ids = [];
+        foreach ($board['cards'] as $card) {
+            if (!is_array($card['attachments'] ?? null)) {
+                throw new \UnexpectedValueException('Cannot verify the Planner attachments.');
+            }
+            foreach ($card['attachments'] as $attachment) {
+                $ids[Input::key($attachment['id'] ?? '')] = true;
+            }
+        }
+        return $ids;
     }
 
     /** @param list<string> $groups */
@@ -90,7 +125,8 @@ final class BoardStore {
         }
     }
 
-    public function save(array $board, ?int $previous, bool $grantsChanged = false): void {
+    /** @param list<string> $removedFiles */
+    public function save(array $board, ?int $previous, bool $grantsChanged = false, array $removedFiles = []): void {
         $identityRev = $board['_identityRev'];
         $previous = $board['_storedRevision'] ?? $previous;
         unset($board['_identityRev'], $board['_storedRevision']);
@@ -130,11 +166,13 @@ final class BoardStore {
             if ($identityRev !== $this->identityRevision()) {
                 throw PlannerError::stale();
             }
+            $cleanup = $this->files->queueCleanup($id, $removedFiles);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
             throw $e;
         }
+        $this->afterCommit($cleanup);
     }
 
     public function purge(array $board): void {
@@ -151,10 +189,20 @@ final class BoardStore {
                 throw PlannerError::stale();
             }
             $this->syncAccess($id, []);
+            $cleanup = $this->files->queueCleanup($id, null);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
             throw $e;
+        }
+        $this->afterCommit($cleanup);
+    }
+
+    private function afterCommit(array $cleanup): void {
+        // A nested commit only releases a savepoint. Let cron see the job
+        // after the outer transaction commits, or lose it on rollback.
+        if ($cleanup && !$this->db->inTransaction()) {
+            $this->files->finishCleanup($cleanup);
         }
     }
 

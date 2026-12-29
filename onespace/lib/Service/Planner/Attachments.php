@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 namespace OCA\OneSpace\Service\Planner;
 
+use OCA\OneSpace\BackgroundJob\CleanupAttachments;
+use OCP\BackgroundJob\IJobList;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
@@ -16,9 +18,12 @@ use Throwable;
  * random server-side IDs, never filenames or paths supplied by the browser.
  */
 final class Attachments {
+    public const UPLOAD_LOCK = 'onespace/uploads/';
     private const MAX_SIZE = 20 * 1024 * 1024;
 
-    public function __construct(private IAppData $storage, private LoggerInterface $logger) {
+    public function __construct(
+        private IAppData $storage, private LoggerInterface $logger, private IJobList $jobs,
+    ) {
     }
 
     private function folder(string $boardId): ISimpleFolder {
@@ -64,7 +69,7 @@ final class Attachments {
                 throw new \RuntimeException('Onvolledige bijlage.');
             }
         } catch (Throwable $e) {
-            $this->clean($board->data['id'], $id);
+            $this->discardUpload($board->data['id'], $id);
             $this->logger->warning('Planner kon de bijlage niet opslaan', ['exception' => $e]);
             throw new PlannerError('Opslaan van de bijlage is mislukt.', 507, 'storage');
         } finally {
@@ -104,8 +109,67 @@ final class Attachments {
         throw PlannerError::missing();
     }
 
-    /** Remove blobs only once no committed metadata authorizes their use. */
-    public function clean(string $boardId, ?string $fileId = null): void {
+    /**
+     * Schedule on the same connection as the board transaction. Keep batches
+     * below Nextcloud's job argument limit even for a large list purge.
+     * An empty list means no work. Only a board purge passes null.
+     *
+     * @param list<string>|null $fileIds
+     * @return list<array{board:string, files:list<string>}|array{board:string, purge:true}>
+     */
+    public function queueCleanup(string $boardId, ?array $fileIds): array {
+        $tasks = [];
+        foreach ($fileIds === null ? [null] : array_chunk($fileIds, 100) as $batch) {
+            $task = $batch === null ? ['board' => $boardId, 'purge' => true] : ['board' => $boardId, 'files' => $batch];
+            $this->jobs->add(CleanupAttachments::class, $task);
+            $tasks[] = $task;
+        }
+        return $tasks;
+    }
+
+    /** A failed upload has no board transaction in which to queue its cleanup. */
+    public function discardUpload(string $boardId, string $fileId): void {
+        if (!$this->remove($boardId, $fileId)) {
+            try {
+                $this->queueCleanup($boardId, [$fileId]);
+            } catch (Throwable $e) {
+                $this->logger->error('Could not schedule cleanup of a failed Planner upload', [
+                    'board' => $boardId, 'file' => $fileId, 'exception' => $e,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Run after commit. A failed deletion or acknowledgement leaves the job for cron.
+     * Retries also check for references restored since the task was scheduled.
+     *
+     * @param array<string,true>|null $retained Current attachments, or null for a purged board or an immediate cleanup.
+     */
+    public function finishCleanup(array $tasks, ?array $retained = null): void {
+        foreach ($tasks as $task) {
+            $boardId = $task['board'];
+            try {
+                if (($task['purge'] ?? false) === true) {
+                    $done = $retained !== null || $this->remove($boardId, null);
+                } else {
+                    $done = true;
+                    foreach ($task['files'] as $fileId) {
+                        if (!isset($retained[$fileId]) && !$this->remove($boardId, Input::key($fileId))) {
+                            $done = false;
+                        }
+                    }
+                }
+                if ($done) {
+                    $this->jobs->remove(CleanupAttachments::class, $task);
+                }
+            } catch (Throwable $e) {
+                $this->logger->warning('Could not finish Planner attachment cleanup', ['board' => $boardId, 'exception' => $e]);
+            }
+        }
+    }
+
+    private function remove(string $boardId, ?string $fileId): bool {
         try {
             $folder = $this->storage->getFolder('board-' . $boardId);
             if ($fileId === null) {
@@ -119,6 +183,8 @@ final class Attachments {
             $this->logger->warning('Planner kon ongebruikte opslag niet opruimen', [
                 'board' => $boardId, 'file' => $fileId, 'exception' => $e,
             ]);
+            return false;
         }
+        return true;
     }
 }
