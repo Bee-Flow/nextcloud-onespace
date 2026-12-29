@@ -9,6 +9,7 @@ if (( $# )); then
     legacy=(-v "$(realpath "$1"):/legacy:ro")
 fi
 docker run --rm --pull=never --network=none --cpus=1 --memory=384m --memory-swap=384m --user www-data \
+    -v "$PWD/tests/planner-cleanup.php:/cleanup.php:ro" \
     -v "$PWD/onespace:/candidate:ro" -v "$PWD/tests/planner-lifecycle.php:/lifecycle.php:ro" "${legacy[@]}" \
     -e NEXTCLOUD_UPDATE=1 -e SQLITE_DATABASE=nc -e NEXTCLOUD_ADMIN_USER=planner-admin \
     -e NEXTCLOUD_ADMIN_PASSWORD="$(openssl rand -hex 18)" -e PLANNER_ISOLATED_TEST=1 \
@@ -35,6 +36,7 @@ docker run --rm --pull=never --network=none --cpus=1 --memory=384m --memory-swap
     mv custom_apps/onespace /tmp/old-onespace
     cp -R /candidate custom_apps/onespace
     php occ upgrade --no-interaction
+    php /cleanup.php
     php /lifecycle.php upgrade
     php occ user:delete former
     account former

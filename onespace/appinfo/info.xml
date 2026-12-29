@@ -70,6 +70,7 @@ OneSpace runs on **Nextcloud 35** and respects your existing permissions. The bu
     </install>
   </repair-steps>
   <commands>
+    <command>OCA\OneSpace\Command\CheckAttachments</command>
     <command>OCA\OneSpace\Mail\Command\SearchIndex</command>
     <command>OCA\OneSpace\Mail\Command\ImportPreferences</command>
   </commands>
