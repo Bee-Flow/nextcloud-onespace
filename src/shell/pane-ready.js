@@ -2,6 +2,8 @@
 import { t } from '../shared/i18n.js'
 
 const selectors = {
+  onespace_calendar: '#onespace-mail .schil__vlak',
+  onespace_mail: '#onespace-mail .schil__vlak',
   beeflow_mail: '#beeflow-mail .schil__vlak',
   onespace: '#wp-workspace[data-v-app]',
   files: '.app-files #app-navigation-vue, #content-vue.app-files',

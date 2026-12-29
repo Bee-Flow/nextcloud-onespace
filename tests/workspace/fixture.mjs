@@ -52,7 +52,7 @@ export async function createWorkspace(browser) {
   const [layout, home] = await Promise.all(['layout', 'home'].map(bundle))
   const errors = []
 
-  async function fixture({ width, lang = 'en', dark = false, sample = false, time, pins, native }) {
+  async function fixture({ width, lang = 'en', dark = false, sample = false, time, pins, native, davOnly = false }) {
     const page = await browser.newPage({
       serviceWorkers: 'block',
       viewport: { width, height: 820 },
@@ -78,6 +78,13 @@ export async function createWorkspace(browser) {
       )
     await page.goto(base)
     await page.evaluate(installNextcloud, { lang, messages: lang === 'nl' ? {} : english })
+    if (davOnly) {
+      await page.evaluate(() => {
+        const { links } = window._nc_initial_state.get('#initial-state-onespace-navigation')
+        delete links.calendar
+        links.onespace_calendar = '/apps/onespace/calendar'
+      })
+    }
     if (native) {
       await page.evaluate(({ current, title }) => {
         window._nc_initial_state.get('#initial-state-onespace-navigation').current = current

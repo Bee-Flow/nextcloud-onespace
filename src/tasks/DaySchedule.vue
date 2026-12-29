@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, ChevronUp, ListPlus } from '@lucide/vue'
 import { generateUrl } from '@nextcloud/router'
 import { t, locale } from '../shared/i18n.js'
 import { dateISO, day } from '../shared/dates.js'
+import { navigation } from '../shared/nextcloud.js'
 import { timeline } from './agenda.js'
 
 const props = defineProps({
@@ -17,7 +18,11 @@ const props = defineProps({
 })
 defineEmits(['retry', 'follow'])
 const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' })
-const dayUrl = computed(() => generateUrl('/apps/calendar/timeGridDay/{date}', { date: props.date }))
+const dayUrl = computed(() =>
+  navigation.links.onespace_calendar
+    ? navigation.links.onespace_calendar + '#/agenda/dag/' + props.date
+    : generateUrl('/apps/calendar/timeGridDay/{date}', { date: props.date }),
+)
 const expanded = ref(false)
 const earlier = ref(false)
 const events = computed(() => timeline(props.items, props.now.getTime()))

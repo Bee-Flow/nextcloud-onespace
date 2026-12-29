@@ -13,6 +13,17 @@ test('Preparation permits only known local landing pages', () => {
     assert.equal(prepare(id, '/nc/apps/' + id), true)
   }
   assert.equal(prepare('beeflow_mail', '/nc/apps/beeflow_mail/#/agenda'), true)
+  assert.equal(prepare('onespace_mail', '/nc/index.php/apps/onespace/mail#/agenda'), true)
+  assert.equal(prepare('onespace_mail', '/nc/apps/onespace/mail#/mail'), true)
+  for (const path of ['mail#/mail/message/42', 'mail/message/42', 'mail?message=42', 'mail#/agenda/week', '']) {
+    assert.equal(prepare('onespace_mail', '/nc/apps/onespace/' + path), false)
+  }
+  assert.equal(prepare('onespace_mail', '/nc/apps/onespace_mail/'), false)
+  assert.equal(prepare('onespace_calendar', '/nc/index.php/apps/onespace/calendar#/agenda'), true)
+  assert.equal(prepare('onespace_calendar', '/nc/apps/onespace/calendar'), true)
+  for (const path of ['calendar#/mail', 'calendar#/agenda/week/2026-12-29', 'calendar?view=1', 'mail#/agenda']) {
+    assert.equal(prepare('onespace_calendar', '/nc/apps/onespace/' + path), false)
+  }
   for (const id of ['mail', 'spreed', 'talk', 'notes', 'app_api', 'custom_panel', 'office', 'document', 'external']) {
     assert.equal(prepare(id, '/nc/apps/' + id), false)
   }

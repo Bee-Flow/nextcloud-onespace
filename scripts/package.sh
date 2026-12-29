@@ -18,6 +18,8 @@ cp node_modules/dompurify/LICENSE-MPL "$app/licenses/DOMPurify-MPL.txt"
 cp node_modules/sortablejs/LICENSE "$app/licenses/SortableJS.txt"
 cp node_modules/fflate/LICENSE "$app/licenses/fflate.txt"
 cp node_modules/typescript-event-target/LICENSE "$app/licenses/TypeScript-Event-Target.txt"
+cp node_modules/@nextcloud/timezones/LICENSES/CC0-1.0.txt "$app/licenses/Nextcloud-Timezones-CC0.txt"
+cp node_modules/@nextcloud/timezones/LICENSES/MIT.txt "$app/licenses/Nextcloud-Timezones-MIT.txt"
 cp node_modules/vue/LICENSE "$app/licenses/Vue.txt"
 cp node_modules/@fortawesome/free-brands-svg-icons/LICENSE.txt "$app/licenses/Font-Awesome-Free.txt"
 cp node_modules/@lucide/vue/LICENSE "$app/licenses/Lucide.txt"
@@ -38,7 +40,7 @@ if not version or not (xml.findtext('version') == version == lock['version'] == 
     raise SystemExit('App and package versions must match.')
 for f in app.glob('img/*.svg'):
     ET.parse(f)
-for file in ['appinfo/info.xml', 'js/extensions.js', 'css/extensions.css', 'templates/extensions.php', 'js/home.js', 'js/editors.js', 'css/editors.css', 'js/layout.js', 'js/file-actions.js', 'js/bookings-public.js',
+for file in ['appinfo/info.xml', 'js/mail.js', 'css/mail.css', 'js/mail-share.js', 'css/mail-share.css', 'templates/mail.php', 'js/extensions.js', 'css/extensions.css', 'templates/extensions.php', 'js/home.js', 'js/editors.js', 'css/editors.css', 'js/layout.js', 'js/file-actions.js', 'js/bookings-public.js',
              'lib/AppInfo/Application.php', 'lib/Event/RegisterPanelEvent.php', 'translations/en.json']:
     if not (app/file).is_file() or (app/file).stat().st_size == 0:
         raise SystemExit(f'Missing or empty file. {file}')

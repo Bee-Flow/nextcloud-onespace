@@ -1,10 +1,10 @@
 {
   "name": "nextcloud-onespace",
-  "version": "2026.1228.1",
+  "version": "2026.1229.1",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "build": "node scripts/styles.mjs && vite build --mode layout && vite build --mode file-actions && vite build --mode home && vite build --mode editors && vite build --mode extensions",
+    "build": "node scripts/styles.mjs && vite build --mode layout && vite build --mode file-actions && vite build --mode home && vite build --mode editors && vite build --mode extensions && npm run build:mail",
     "lint": "eslint src onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs tests/unit tests/editor-library.mjs tests/editors/offline tests/planner-ui-offline.mjs tests/planner tests/workspace-ux.mjs tests/workspace --max-warnings=0 && npm run format:files -- --check && node --test tests/architecture.mjs",
     "format": "npm run format:files -- --write",
     "format:files": "prettier \"src/**/*.{js,vue}\" onespace/js/bookings-public.js eslint.config.js scripts/styles.mjs tests/architecture.mjs tests/editor-library.mjs tests/planner-ui-offline.mjs tests/workspace-ux.mjs \"tests/{unit,editors/offline,planner,workspace}/*.mjs\"",
@@ -18,7 +18,9 @@
     "test:planner": "bash tests/planner-api-sqlite.sh && bash tests/planner-lifecycle.sh",
     "test:unit": "node --test \"tests/unit/*.mjs\"",
     "test:extensions": "bash tests/extensions.sh",
-    "test:editors": "bash tests/editors.sh"
+    "test:editors": "bash tests/editors.sh",
+    "build:mail": "vite build --mode mail && vite build --mode mail-share",
+    "test:mail": "vitest run --config mail/vitest.config.js"
   },
   "devDependencies": {
     "@babel/parser": "^7.29.19",
@@ -30,8 +32,12 @@
     "@nextcloud/axios": "2.6.0",
     "@nextcloud/files": "4.2.1",
     "@nextcloud/initial-state": "^3.0.0",
+    "@nextcloud/l10n": "3.5.0",
+    "@nextcloud/logger": "3.0.3",
     "@nextcloud/password-confirmation": "6.2.1",
     "@nextcloud/router": "^3.2.0",
+    "@nextcloud/timezones": "1.0.2",
+    "@nextcloud/vue": "9.15.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "axe-core": "4.14.1",
     "dompurify": "^3.5.1",
@@ -44,10 +50,13 @@
     "marked": "^18.4.2",
     "playwright": "1.65.0",
     "prettier": "3.10.3",
+    "sass": "1.108.2",
     "sortablejs": "^1.15.7",
     "vite": "^7.3.8",
+    "vitest": "5.1.1",
     "vue": "^3.5.47",
-    "vue-eslint-parser": "10.5.1"
+    "vue-eslint-parser": "10.5.1",
+    "vue-material-design-icons": "5.4.0"
   },
   "type": "module",
   "overrides": {

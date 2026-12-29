@@ -27,8 +27,8 @@ Share a booking link from **Calendar**. Guests can choose an available time with
 
 Ask Bee Flow to add a checklist to a Planner card or find time for a review. You decide what to share and when to approve changes. [See the assistant in action](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/bee-flow.md)
 
-OneSpace runs on **Nextcloud 35** and respects your existing permissions. Mail, Calendar, Talk and Office features use the corresponding apps or services on your server. Bee Flow requires a separate extension and service.</description>
-  <version>2026.1228.1</version>
+OneSpace runs on **Nextcloud 35** and respects your existing permissions. The built-in Calendar uses Nextcloud DAV. Mail uses your existing Nextcloud Mail accounts. Talk and Office use the corresponding apps or services on your server. Bee Flow requires a separate extension and service.</description>
+  <version>2026.1229.1</version>
   <licence>AGPL-3.0-or-later</licence>
   <author>Bee Flow B.V.</author>
   <namespace>OneSpace</namespace>
@@ -55,6 +55,24 @@ OneSpace runs on **Nextcloud 35** and respects your existing permissions. Mail, 
   <dependencies>
     <nextcloud min-version="35" max-version="35"/>
   </dependencies>
+  <background-jobs>
+    <job>OCA\OneSpace\Mail\BackgroundJob\OpschoonJob</job>
+    <job>OCA\OneSpace\Mail\BackgroundJob\GeheimJob</job>
+    <job>OCA\OneSpace\Mail\BackgroundJob\IndexJob</job>
+    <job>OCA\OneSpace\Mail\BackgroundJob\LessenJob</job>
+  </background-jobs>
+  <repair-steps>
+    <post-migration>
+      <step>OCA\OneSpace\Mail\Repair\InitializeFilters</step>
+    </post-migration>
+    <install>
+      <step>OCA\OneSpace\Mail\Repair\InitializeFilters</step>
+    </install>
+  </repair-steps>
+  <commands>
+    <command>OCA\OneSpace\Mail\Command\SearchIndex</command>
+    <command>OCA\OneSpace\Mail\Command\ImportPreferences</command>
+  </commands>
   <settings>
     <admin>OCA\OneSpace\Settings\Extensions</admin>
     <admin-section>OCA\OneSpace\Settings\Section</admin-section>

@@ -8,7 +8,7 @@ import { catalogue } from './catalogue.js'
 import { launcher } from './chrome/launcher.js'
 import { connectHeader } from './header/header.js'
 import { connectHost } from './bridge.js'
-import { watchMail } from './mail.js'
+import { isMailPane, watchMail } from './mail.js'
 import { createPanes } from './panes.js'
 import { createPanelHost } from './panel-host.js'
 import { createSwitchStatus } from './switch-status.js'
@@ -76,7 +76,7 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
   }
   const currentMail = (app, count, frame) => {
     controller.showUnread(count)
-    if (session.activeKey !== 'beeflow_mail' || !session.entry || !apps.has(app)) return
+    if (!isMailPane(session.activeKey) || !session.entry || !apps.has(app)) return
     if (frame && frame !== views.panes.get(session.activeKey)?.frame) return
     if (session.entry.app !== app) {
       session.entry = { app, path: '' }
@@ -84,7 +84,7 @@ export function mountWorkspace({ state, header, panel: provider, adapter }) {
       remember(session.entry, true)
     }
   }
-  if (current === 'beeflow_mail') watchMail(currentMail)
+  watchMail(state, currentMail)
 
   connectHost({ state, apps, views, navigation, panel, currentMail, session })
   routes.start({ go: navigation.go, mark, session })

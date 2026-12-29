@@ -2,6 +2,7 @@
 import { t } from '../shared/i18n.js'
 import { connectRecommendations } from './files-recommendations.js'
 import { calendarNavigation } from './calendar.js'
+import { isMailOrCalendarPane, isMailPane, mailRoot } from './mail.js'
 import { watchMessageFrames } from './mail-frame.js'
 import { connectPhotos } from './photos.js'
 import { panelEntry, requestDraft } from '../shared/workspace-panel.js'
@@ -25,7 +26,9 @@ export function connectNative(state, embedded) {
   for (const [key, external] of Object.entries(links)) {
     const path = cleanPath(external)
     if (!path) continue
-    const name = { onespace: 'home', beeflow_mail: 'mail', beeflow_agenda: 'calendar', deck: 'planner' }[key] || key
+    const name = isMailPane(key)
+      ? 'mail'
+      : { onespace: 'home', onespace_calendar: 'calendar', beeflow_agenda: 'calendar', deck: 'planner' }[key] || key
     paths.set(path, name)
   }
   // Internal links to an app root (e.g. Talk's Agenda openen) may use the
@@ -50,14 +53,15 @@ export function connectNative(state, embedded) {
     if (!window.dispatchEvent(event)) e.preventDefault()
   })
   const toolbars = {
-    beeflow_mail: '.lees__kop,.zij,.zij__nieuw,.schil__weergave--agenda .hoofd',
     spreed: '.dashboard-section__action',
     calendar:
       '.app-navigation-header,.datepicker-button-section,.new-event-today-view-section,button.new-event,.calendar-wrapper,.fc-col-header-cell[data-date]',
     beeflow_agenda: '.zij,.hoofd',
     mail: '#mail-thread-header,#mail-thread-header-fields',
   }
-  const relevant = toolbars[current]
+  const relevant = isMailOrCalendarPane(current)
+    ? '.lees__kop,.zij,.zij__nieuw,.schil__weergave--agenda .hoofd'
+    : toolbars[current]
   if (embedded && (current === 'files' || typeof relevant === 'string')) setupIcons()
   if (typeof relevant !== 'string') return
   function action(kind, label, detail, run) {
@@ -82,7 +86,7 @@ export function connectNative(state, embedded) {
   }
   const calendar =
     links.calendar &&
-    ['calendar', 'beeflow_mail', 'beeflow_agenda'].includes(current) &&
+    (isMailOrCalendarPane(current) || ['calendar', 'beeflow_agenda'].includes(current)) &&
     calendarNavigation(current, {
       calendar: t('Agenda'),
       bookings: t('Afspraaklinks'),
@@ -101,9 +105,9 @@ export function connectNative(state, embedded) {
       }
       addPanelAction(area, 'spreed')
     }
-    if (current === 'beeflow_mail' || current === 'mail') {
+    if (isMailPane(current) || current === 'mail') {
       const head = document.querySelector(
-        current === 'mail' ? '#mail-message #mail-thread-header' : '#beeflow-mail .lees .lees__kop',
+        current === 'mail' ? '#mail-message #mail-thread-header' : mailRoot + ' .lees .lees__kop',
       )
       if (!head) return
       const title = () =>
