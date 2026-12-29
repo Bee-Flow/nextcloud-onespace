@@ -265,9 +265,10 @@ body.wp-shell #wp-rail {
   border-radius: 4px;
   background: currentColor;
   inset-inline-start: 0;
-  top: calc(50% - 14px);
+  /* Centre the marker on the icon, above the single-line label. */
+  top: calc(50% - 21px);
   bottom: auto;
-  height: 28px;
+  height: 25px;
   width: 4px;
 }
 @media (min-width: 721px) {

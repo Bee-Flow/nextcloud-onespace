@@ -50,7 +50,10 @@ async function checkCarousel(page, direction) {
   const star = strip.locator('.wp-star').first()
   await star.press('End')
   assert.ok(await focused(star))
+  // Home moves the track before its scroll event re-enables the next arrow.
+  await strip.locator('.wp-arrows button:last-child:enabled').waitFor()
   await next.focus()
+  assert.ok(await focused(next))
   await page.setViewportSize({ width: 1440, height: 820 })
   await next.waitFor({ state: 'hidden' })
   assert.ok(await focused(links.first()))
