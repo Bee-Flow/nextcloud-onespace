@@ -119,10 +119,19 @@ try {
 		const interrupted = await fixture(3, false, { slow: true })
 		await interrupted.begin()
 		await interrupted.until(() => interrupted.calls.length === 1)
-		await interrupted.calls[0].close()
+		const owner = interrupted.calls[0]
+		const follower = interrupted.pages.find((page) => page !== owner)
+		const syncLocked = () => follower.evaluate(async () =>
+			(await navigator.locks.query()).held.some(({ name }) => name.endsWith(':sync')))
+		assert.ok(await syncLocked())
+		await owner.close()
+		// Chromium releases Web Locks asynchronously, outside Playwright's clock.
+		// Start the simulated retry only once the old owner has released its lock.
+		await interrupted.until(async () => !(await syncLocked()))
 		await interrupted.advance(5001)
 		await interrupted.until(() => interrupted.calls.length === 2)
 		assert.notEqual(interrupted.calls[0], interrupted.calls[1])
+		assert.ok(await syncLocked())
 		interrupted.release()
 		await interrupted.context.close()
 
