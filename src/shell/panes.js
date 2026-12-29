@@ -3,7 +3,7 @@ import { localView } from './bridge.js'
 import { moduleId } from '../shared/initial-state.js'
 import { applyTheme } from '../shared/theme.js'
 import { node } from './dom.js'
-import { selectMail } from './mail.js'
+import { isMailOrCalendarPane, selectMail } from './mail.js'
 import { preloader } from './preload.js'
 import { waitForApp, reloadParent } from './pane-ready.js'
 
@@ -103,7 +103,7 @@ export function createPanes({ state, apps, session, onResume, mark }) {
       if (frame) target.showOneSpaceView?.(view)
       else localView(view)
     }
-    if (nextKey === 'beeflow_mail') selectMail(target, view)
+    if (isMailOrCalendarPane(nextKey)) selectMail(target, view)
     if (frame) {
       frame.title = info.name
       try {

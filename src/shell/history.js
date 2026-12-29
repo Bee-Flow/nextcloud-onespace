@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { hasMailCalendar, isMailPane } from './mail.js'
 import { local, workspaceUrls } from '../shared/workspace-url.js'
 import { moduleId } from '../shared/initial-state.js'
 
-function initialApp(current, hash) {
+function initialApp(current, hash, links) {
   if (current === moduleId) return 'home'
-  if (current === 'beeflow_agenda') return 'calendar'
-  if (current === 'beeflow_mail') return hash.startsWith('#/agenda') ? 'calendar' : 'mail'
+  if (current === 'onespace_calendar' || current === 'beeflow_agenda') return 'calendar'
+  if (isMailPane(current)) {
+    const calendar = hasMailCalendar(current, links)
+    return calendar && /^#\/agenda(?:\/|$)/.test(hash) ? 'calendar' : 'mail'
+  }
   return current
 }
 
@@ -13,7 +17,7 @@ export function createHistory(state, apps, panel) {
   const { current, links } = state
   const panelId = panel?.id || ''
   const directPanel = panel && current === panel.app && local(links[panelId])?.pathname === location.pathname
-  const rootApp = directPanel ? panelId : initialApp(current, location.hash)
+  const rootApp = directPanel ? panelId : initialApp(current, location.hash, links)
   const routes = workspaceUrls({
     initial: location.href,
     home: local(links[moduleId]),
@@ -26,7 +30,7 @@ export function createHistory(state, apps, panel) {
   })
   const read = () => {
     const view = routes.read(location.hash)
-    if (view.original && current === 'beeflow_mail' && !directPanel) view.app = initialApp(current, location.hash)
+    if (view.original && isMailPane(current) && !directPanel) view.app = initialApp(current, location.hash, links)
     return view
   }
   function remember(view, replace) {

@@ -45,6 +45,9 @@ async function agenda(page, day) {
   assert.equal(await dates.count(), 7)
   const meeting = day.locator('.wp-meeting')
   await meeting.filter({ hasText: 'Planning session' }).waitFor()
+  const url = '/apps/onespace/calendar#/agenda/dag/2026-03-29'
+  assert.equal(await day.locator('.wp-day-label > a').getAttribute('href'), url)
+  assert.ok((await meeting.first().getAttribute('href')).startsWith(url + '/'))
   assert.equal(await day.locator('.wp-now').count(), 1)
   assert.equal(await page.evaluate(() => mock.discovery), 1)
   await day.getByText('Review final deck').waitFor()
@@ -217,7 +220,7 @@ async function completionFocus(page, day) {
 
 // The spring clock change deliberately produces a 23-hour first day.
 export async function dailyWork(fixture) {
-  const page = await fixture({ width: 1440, time: '2026-03-29T10:20:00Z' })
+  const page = await fixture({ width: 1440, time: '2026-03-29T10:20:00Z', davOnly: true })
   try {
     assert.equal(await page.evaluate(() => mock.discovery), 0)
     await page.evaluate(calendars)

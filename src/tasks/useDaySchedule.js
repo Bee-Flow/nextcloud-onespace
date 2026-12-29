@@ -7,7 +7,10 @@ import { listCalendars, readEvents } from './dav.js'
 
 // Nextcloud Calendar addresses objects by their account-relative DAV path.
 // Use the object from this exact collection, even for a shared calendar.
-function calendarLink(href, occurrence, date) {
+function calendarLink(href, { occurrence, start }, date) {
+  // A fragment identifies the selected occurrence without sending its path to the server.
+  if (navigation.links.onespace_calendar)
+    return navigation.links.onespace_calendar + '#/agenda/dag/' + date + '/' + start + '/' + encodeURIComponent(href)
   try {
     const path = href.slice(href.indexOf('/remote.php/dav/calendars/'))
     if (path.startsWith('/remote.php/dav/calendars/')) {
@@ -39,7 +42,7 @@ async function schedule(date, signal) {
               ...item,
               color: list.color,
               source: list.name,
-              link: calendarLink(href, item.occurrence, date),
+              link: calendarLink(href, item, date),
             })
           }
         }
@@ -58,7 +61,7 @@ export function useDaySchedule(active, date) {
   const loading = ref(false)
   const failed = ref(false)
   const version = ref(0)
-  const available = !!navigation.links.calendar
+  const available = !!(navigation.links.onespace_calendar || navigation.links.calendar)
   watch(
     [active, date, version],
     async ([show, day], previous, onCleanup) => {

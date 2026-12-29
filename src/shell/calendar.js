@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { isMailOrCalendarPane, mailRoot } from './mail.js'
 import { button, icon, node } from './dom.js'
 import { t } from '../shared/i18n.js'
 import { calendarPeriod, weekLabels } from './calendar-grid.js'
@@ -7,7 +8,7 @@ import { calendarPeriod, weekLabels } from './calendar-grid.js'
 // default on phones) the switch travels with the user to the visible grid.
 export function calendarNavigation(app, { calendar, bookings, create, open, add }) {
   const native = app === 'calendar'
-  const root = app === 'beeflow_mail' ? '#beeflow-mail .schil__weergave--agenda' : '#beeflow-agenda'
+  const root = isMailOrCalendarPane(app) ? mailRoot + ' .schil__weergave--agenda' : '#beeflow-agenda'
   const tools = node('div', 'wp-calendar-tools')
   const tabs = node('nav', 'wp-calendar-switch')
   tabs.setAttribute('aria-label', calendar)

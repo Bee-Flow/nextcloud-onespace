@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { isMailPane } from './mail.js'
+
+// The official Mail client starts polling on mount. Only prepare clients that respect inert frames.
 // Only known, local landing pages are eligible. In particular a link supplied
 // by an external app, an editor, a chat and a shared URL must never execute here.
 const roots = new Map([
   ['onespace', 'onespace'],
   ['files', 'files'],
   ['calendar', 'calendar'],
-  ['mail', 'mail'],
+  ['onespace_calendar', 'onespace/calendar'],
+  ['onespace_mail', 'onespace/mail'],
   ['beeflow_mail', 'beeflow_mail'],
   ['contacts', 'contacts'],
 ])
@@ -19,7 +23,8 @@ export function canPrepare(info, home) {
     const path = page.pathname.replace(/\/$/, '')
     const route = '/apps/' + roots.get(info.key)
     if (path !== base + route && path !== base + '/index.php' + route) return false
-    return !page.hash || (info.key === 'beeflow_mail' && ['#/agenda', '#/mail'].includes(page.hash))
+    if (info.key === 'onespace_calendar') return !page.hash || page.hash === '#/agenda'
+    return !page.hash || (isMailPane(info.key) && ['#/agenda', '#/mail'].includes(page.hash))
   } catch {
     return false
   }

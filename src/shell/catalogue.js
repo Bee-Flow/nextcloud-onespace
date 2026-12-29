@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { hasMailCalendar, isMailOrCalendarPane, isMailPane } from './mail.js'
 import { t } from '../shared/i18n.js'
 import { panelEntry } from '../shared/workspace-panel.js'
 import { editorKinds, editorLabel } from '../shared/editor-types.js'
@@ -33,14 +34,23 @@ export function catalogue(state) {
   }
   add('home', t('Start'), 'home', main, moduleId)
   add('files', t('Bestanden'), 'files', links.files)
-  const office = links.beeflow_mail
-  add('mail', t('Mail'), 'mail', office ? office + '#/mail' : links.mail, office ? 'beeflow_mail' : 'mail')
+  const mailKey = links.onespace_mail ? 'onespace_mail' : links.beeflow_mail ? 'beeflow_mail' : 'mail'
+  const office = isMailPane(mailKey) && links[mailKey]
+  add('mail', t('Mail'), 'mail', office ? office + '#/mail' : links.mail, mailKey)
+  const calendarKey = hasMailCalendar(mailKey, links)
+    ? mailKey
+    : links.onespace_calendar
+      ? 'onespace_calendar'
+      : links.beeflow_agenda
+        ? 'beeflow_agenda'
+        : 'calendar'
+  const calendar = links[calendarKey]
   add(
     'calendar',
     t('Agenda'),
     'calendar',
-    office ? office + '#/agenda' : links.beeflow_agenda || links.calendar,
-    office ? 'beeflow_mail' : links.beeflow_agenda ? 'beeflow_agenda' : 'calendar',
+    isMailOrCalendarPane(calendarKey) ? calendar + '#/agenda' : calendar,
+    calendarKey,
   )
   const internal = (id, name) => add(id, name, id, main + '#/' + workspacePath(id), moduleId)
   internal('planner', t('Planner'))
@@ -51,7 +61,12 @@ export function catalogue(state) {
   add('contacts', t('Personen'), 'contacts', links.contacts)
   add('notes', t('Notities'), 'notes', links.notes)
   for (const entry of apps || []) {
-    if (result.has(entry.id) || [moduleId, 'deck', 'beeflow_mail', 'beeflow_agenda'].includes(entry.id)) continue
+    if (
+      result.has(entry.id) ||
+      isMailOrCalendarPane(entry.id) ||
+      [moduleId, 'deck', 'beeflow_agenda'].includes(entry.id)
+    )
+      continue
     if (entry.id === panel?.id) {
       add(panel.id, panel.name, '', panel.href, panel.id, panel)
       continue

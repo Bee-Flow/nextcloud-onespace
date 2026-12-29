@@ -9,6 +9,9 @@ onespace/licenses/SortableJS.txt whitespace=cr-at-eol
 onespace/fonts/OFL.txt -text linguist-vendored
 
 # Compiled by Vite.
+onespace/js/mail.js linguist-generated
+onespace/js/mail-share.js linguist-generated
+onespace/css/mail.css linguist-generated
 onespace/js/editors.js linguist-generated
 onespace/css/editors.css linguist-generated
 onespace/js/extensions.js linguist-generated

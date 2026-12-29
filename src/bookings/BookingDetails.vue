@@ -37,7 +37,7 @@ const tab = defineModel('tab', { type: String, required: true })
 const invitation = defineModel('invitation', { type: String, required: true })
 const draft = computed(() => asDraft(props.selected))
 const url = computed(() => shareUrl(props.selected))
-const hasMail = Boolean(navigation.links.beeflow_mail || navigation.links.mail)
+const hasMail = Boolean(navigation.links.onespace_mail || navigation.links.beeflow_mail || navigation.links.mail)
 </script>
 <template>
   <article class="bk-card bk-detail" :aria-label="selected.name">

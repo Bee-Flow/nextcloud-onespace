@@ -8,6 +8,12 @@ Choose **My day** on Home to see your upcoming meetings, personal tasks and assi
 
 Press **/** on Home to filter by name or location. Choose **Search all files** to look up names outside the list. Use **… → Create task** to keep a link to a file or folder. Saving the task leaves file permissions unchanged.
 
+## Mail and Calendar
+
+Open **Mail** to use your existing Nextcloud Mail accounts. Press **F3** to search and narrow results by folder, account, date or attachment. **Calendar** opens your Nextcloud DAV calendars even on a server without a mail account. Switch between Mail and Calendar from the OneSpace bar. Public calendar pages and booking links use the optional Nextcloud Calendar app.
+
+Read the [Mail and Calendar guide](https://github.com/Bee-Flow/nextcloud-onespace/blob/main/docs/mail-calendar.md) before enabling the optional full-text index.
+
 ## Create in Files
 
 Choose **All apps** to open **Diagrams**, **Whiteboards** or **Photo editor**. You can also start from **New** on Home or the file menu in Files.

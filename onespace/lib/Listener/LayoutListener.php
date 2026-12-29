@@ -8,6 +8,8 @@ namespace OCA\OneSpace\Listener;
 use OCA\OneSpace\AppInfo\Application;
 use OCA\OneSpace\Event\RegisterPanelEvent;
 use OCA\OneSpace\Service\LanguageCatalog;
+use OCA\OneSpace\Mail\Service\MailAccess;
+use OCA\OneSpace\Service\CalendarAccess;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -35,6 +37,7 @@ final class LayoutListener implements IEventListener {
         private IRequest $request,
         private IURLGenerator $urls,
         private LanguageCatalog $catalog,
+        private CalendarAccess $calendar,
         private IEventDispatcher $events,
         private LoggerInterface $logger,
     ) {
@@ -55,6 +58,14 @@ final class LayoutListener implements IEventListener {
         $enabled = $this->preferences->getValueBool($user->getUID(), Application::ID, 'layout', true);
         if (!$enabled && $current !== Application::ID) {
             return;
+        }
+
+        if ($current === Application::ID) {
+            $current = match (rtrim($this->request->getPathInfo(), '/')) {
+                '/apps/onespace/mail' => 'onespace_mail',
+                '/apps/onespace/calendar' => 'onespace_calendar',
+                default => $current,
+            };
         }
 
         // On WebKit 27 a background update of Files' dynamic preview worker
@@ -92,6 +103,11 @@ final class LayoutListener implements IEventListener {
                     'app' => $item['app'] ?? $item['id'],
                     'newtab' => !empty($item['target']) || !empty($item['blank']),
                 ];
+            }
+            $links['onespace_calendar'] = $this->calendar->allowed($user)
+                ? $this->urls->linkToRoute('onespace.mailpage.calendar') : '';
+            if (MailAccess::mayProcess($this->apps, $user)) {
+                $links['onespace_mail'] = $this->urls->linkToRoute('onespace.mailpage.index');
             }
             return [
                 'user' => $user->getUID(),

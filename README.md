@@ -21,6 +21,7 @@ See your next meeting alongside recent documents, turn a file or email into a ta
 | [My day](docs/workspace.md#plan-the-next-seven-days) | Choose a day to see meetings, personal tasks and assigned Planner cards next to your documents. |
 | [Home and Files](docs/workspace.md) | Press **/** to filter a list by name or folder. Choose **Create task** beside a file to keep a link to it. |
 | [Planner](docs/planner.md) | See your personal tasks and assigned cards in [My tasks](docs/tasks.md). Switch to boards to prioritise the backlog, run sprints and estimate work with Planning Poker. |
+| [Mail and Calendar](docs/mail-calendar.md) | Search mail across accounts, open invitations and manage events with the built-in calendar. |
 | [Calendar and booking links](docs/appointments.md) | Offer available times and let a guest book an appointment by email without a Nextcloud account. |
 
 [![Product launch sprint with the shared Planner sidebar and four columns](docs/screenshots/board.png)](docs/screenshots/board.png)
@@ -45,7 +46,7 @@ Select a range in a workbook and ask which costs are over budget. Open a Planner
 
 Search for **OneSpace** in your Nextcloud **Apps** menu. For a manual installation, download the prebuilt archive and its checksum, verify the download and copy the extracted `onespace/` directory into your Nextcloud apps path. Start with a test group. Follow the [installation guide](docs/installation.md) for package signatures, access controls and upgrades.
 
-OneSpace uses your existing Nextcloud permissions. Features such as Mail, Talk, Calendar and Office require their corresponding apps or services. The core works independently of any assistant. See [how optional panels work](docs/extensions.md).
+OneSpace uses your existing Nextcloud permissions. Calendar uses Nextcloud DAV. Mail uses the official Nextcloud Mail app for accounts and delivery. Talk and Office require their corresponding apps or services. The core works independently of any assistant. See [how optional panels work](docs/extensions.md).
 
 ## Build and test
 

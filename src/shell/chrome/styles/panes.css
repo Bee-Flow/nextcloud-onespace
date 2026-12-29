@@ -6,7 +6,7 @@ body.wp-shell > :is(#content, #content-vue) {
   margin-top: var(--header-height);
   border-radius: 0;
 }
-body.wp-shell:not(.wp-home):not([data-wp-app='beeflow_mail']) > #content #content-vue {
+body.wp-shell:not(.wp-home):not([data-wp-app='onespace_calendar'], [data-wp-app='onespace_mail'], [data-wp-app='beeflow_mail']) > #content #content-vue {
   height: calc(100% - var(--header-height) - var(--wp-bottom));
   width: calc(100% - var(--wp-rail-width) - var(--wp-dock, 0px));
   border-radius: 0;
@@ -45,7 +45,7 @@ body.wp-shell:has(> #viewer) > #wp-wait {
   z-index: 10002;
 }
 body.wp-shell > #viewer,
-body.wp-shell #beeflow-mail .dlg-achter:has(.bk__voorbeeldvenster) {
+body.wp-shell :is(#onespace-mail, #beeflow-mail) .dlg-achter:has(.bk__voorbeeldvenster) {
   position: fixed !important;
   inset: var(--wp-shell-offset) var(--wp-dock, 0px) var(--wp-bottom) var(--wp-rail-width) !important;
   width: auto !important;
@@ -108,7 +108,8 @@ body.wp-pane > #content #content-vue {
   inset: 0;
   border-radius: 0;
 }
-body.wp-mail-integrated #beeflow-mail > .schil > .schil__rail {
+body.wp-modern[data-wp-app='onespace_calendar'] #onespace-mail > .schil > .schil__rail,
+body.wp-mail-integrated :is(#onespace-mail, #beeflow-mail) > .schil > .schil__rail {
   display: none !important;
 }
 body.wp-overlaid > :is(#content, #content-vue) {

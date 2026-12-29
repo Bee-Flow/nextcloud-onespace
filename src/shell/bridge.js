@@ -7,7 +7,9 @@ import { node } from './dom.js'
 import { watchMail } from './mail.js'
 
 function mailShortcuts(links, go) {
-  if (!links.beeflow_mail) return
+  const mail = links.onespace_mail || links.beeflow_mail
+  const calendar = links.beeflow_mail || (links.onespace_calendar ?? (links.onespace_mail && links.calendar))
+  if (!mail && !calendar) return
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || !e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.isComposing || e.repeat) return
     if (
@@ -15,7 +17,7 @@ function mailShortcuts(links, go) {
       e.target.closest?.('input,textarea,select,[role="textbox"],dialog,[aria-modal=true]')
     )
       return
-    if (e.code !== 'Digit1' && e.code !== 'Digit2') return
+    if (!(e.code === 'Digit1' && mail) && !(e.code === 'Digit2' && calendar)) return
     e.preventDefault()
     go({ app: e.code === 'Digit1' ? 'mail' : 'calendar' })
   })
@@ -69,7 +71,7 @@ export function connectEmbedded(state, panelId) {
     window.addEventListener('wp:preference-failed', () => notify('preferenceFailed'))
   }
   window.addEventListener('wp:preference-saved', (e) => notify('preference', e.detail))
-  if (current === 'beeflow_mail') watchMail((app, count) => notify('mail', app, count))
+  watchMail(state, (app, count) => notify('mail', app, count))
   window.showOneSpaceView = localView
   notify('mounted')
 }
